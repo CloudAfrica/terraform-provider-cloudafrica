@@ -53,3 +53,16 @@ In order to run the full suite of Acceptance tests, run `make testacc`.
 ```shell
 make testacc
 ```
+
+## Licence
+
+Copyright (c) 2026 CloudAfrica Hosting (Pty) Ltd. Licensed under the [Mozilla Public License 2.0](LICENSE).
+
+New source files carry this header:
+
+```go
+// Copyright (c) 2026 CloudAfrica Hosting (Pty) Ltd
+// SPDX-License-Identifier: MPL-2.0
+```
+
+Files derived from HashiCorp's `terraform-provider-scaffolding-framework` template keep their original `Copyright IBM Corp.` notice, as MPL-2.0 requires.
