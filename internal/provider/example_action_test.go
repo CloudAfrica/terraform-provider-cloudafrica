@@ -50,12 +50,12 @@ resource "terraform_data" "test" {
 	lifecycle {
 		action_trigger {
 		  events  = [before_create] # action triggers before resource creation
-		  actions = [action.scaffolding_example.test]
+		  actions = [action.cloudafrica_example.test]
 		}
 	}
 }
 
-action "scaffolding_example" "test" {
+action "cloudafrica_example" "test" {
 	config {
 		configurable_attribute = "example"
 	}

@@ -1,3 +1,3 @@
-provider "scaffolding" {
+provider "cloudafrica" {
   # example configuration here
 }

@@ -1,0 +1,1 @@
+terraform import cloudafrica_example.test "id-123"
