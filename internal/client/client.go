@@ -28,6 +28,10 @@ import (
 const (
 	defaultConcurrency = 4
 	defaultMaxRetries  = 5
+	// defaultNotReadyRetries bounds resource-not-ready retries separately:
+	// the platform's sync interval outlasts the transient budget, and the API
+	// asks clients to cap them because the refusal can persist.
+	defaultNotReadyRetries = 20
 
 	backoffBase = 1 * time.Second
 	backoffCap  = 30 * time.Second
@@ -39,6 +43,7 @@ const (
 	pollCap   = 10 * time.Second
 
 	idempotencyInProgress = "idempotency-in-progress"
+	resourceNotReady      = "resource-not-ready"
 	maxProblemBody        = 1 << 20
 )
 
@@ -56,6 +61,7 @@ type Client struct {
 	version  string
 	conc     int
 	retries  int
+	notReady int
 
 	// Injectable for tests.
 	now    func() time.Time
@@ -104,6 +110,7 @@ func New(endpoint, token string, opts ...Option) (*Client, error) {
 		version:  "dev",
 		conc:     defaultConcurrency,
 		retries:  defaultMaxRetries,
+		notReady: defaultNotReadyRetries,
 		now:      time.Now,
 		sleep:    sleepCtx,
 		jitter:   func(d time.Duration) time.Duration { return time.Duration(rand.Int64N(int64(d) + 1)) },
@@ -175,7 +182,8 @@ func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
 		key = uuid.NewString()
 	}
 
-	for attempt := 0; ; attempt++ {
+	var attempt, notReady int
+	for {
 		r := req.Clone(ctx)
 		if body != nil {
 			r.Body = io.NopCloser(bytes.NewReader(body))
@@ -198,8 +206,17 @@ func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
 			return nil, err
 		}
 
-		wait, retry := t.retryDelay(resp, attempt)
-		if !retry || attempt >= t.c.retries {
+		wait, class := t.retryDelay(resp, attempt)
+		exhausted := false
+		switch class {
+		case retryTransient:
+			exhausted = attempt >= t.c.retries
+			attempt++
+		case retryNotReady:
+			exhausted = notReady >= t.c.notReady
+			notReady++
+		}
+		if class == retryNone || exhausted {
 			resp.Body = &releaseBody{ReadCloser: resp.Body, release: func() { <-t.sem }}
 			return resp, nil
 		}
@@ -218,27 +235,53 @@ func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
 	}
 }
 
-// retryDelay decides whether resp warrants a retry and how long to wait. It
-// leaves resp.Body readable.
-func (t *transport) retryDelay(resp *http.Response, attempt int) (time.Duration, bool) {
+type retryClass int
+
+const (
+	retryNone retryClass = iota
+	retryTransient
+	retryNotReady
+)
+
+// retryDelay decides whether resp warrants a retry, from which budget, and how
+// long to wait. It leaves resp.Body readable.
+func (t *transport) retryDelay(resp *http.Response, attempt int) (time.Duration, retryClass) {
 	switch resp.StatusCode {
 	case http.StatusTooManyRequests:
 		if d, ok := t.rateLimitWait(resp); ok {
-			return d, true
+			return d, retryTransient
 		}
-		return t.backoff(attempt), true
+		return t.backoff(attempt), retryTransient
 	case http.StatusServiceUnavailable:
-		return t.backoff(attempt), true
+		return t.backoff(attempt), retryTransient
 	case http.StatusConflict:
 		data, _ := io.ReadAll(io.LimitReader(resp.Body, maxProblemBody))
 		_ = resp.Body.Close()
 		resp.Body = io.NopCloser(bytes.NewReader(data))
 		var p problemWire
-		if json.Unmarshal(data, &p) == nil && strings.HasSuffix(p.Type, idempotencyInProgress) {
-			return t.backoff(attempt), true
+		if json.Unmarshal(data, &p) != nil {
+			return 0, retryNone
+		}
+		switch {
+		case strings.HasSuffix(p.Type, idempotencyInProgress):
+			return t.backoff(attempt), retryTransient
+		case strings.HasSuffix(p.Type, resourceNotReady):
+			if d, ok := retryAfter(resp); ok {
+				return d, retryNotReady
+			}
+			return backoffCap, retryNotReady
 		}
 	}
-	return 0, false
+	return 0, retryNone
+}
+
+// retryAfter reads a delta-seconds Retry-After, clamped to 1s..maxRateLimitWait.
+func retryAfter(resp *http.Response) (time.Duration, bool) {
+	n, err := strconv.Atoi(strings.TrimSpace(resp.Header.Get("Retry-After")))
+	if err != nil || n < 0 {
+		return 0, false
+	}
+	return min(max(time.Duration(n)*time.Second, time.Second), maxRateLimitWait), true
 }
 
 // rateLimitWait reads X-RateLimit-Reset: unix seconds, or seconds from now.

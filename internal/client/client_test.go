@@ -240,6 +240,63 @@ func TestConflictRetriedOnlyForIdempotencyInProgress(t *testing.T) {
 	}
 }
 
+func TestResourceNotReadyRetriedAfterRetryAfter(t *testing.T) {
+	var calls int32
+	c, clk, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if atomic.AddInt32(&calls, 1) <= 3 {
+			w.Header().Set("Retry-After", "7")
+			problem(w, http.StatusConflict, "https://x/errors/resource-not-ready", "still being set up")
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{}`))
+	})
+	resp, err := createKey(c)
+	if err != nil || resp.StatusCode() != 201 || calls != 4 {
+		t.Fatalf("resp=%v err=%v calls=%d", resp, err, calls)
+	}
+	s := clk.Sleeps()
+	if len(s) != 3 || s[0] != 7*time.Second || s[2] != 7*time.Second {
+		t.Errorf("sleeps = %v, want 3 x 7s", s)
+	}
+}
+
+func TestResourceNotReadyHasItsOwnBudget(t *testing.T) {
+	var calls int32
+	c, clk, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&calls, 1)
+		problem(w, http.StatusConflict, "https://x/errors/resource-not-ready", "still being set up")
+	})
+	resp, err := createKey(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if calls != int32(defaultNotReadyRetries+1) {
+		t.Errorf("calls = %d, want %d", calls, defaultNotReadyRetries+1)
+	}
+	if s := clk.Sleeps(); len(s) == 0 || s[0] != backoffCap {
+		t.Errorf("no Retry-After: sleeps = %v, want %s each", s, backoffCap)
+	}
+	if e := CheckResponse(resp.HTTPResponse, resp.Body); !IsSlug(e, "resource-not-ready") {
+		t.Errorf("final err = %v", e)
+	}
+}
+
+func TestRetryAfterClamped(t *testing.T) {
+	for in, want := range map[string]time.Duration{"0": time.Second, "30": 30 * time.Second, "3600": maxRateLimitWait} {
+		d, ok := retryAfter(&http.Response{Header: http.Header{"Retry-After": {in}}})
+		if !ok || d != want {
+			t.Errorf("Retry-After %s = %s %v, want %s", in, d, ok, want)
+		}
+	}
+	for _, in := range []string{"", "-1", "Wed, 21 Oct 2026 07:28:00 GMT"} {
+		if _, ok := retryAfter(&http.Response{Header: http.Header{"Retry-After": {in}}}); ok {
+			t.Errorf("Retry-After %q parsed", in)
+		}
+	}
+}
+
 func TestOther4xxNotRetried(t *testing.T) {
 	for _, status := range []int{400, 401, 403, 404, 422} {
 		var calls int32
