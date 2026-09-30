@@ -18,6 +18,54 @@ import (
 	openapi_types "github.com/oapi-codegen/runtime/types"
 )
 
+// Defines values for PublicActivityActorClass.
+const (
+	AUTOMATIC     PublicActivityActorClass = "AUTOMATIC"
+	CUSTOMER      PublicActivityActorClass = "CUSTOMER"
+	OUTSIDEPORTAL PublicActivityActorClass = "OUTSIDE_PORTAL"
+	SUPPORT       PublicActivityActorClass = "SUPPORT"
+)
+
+// Valid indicates whether the value is a known member of the PublicActivityActorClass enum.
+func (e PublicActivityActorClass) Valid() bool {
+	switch e {
+	case AUTOMATIC:
+		return true
+	case CUSTOMER:
+		return true
+	case OUTSIDEPORTAL:
+		return true
+	case SUPPORT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicActivityStatus.
+const (
+	CANCELLED  PublicActivityStatus = "CANCELLED"
+	FAILED     PublicActivityStatus = "FAILED"
+	INPROGRESS PublicActivityStatus = "IN_PROGRESS"
+	SUCCEEDED  PublicActivityStatus = "SUCCEEDED"
+)
+
+// Valid indicates whether the value is a known member of the PublicActivityStatus enum.
+func (e PublicActivityStatus) Valid() bool {
+	switch e {
+	case CANCELLED:
+		return true
+	case FAILED:
+		return true
+	case INPROGRESS:
+		return true
+	case SUCCEEDED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PublicBucketVersioningRequestMode.
 const (
 	PublicBucketVersioningRequestModeEnabled   PublicBucketVersioningRequestMode = "enabled"
@@ -159,9 +207,60 @@ func (e PublicOrderBucketRequestVersioning) Valid() bool {
 	}
 }
 
+// Defines values for PublicPlacementReason.
+const (
+	GROUPATCAPACITY     PublicPlacementReason = "GROUP_AT_CAPACITY"
+	GROUPMEMBERPRESENT  PublicPlacementReason = "GROUP_MEMBER_PRESENT"
+	GROUPPINNEDHOSTFULL PublicPlacementReason = "GROUP_PINNED_HOST_FULL"
+	NOCAPACITYFORSHAPE  PublicPlacementReason = "NO_CAPACITY_FOR_SHAPE"
+)
+
+// Valid indicates whether the value is a known member of the PublicPlacementReason enum.
+func (e PublicPlacementReason) Valid() bool {
+	switch e {
+	case GROUPATCAPACITY:
+		return true
+	case GROUPMEMBERPRESENT:
+		return true
+	case GROUPPINNEDHOSTFULL:
+		return true
+	case NOCAPACITYFORSHAPE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicVipFirewallReadOnlyReason.
+const (
+	EDGEDISABLED    PublicVipFirewallReadOnlyReason = "EDGE_DISABLED"
+	LOCKEDBYSUPPORT PublicVipFirewallReadOnlyReason = "LOCKED_BY_SUPPORT"
+	NOTSUPPORTED    PublicVipFirewallReadOnlyReason = "NOT_SUPPORTED"
+)
+
+// Valid indicates whether the value is a known member of the PublicVipFirewallReadOnlyReason enum.
+func (e PublicVipFirewallReadOnlyReason) Valid() bool {
+	switch e {
+	case EDGEDISABLED:
+		return true
+	case LOCKEDBYSUPPORT:
+		return true
+	case NOTSUPPORTED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Cpu defines model for Cpu.
 type Cpu struct {
 	Cores *int32 `json:"cores,omitempty"`
+}
+
+// CursorPagePublicActivityDto defines model for CursorPagePublicActivityDto.
+type CursorPagePublicActivityDto struct {
+	Data       *[]PublicActivityDto `json:"data,omitempty"`
+	NextCursor *string              `json:"nextCursor,omitempty"`
 }
 
 // CursorPagePublicBackupDto defines model for CursorPagePublicBackupDto.
@@ -212,10 +311,22 @@ type CursorPagePublicIpAddressDto struct {
 	NextCursor *string               `json:"nextCursor,omitempty"`
 }
 
+// CursorPagePublicLimitDto defines model for CursorPagePublicLimitDto.
+type CursorPagePublicLimitDto struct {
+	Data       *[]PublicLimitDto `json:"data,omitempty"`
+	NextCursor *string           `json:"nextCursor,omitempty"`
+}
+
 // CursorPagePublicMemberDto defines model for CursorPagePublicMemberDto.
 type CursorPagePublicMemberDto struct {
 	Data       *[]PublicMemberDto `json:"data,omitempty"`
 	NextCursor *string            `json:"nextCursor,omitempty"`
+}
+
+// CursorPagePublicOsImageDto defines model for CursorPagePublicOsImageDto.
+type CursorPagePublicOsImageDto struct {
+	Data       *[]PublicOsImageDto `json:"data,omitempty"`
+	NextCursor *string             `json:"nextCursor,omitempty"`
 }
 
 // CursorPagePublicPlacementDatacenterDto defines model for CursorPagePublicPlacementDatacenterDto.
@@ -224,16 +335,40 @@ type CursorPagePublicPlacementDatacenterDto struct {
 	NextCursor *string                         `json:"nextCursor,omitempty"`
 }
 
+// CursorPagePublicPlacementFeasibilityDto defines model for CursorPagePublicPlacementFeasibilityDto.
+type CursorPagePublicPlacementFeasibilityDto struct {
+	Data       *[]PublicPlacementFeasibilityDto `json:"data,omitempty"`
+	NextCursor *string                          `json:"nextCursor,omitempty"`
+}
+
 // CursorPagePublicPlacementGroupDto defines model for CursorPagePublicPlacementGroupDto.
 type CursorPagePublicPlacementGroupDto struct {
 	Data       *[]PublicPlacementGroupDto `json:"data,omitempty"`
 	NextCursor *string                    `json:"nextCursor,omitempty"`
 }
 
+// CursorPagePublicProjectDto defines model for CursorPagePublicProjectDto.
+type CursorPagePublicProjectDto struct {
+	Data       *[]PublicProjectDto `json:"data,omitempty"`
+	NextCursor *string             `json:"nextCursor,omitempty"`
+}
+
+// CursorPagePublicProjectResourceDto defines model for CursorPagePublicProjectResourceDto.
+type CursorPagePublicProjectResourceDto struct {
+	Data       *[]PublicProjectResourceDto `json:"data,omitempty"`
+	NextCursor *string                     `json:"nextCursor,omitempty"`
+}
+
 // CursorPagePublicSshKeyDto defines model for CursorPagePublicSshKeyDto.
 type CursorPagePublicSshKeyDto struct {
 	Data       *[]PublicSshKeyDto `json:"data,omitempty"`
 	NextCursor *string            `json:"nextCursor,omitempty"`
+}
+
+// CursorPagePublicVipDto defines model for CursorPagePublicVipDto.
+type CursorPagePublicVipDto struct {
+	Data       *[]PublicVipDto `json:"data,omitempty"`
+	NextCursor *string         `json:"nextCursor,omitempty"`
 }
 
 // CursorPagePublicVmDiskDto defines model for CursorPagePublicVmDiskDto.
@@ -252,6 +387,12 @@ type CursorPagePublicVmDto struct {
 type CursorPagePublicVmNicDto struct {
 	Data       *[]PublicVmNicDto `json:"data,omitempty"`
 	NextCursor *string           `json:"nextCursor,omitempty"`
+}
+
+// CursorPagePublicVmPrivateIpDto defines model for CursorPagePublicVmPrivateIpDto.
+type CursorPagePublicVmPrivateIpDto struct {
+	Data       *[]PublicVmPrivateIpDto `json:"data,omitempty"`
+	NextCursor *string                 `json:"nextCursor,omitempty"`
 }
 
 // CursorPagePublicVmPublicIpDto defines model for CursorPagePublicVmPublicIpDto.
@@ -383,7 +524,7 @@ type PublicAccrualDto struct {
 	// BillableHours Billable hours covered by this window.
 	BillableHours *float32 `json:"billableHours,omitempty"`
 
-	// Currency ISO 4217 currency code. nebula bills exclusively in ZAR.
+	// Currency ISO 4217 currency code. CloudAfrica bills in ZAR only.
 	Currency *string `json:"currency,omitempty"`
 
 	// PeriodEnd End of the accrual window — the meter's coverage frontier, up to an hour stale by construction.
@@ -403,10 +544,74 @@ type PublicAccrualDto struct {
 	UnpriceableHours *float32 `json:"unpriceableHours,omitempty"`
 }
 
+// PublicActivityActorClass defines model for PublicActivityActorClass.
+type PublicActivityActorClass string
+
+// PublicActivityDto One recorded activity on the account or on one of its resources.
+type PublicActivityDto struct {
+	// ActorClass Who acted.
+	ActorClass *PublicActivityActorClass `json:"actorClass,omitempty"`
+
+	// ActorDisplayName A teammate's short display name; null unless the actor is a CUSTOMER.
+	ActorDisplayName *string `json:"actorDisplayName,omitempty"`
+
+	// ActorIsViewer Whether the token's own user performed it.
+	ActorIsViewer *bool `json:"actorIsViewer,omitempty"`
+
+	// FailureReason Why it failed, for example timed_out; null unless it failed.
+	FailureReason *string `json:"failureReason,omitempty"`
+
+	// FinishedAt When it finished; null while in progress.
+	//
+	// Examples: 2022-03-10T16:15:50Z
+	FinishedAt *time.Time `json:"finishedAt,omitempty"`
+
+	// Id The row's id.
+	Id *string `json:"id,omitempty"`
+
+	// StartedAt When it started.
+	//
+	// Examples: 2022-03-10T16:15:50Z
+	StartedAt *time.Time `json:"startedAt,omitempty"`
+
+	// Status Where the activity stands.
+	Status *PublicActivityStatus `json:"status,omitempty"`
+
+	// SubjectId The subject's id; null if none.
+	SubjectId *string `json:"subjectId,omitempty"`
+
+	// SubjectLabel The subject's display label when recorded; null if none.
+	SubjectLabel *string `json:"subjectLabel,omitempty"`
+
+	// SubjectType The kind of thing acted on, for example vm; null if none.
+	SubjectType *string `json:"subjectType,omitempty"`
+
+	// Summary Verb-specific detail. Keys vary by verb.
+	Summary *map[string]interface{} `json:"summary,omitempty"`
+
+	// Verb What happened, for example vm.started.
+	Verb *string `json:"verb,omitempty"`
+}
+
+// PublicActivityStatus defines model for PublicActivityStatus.
+type PublicActivityStatus string
+
 // PublicAddDiskRequest A data disk to attach.
 type PublicAddDiskRequest struct {
 	// SizeGib Size in GiB, 10 to 2000.
 	SizeGib *int32 `json:"sizeGib,omitempty"`
+}
+
+// PublicAddPrivateIpRequest The network interface to lease an additional private address to.
+type PublicAddPrivateIpRequest struct {
+	// NicId The interface's identifier, from GET /v1/vms/{id}/network-interfaces.
+	NicId string `json:"nicId"`
+}
+
+// PublicAttachNicRequest The VPC to attach a new network interface in.
+type PublicAttachNicRequest struct {
+	// VpcResourceId The VPC's identifier, as /v1/vpcs uses it.
+	VpcResourceId string `json:"vpcResourceId"`
 }
 
 // PublicBackupDto One backup snapshot of a virtual machine.
@@ -544,7 +749,7 @@ type PublicBalanceDto struct {
 	// Examples: 2022-03-10T16:15:50Z
 	ComputedAt *time.Time `json:"computedAt,omitempty"`
 
-	// Currency ISO 4217 currency code. nebula bills exclusively in ZAR.
+	// Currency ISO 4217 currency code. CloudAfrica bills in ZAR only.
 	Currency *string `json:"currency,omitempty"`
 
 	// Current Current (not yet overdue) balance.
@@ -565,7 +770,7 @@ type PublicBillingDetailsDto struct {
 	// CompanyNumber Company registration number.
 	CompanyNumber *string `json:"companyNumber,omitempty"`
 
-	// Editable False while the account has no billing record yet; an edit then answers 409.
+	// Editable Whether the details can be edited; true for every live account.
 	Editable *bool `json:"editable,omitempty"`
 
 	// LegalName Registered legal name; not editable here.
@@ -627,7 +832,7 @@ type PublicBucketDto struct {
 	// DisplayName Customer-chosen display name.
 	DisplayName *string `json:"displayName,omitempty"`
 
-	// Id Stable identifier (the bucket's cp_resource id).
+	// Id Stable identifier (the bucket's public id).
 	Id *string `json:"id,omitempty"`
 
 	// LastModified When the bucket's contents last changed.
@@ -674,7 +879,7 @@ type PublicBucketKeyDto struct {
 	// BucketName The bucket this key is attached to, or null for an account-level key.
 	BucketName *string `json:"bucketName,omitempty"`
 
-	// Id Stable identifier (the key's cp_resource id).
+	// Id Stable identifier (the key's public id).
 	Id *string `json:"id,omitempty"`
 
 	// Master True for the account's master key.
@@ -737,7 +942,7 @@ type PublicCardDto struct {
 	// ExpiryYear Expiry year (4-digit); null if not yet known.
 	ExpiryYear *int32 `json:"expiryYear,omitempty"`
 
-	// Id nebula's own card id, as the card routes take — never the payment provider's token.
+	// Id CloudAfrica's card id, as the card routes take — never the payment provider's token.
 	Id *string `json:"id,omitempty"`
 
 	// IsDefault This is the account's default card.
@@ -797,7 +1002,7 @@ type PublicCreateVmRequest struct {
 	// BootDiskGib Boot disk size in GiB.
 	BootDiskGib int64 `json:"bootDiskGib"`
 
-	// DatacenterSlug A datacenter slug.
+	// DatacenterSlug A datacenter slug from GET /v1/placement-groups/datacenters.
 	DatacenterSlug string `json:"datacenterSlug"`
 
 	// ExtraDisksGib Optional extra data disks, each in GiB (max 8).
@@ -838,6 +1043,18 @@ type PublicCreateVmRequest struct {
 type PublicDeleteBucketRequest struct {
 	// ConfirmBucketName The bucket's name, spelled exactly as GET /v1/buckets returns it.
 	ConfirmBucketName string `json:"confirmBucketName"`
+}
+
+// PublicDeletedVmBackupRetentionDto How long a deleted virtual machine's newest backup is kept.
+type PublicDeletedVmBackupRetentionDto struct {
+	// RetentionDays The window in whole days; 0 removes the newest backup on the next sweep.
+	RetentionDays *int32 `json:"retentionDays,omitempty"`
+}
+
+// PublicFirewallDescriptionRequest A new description for a firewall rule.
+type PublicFirewallDescriptionRequest struct {
+	// Description At most 255 characters; null or blank clears it.
+	Description *string `json:"description,omitempty"`
 }
 
 // PublicFirewallRuleDto A firewall rule.
@@ -914,7 +1131,7 @@ type PublicInvoiceDto struct {
 	// Balance Remaining balance owed on this invoice.
 	Balance *float32 `json:"balance,omitempty"`
 
-	// Currency ISO 4217 currency code. nebula bills exclusively in ZAR.
+	// Currency ISO 4217 currency code. CloudAfrica bills in ZAR only.
 	Currency *string `json:"currency,omitempty"`
 
 	// DueAt Payment due date.
@@ -1000,13 +1217,34 @@ type PublicIpAddressDto struct {
 	// ServedBy The servers declared to serve this address; empty if none.
 	ServedBy *[]Member `json:"servedBy,omitempty"`
 
+	// VipId The VIP this address belongs to; null when it is not a VIP's. Present on both of a VIP's rows (private and public), so separate them by kind.
+	VipId *string `json:"vipId,omitempty"`
+
+	// VpcId The VPC this address sits in, as the id /v1/vpcs uses; null for a public address.
+	VpcId *string `json:"vpcId,omitempty"`
+
 	// VpcName The VPC this address sits in; null for a public address.
 	VpcName *string `json:"vpcName,omitempty"`
 }
 
+// PublicLimitDto One effective limit on the account.
+type PublicLimitDto struct {
+	// Key The limit's key. New keys may appear; ignore ones you do not know.
+	Key *string `json:"key,omitempty"`
+
+	// Limit The cap; null means unlimited.
+	Limit *int32 `json:"limit,omitempty"`
+
+	// Scope What the limit is counted against, e.g. ACCOUNT, VM or PLACEMENT_GROUP. New scopes may appear; ignore ones you do not know.
+	Scope *string `json:"scope,omitempty"`
+
+	// Used Current usage. Null when the limit is not account-wide (a per-VM or per-group cap has no single usage figure) — null means 'no answer', not zero.
+	Used *int32 `json:"used,omitempty"`
+}
+
 // PublicMeDto Identity of the API token making the request.
 type PublicMeDto struct {
-	// PrincipalKind Token principal kind: CUSTOMER, STAFF, or SERVICE_ACCOUNT.
+	// PrincipalKind Token principal kind: CUSTOMER_PAT (a personal token), ACCOUNT_SERVICE (an account service token), STAFF or SERVICE_ACCOUNT.
 	PrincipalKind *string `json:"principalKind,omitempty"`
 
 	// RateLimit Current rate-limit window state.
@@ -1015,7 +1253,7 @@ type PublicMeDto struct {
 	// Scopes Active token scopes.
 	Scopes *[]string `json:"scopes,omitempty"`
 
-	// SubjectId Subject the token authenticates as — account id (CUSTOMER), staff Zitadel sub (STAFF), or machine-user id (SERVICE_ACCOUNT).
+	// SubjectId Subject the token authenticates as — the owning user's id (CUSTOMER_PAT), the account id (ACCOUNT_SERVICE), the staff user id (STAFF), or the machine-user id (SERVICE_ACCOUNT).
 	SubjectId *string `json:"subjectId,omitempty"`
 
 	// TokenId Token id.
@@ -1084,6 +1322,9 @@ type PublicOperationDto struct {
 	// CompletedAt Examples: 2022-03-10T16:15:50Z
 	CompletedAt *time.Time `json:"completedAt,omitempty"`
 
+	// CreatedResource The resource a completed create made, once it exists.
+	CreatedResource *Target `json:"createdResource,omitempty"`
+
 	// Error Why it failed, when it failed.
 	Error *Failure `json:"error,omitempty"`
 
@@ -1127,6 +1368,24 @@ type PublicOrderBucketRequest struct {
 // PublicOrderBucketRequestVersioning Versioning at creation, off / enabled / suspended; absent leaves Croit's default.
 type PublicOrderBucketRequestVersioning string
 
+// PublicOsImageDto An operating-system image a virtual machine can be created from.
+type PublicOsImageDto struct {
+	// Id The value POST /v1/vms takes as `osImageId`.
+	Id *string `json:"id,omitempty"`
+
+	// Name Display name.
+	Name *string `json:"name,omitempty"`
+
+	// Os Operating-system family in lowercase, e.g. ubuntu or windows. New families may appear; ignore ones you do not know.
+	Os *string `json:"os,omitempty"`
+
+	// RequiresSshKey True when creating a VM from this image requires at least one SSH key. False for Windows images, which refuse SSH keys.
+	RequiresSshKey *bool `json:"requiresSshKey,omitempty"`
+
+	// Version Image version.
+	Version *string `json:"version,omitempty"`
+}
+
 // PublicPlacementDatacenterDto A datacenter site a placement group can be created in.
 type PublicPlacementDatacenterDto struct {
 	// Label The label to show for this site.
@@ -1134,6 +1393,24 @@ type PublicPlacementDatacenterDto struct {
 
 	// Slug The slug create requires as its datacenterId.
 	Slug *string `json:"slug,omitempty"`
+}
+
+// PublicPlacementFeasibilityDto Whether a datacenter can take the asked shape.
+type PublicPlacementFeasibilityDto struct {
+	// Available True when the whole ask fits.
+	Available *bool `json:"available,omitempty"`
+
+	// DatacenterSlug The datacenter slug.
+	DatacenterSlug *string `json:"datacenterSlug,omitempty"`
+
+	// Fits How many of `requested` would be placed, between 0 and `requested`.
+	Fits *int32 `json:"fits,omitempty"`
+
+	// Reasons Why the ask fell short. Empty when available.
+	Reasons *[]PublicPlacementReason `json:"reasons,omitempty"`
+
+	// Requested The ask actually considered: `count` after the platform's clamping.
+	Requested *int32 `json:"requested,omitempty"`
 }
 
 // PublicPlacementGroupCreateRequest A new placement group.
@@ -1177,6 +1454,50 @@ type PublicPlacementGroupDto struct {
 	Strategy *string `json:"strategy,omitempty"`
 }
 
+// PublicPlacementReason defines model for PublicPlacementReason.
+type PublicPlacementReason string
+
+// PublicProjectDto A project: a named container that groups the account's resources.
+type PublicProjectDto struct {
+	// CreatedAt When the project was created.
+	//
+	// Examples: 2022-03-10T16:15:50Z
+	CreatedAt *time.Time `json:"createdAt,omitempty"`
+
+	// DefaultProject True for the account's default project: where resources land until they are filed elsewhere. It cannot be deleted.
+	DefaultProject *bool `json:"defaultProject,omitempty"`
+
+	// Id Stable identifier of this project.
+	Id *string `json:"id,omitempty"`
+
+	// Name Display name, unique within the account regardless of case.
+	Name *string `json:"name,omitempty"`
+
+	// ResourceCount How many resources the project holds. A project must be empty to be deleted.
+	ResourceCount *int64 `json:"resourceCount,omitempty"`
+}
+
+// PublicProjectNameRequest The name of a project, on create or rename.
+type PublicProjectNameRequest struct {
+	// Name The project name, at most 120 characters.
+	Name string `json:"name"`
+}
+
+// PublicProjectResourceDto A resource held by a project.
+type PublicProjectResourceDto struct {
+	// Assignable Whether PUT /v1/projects/{id}/resources/{resourceId} can move it.
+	Assignable *bool `json:"assignable,omitempty"`
+
+	// Name The resource's display name.
+	Name *string `json:"name,omitempty"`
+
+	// ResourceId Stable identifier of the resource. Use it to move the resource into another project.
+	ResourceId *string `json:"resourceId,omitempty"`
+
+	// Type The kind of resource, as a lowercase name, for example vm, vpc or bigstorage_bucket. New kinds may appear.
+	Type *string `json:"type,omitempty"`
+}
+
 // PublicRenameRequest A new name for a virtual machine.
 type PublicRenameRequest struct {
 	// Name The new DNS-style name.
@@ -1206,6 +1527,24 @@ type PublicResizeRequest struct {
 type PublicRestoreRequest struct {
 	// StartedAt The whole-second startedAt of the backup, from GET …/backups.
 	StartedAt int64 `json:"startedAt"`
+}
+
+// PublicRestoreToNewVmRequest A new virtual machine to create from a backup.
+type PublicRestoreToNewVmRequest struct {
+	// DatacenterSlug The datacenter slug for the new VM; see GET …/restore-sites.
+	DatacenterSlug string `json:"datacenterSlug"`
+
+	// Name DNS-style name of the new VM, unique in the account.
+	Name string `json:"name"`
+
+	// PublicIp Attach a public IP to the new VM.
+	PublicIp *bool `json:"publicIp,omitempty"`
+
+	// TermsAccepted Acceptance of the terms of use. Must be true.
+	TermsAccepted bool `json:"termsAccepted"`
+
+	// VpcResourceId The VPC the new VM joins. Omit for a public-only VM, which needs publicIp.
+	VpcResourceId *string `json:"vpcResourceId,omitempty"`
 }
 
 // PublicRevealedKeySecretDto A revealed access-key secret, or the statement that none is held.
@@ -1239,6 +1578,43 @@ type PublicSshKeyDto struct {
 
 	// PublicKey The public key body.
 	PublicKey *string `json:"publicKey,omitempty"`
+}
+
+// PublicVipDto A virtual IP: one private address in a VPC, optionally with a public overlay address.
+type PublicVipDto struct {
+	// Id Stable identifier; the {vipId} of /v1/vpcs/{id}/vips/{vipId}/firewall-rules.
+	Id *string `json:"id,omitempty"`
+
+	// Name The VIP's display name.
+	Name *string `json:"name,omitempty"`
+
+	// PrivateAddress The VIP's private address.
+	PrivateAddress *string `json:"privateAddress,omitempty"`
+
+	// PublicAddress The public overlay address; null when the VIP has none.
+	PublicAddress *string `json:"publicAddress,omitempty"`
+
+	// ServedBy The servers declared to serve this VIP; empty if none.
+	ServedBy *[]Member `json:"servedBy,omitempty"`
+
+	// VpcId The VPC's identifier, as /v1/vpcs uses it.
+	VpcId *string `json:"vpcId,omitempty"`
+
+	// VpcName The VPC the VIP sits in.
+	VpcName *string `json:"vpcName,omitempty"`
+}
+
+// PublicVipFirewallReadOnlyReason defines model for PublicVipFirewallReadOnlyReason.
+type PublicVipFirewallReadOnlyReason string
+
+// PublicVipFirewallRulesDto defines model for PublicVipFirewallRulesDto.
+type PublicVipFirewallRulesDto struct {
+	// ReadOnlyReason Why the rules are read-only; absent when writable.
+	ReadOnlyReason *PublicVipFirewallReadOnlyReason `json:"readOnlyReason,omitempty"`
+	Rules          *[]PublicFirewallRuleDto         `json:"rules,omitempty"`
+
+	// Writable Whether rules on this VIP can be added, described or removed now.
+	Writable *bool `json:"writable,omitempty"`
 }
 
 // PublicVmDiskDto One disk attached to a virtual machine.
@@ -1287,6 +1663,9 @@ type PublicVmDto struct {
 	// Name Display name (current).
 	Name *string `json:"name,omitempty"`
 
+	// PlacementGroupId Id of the placement group the VM belongs to; absent when it is in none.
+	PlacementGroupId *string `json:"placementGroupId,omitempty"`
+
 	// PrivateIp Internal IPv4 address; null if unassigned.
 	PrivateIp *string `json:"privateIp,omitempty"`
 
@@ -1298,6 +1677,9 @@ type PublicVmDto struct {
 
 	// Status Power state (running / stopped / starting / stopping).
 	Status *string `json:"status,omitempty"`
+
+	// VpcId Id of the VPC the VM is in, as the VPC routes use it; absent when the VM is in no VPC.
+	VpcId *string `json:"vpcId,omitempty"`
 
 	// VpcName VPC name.
 	VpcName *string `json:"vpcName,omitempty"`
@@ -1325,6 +1707,18 @@ type PublicVmNicDto struct {
 
 	// VlanTag VLAN tag, if any.
 	VlanTag *int32 `json:"vlanTag,omitempty"`
+}
+
+// PublicVmPrivateIpDto A private IP address leased to one of a virtual machine's network interfaces.
+type PublicVmPrivateIpDto struct {
+	// Address The address.
+	Address *string `json:"address,omitempty"`
+
+	// Id Stable identifier of the lease; what DELETE /v1/vms/{id}/private-ips/{leaseId} takes.
+	Id *string `json:"id,omitempty"`
+
+	// NicId The network interface the address is leased to.
+	NicId *string `json:"nicId,omitempty"`
 }
 
 // PublicVmPublicIpDto A public IP address attached to a VM.
@@ -1419,7 +1813,10 @@ type Retention1 struct {
 
 // Target defines model for Target.
 type Target struct {
-	Id   *string `json:"id,omitempty"`
+	// Id The resource identifier.
+	Id *string `json:"id,omitempty"`
+
+	// Type The resource type, e.g. "vm".
 	Type *string `json:"type,omitempty"`
 }
 
@@ -1428,6 +1825,24 @@ type Violation struct {
 	Code    *string `json:"code,omitempty"`
 	Field   *string `json:"field,omitempty"`
 	Message *string `json:"message,omitempty"`
+}
+
+// PublicActivityResourceListParams defines parameters for PublicActivityResourceList.
+type PublicActivityResourceListParams struct {
+	// Before Account feed: the previous response's nextCursor.
+	Before *string `form:"before,omitempty" json:"before,omitempty"`
+
+	// Size Page size, 1 to 50; defaults to 50.
+	Size *int32 `form:"size,omitempty" json:"size,omitempty"`
+
+	// SubjectId Subject history: the subject's id.
+	SubjectId *string `form:"subjectId,omitempty" json:"subjectId,omitempty"`
+
+	// SubjectType Subject history: the kind of subject, for example vm.
+	SubjectType *string `form:"subjectType,omitempty" json:"subjectType,omitempty"`
+
+	// Types Account feed: subject types to include, repeated or comma-separated.
+	Types *[]string `form:"types,omitempty" json:"types,omitempty"`
 }
 
 // PublicBillingResourceGetAccrualParams defines parameters for PublicBillingResourceGetAccrual.
@@ -1466,6 +1881,36 @@ type PublicPlacementGroupsResourceCreateParams struct {
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
+// PublicPlacementFeasibilityResourceFeasibilityParams defines parameters for PublicPlacementFeasibilityResourceFeasibility.
+type PublicPlacementFeasibilityResourceFeasibilityParams struct {
+	// BootDiskGib Boot disk size in GiB.
+	BootDiskGib int64 `form:"bootDiskGib" json:"bootDiskGib"`
+
+	// Count How many VMs of this shape; defaults to 1, at most 1000.
+	Count *int32 `form:"count,omitempty" json:"count,omitempty"`
+
+	// DatacenterSlug A datacenter slug.
+	DatacenterSlug string `form:"datacenterSlug" json:"datacenterSlug"`
+
+	// ExtraDisksGib The TOTAL size in GiB of all extra disks a create would request; defaults to 0.
+	ExtraDisksGib *int64 `form:"extraDisksGib,omitempty" json:"extraDisksGib,omitempty"`
+
+	// PlacementGroupId A placement group the VMs would join.
+	PlacementGroupId *string `form:"placementGroupId,omitempty" json:"placementGroupId,omitempty"`
+
+	// RamMib RAM in MiB.
+	RamMib int64 `form:"ramMib" json:"ramMib"`
+
+	// Vcpu vCPU count.
+	Vcpu int32 `form:"vcpu" json:"vcpu"`
+}
+
+// PublicProjectsResourceCreateParams defines parameters for PublicProjectsResourceCreate.
+type PublicProjectsResourceCreateParams struct {
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
 // PublicSshKeysResourceCreateParams defines parameters for PublicSshKeysResourceCreate.
 type PublicSshKeysResourceCreateParams struct {
 	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
@@ -1493,10 +1938,34 @@ type PublicVmDisksResourceAddDiskParams struct {
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
+// PublicVmsResourceApplyPendingRestartParams defines parameters for PublicVmsResourceApplyPendingRestart.
+type PublicVmsResourceApplyPendingRestartParams struct {
+	// Timeout Seconds the shutdown phase waits for the guest before giving up. Default 60.
+	Timeout *int32 `form:"timeout,omitempty" json:"timeout,omitempty"`
+}
+
 // PublicVmsResourceShutdownParams defines parameters for PublicVmsResourceShutdown.
 type PublicVmsResourceShutdownParams struct {
 	// Timeout Seconds to wait for the guest before giving up. Default 60.
 	Timeout *int32 `form:"timeout,omitempty" json:"timeout,omitempty"`
+}
+
+// PublicVmBackupsResourceRestoreToNewVmParams defines parameters for PublicVmBackupsResourceRestoreToNewVm.
+type PublicVmBackupsResourceRestoreToNewVmParams struct {
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// PublicVmDisksResourceAttachNetworkInterfaceParams defines parameters for PublicVmDisksResourceAttachNetworkInterface.
+type PublicVmDisksResourceAttachNetworkInterfaceParams struct {
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// PublicVmPrivateIpsResourceAddPrivateIpParams defines parameters for PublicVmPrivateIpsResourceAddPrivateIp.
+type PublicVmPrivateIpsResourceAddPrivateIpParams struct {
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
 // PublicVmPublicIpsResourceAttachPublicIpParams defines parameters for PublicVmPublicIpsResourceAttachPublicIp.
@@ -1535,6 +2004,12 @@ type PublicMembersResourceChangeRoleJSONRequestBody = PublicMemberRoleRequest
 // PublicPlacementGroupsResourceCreateJSONRequestBody defines body for PublicPlacementGroupsResourceCreate for application/json ContentType.
 type PublicPlacementGroupsResourceCreateJSONRequestBody = PublicPlacementGroupCreateRequest
 
+// PublicProjectsResourceCreateJSONRequestBody defines body for PublicProjectsResourceCreate for application/json ContentType.
+type PublicProjectsResourceCreateJSONRequestBody = PublicProjectNameRequest
+
+// PublicProjectsResourceRenameJSONRequestBody defines body for PublicProjectsResourceRename for application/json ContentType.
+type PublicProjectsResourceRenameJSONRequestBody = PublicProjectNameRequest
+
 // PublicSshKeysResourceCreateJSONRequestBody defines body for PublicSshKeysResourceCreate for application/json ContentType.
 type PublicSshKeysResourceCreateJSONRequestBody = PublicCreateSshKeyRequest
 
@@ -1565,6 +2040,9 @@ type PublicVmBackupPolicyResourceSetBackupPolicyJSONRequestBody = PublicBackupPo
 // PublicVmBackupPolicyResourcePreviewBackupRotationJSONRequestBody defines body for PublicVmBackupPolicyResourcePreviewBackupRotation for application/json ContentType.
 type PublicVmBackupPolicyResourcePreviewBackupRotationJSONRequestBody = PublicBackupPolicyRequest
 
+// PublicVmBackupsResourceRestoreToNewVmJSONRequestBody defines body for PublicVmBackupsResourceRestoreToNewVm for application/json ContentType.
+type PublicVmBackupsResourceRestoreToNewVmJSONRequestBody = PublicRestoreToNewVmRequest
+
 // PublicVmBackupsResourceSetBackupProtectedJSONRequestBody defines body for PublicVmBackupsResourceSetBackupProtected for application/json ContentType.
 type PublicVmBackupsResourceSetBackupProtectedJSONRequestBody = PublicSetBackupProtectedRequest
 
@@ -1574,11 +2052,23 @@ type PublicVmFirewallRulesResourceAddFirewallRuleJSONRequestBody = PublicFirewal
 // PublicVmFirewallRulesResourceUpdateFirewallRuleJSONRequestBody defines body for PublicVmFirewallRulesResourceUpdateFirewallRule for application/json ContentType.
 type PublicVmFirewallRulesResourceUpdateFirewallRuleJSONRequestBody = PublicFirewallRuleRequest
 
+// PublicVmDisksResourceAttachNetworkInterfaceJSONRequestBody defines body for PublicVmDisksResourceAttachNetworkInterface for application/json ContentType.
+type PublicVmDisksResourceAttachNetworkInterfaceJSONRequestBody = PublicAttachNicRequest
+
+// PublicVmPrivateIpsResourceAddPrivateIpJSONRequestBody defines body for PublicVmPrivateIpsResourceAddPrivateIp for application/json ContentType.
+type PublicVmPrivateIpsResourceAddPrivateIpJSONRequestBody = PublicAddPrivateIpRequest
+
 // PublicVpcsResourceCreateJSONRequestBody defines body for PublicVpcsResourceCreate for application/json ContentType.
 type PublicVpcsResourceCreateJSONRequestBody = PublicVpcCreateRequest
 
 // PublicVpcsResourceRenameJSONRequestBody defines body for PublicVpcsResourceRename for application/json ContentType.
 type PublicVpcsResourceRenameJSONRequestBody = PublicVpcRenameRequest
+
+// PublicVipFirewallRulesResourceAddVipFirewallRuleJSONRequestBody defines body for PublicVipFirewallRulesResourceAddVipFirewallRule for application/json ContentType.
+type PublicVipFirewallRulesResourceAddVipFirewallRuleJSONRequestBody = PublicFirewallRuleRequest
+
+// PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionJSONRequestBody defines body for PublicVipFirewallRulesResourceSetVipFirewallRuleDescription for application/json ContentType.
+type PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionJSONRequestBody = PublicFirewallDescriptionRequest
 
 // RequestEditorFn is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
@@ -1661,6 +2151,27 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/account (the `AccountIntrospectionResourceIntrospect` operationId).
 	AccountIntrospectionResourceIntrospect(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PublicDeletedVmBackupRetentionResourceGet How long a deleted virtual machine's newest backup is kept
+	//
+	// A live platform value, not a constant: read it here rather than hardcoding it. 0 means the newest backup is removed on the next sweep after the VM is deleted.
+	//
+	// Corresponds with GET /v1/account/deleted-vm-backup-retention (the `PublicDeletedVmBackupRetentionResourceGet` operationId).
+	PublicDeletedVmBackupRetentionResourceGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicLimitsResourceList List the account's limits
+	//
+	// Every limit that applies to the account, with current usage where it has one. Readable by any token of the account; it needs no scope.
+	//
+	// Corresponds with GET /v1/account/limits (the `PublicLimitsResourceList` operationId).
+	PublicLimitsResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicActivityResourceList List activity
+	//
+	// Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names. Readable by any token of the account; it needs no scope of its own.
+	//
+	// Corresponds with GET /v1/activity (the `PublicActivityResourceList` operationId).
+	PublicActivityResourceList(ctx context.Context, params *PublicActivityResourceListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PublicBackupWindowsResourceList The backup window catalogue
 	//
 	// The four windows in cycle order (overnight, morning, afternoon, evening) as they are configured right now. Platform-wide; boundaries are operator-editable.
@@ -1687,7 +2198,7 @@ type ClientInterface interface {
 
 	// PublicBillingDetailsResourceUpdateWithBody Update the account's billing details
 	//
-	// Partial: an omitted or null field is left unchanged. 409 when the account has no billing record yet.
+	// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1696,7 +2207,7 @@ type ClientInterface interface {
 
 	// PublicBillingDetailsResourceUpdate Update the account's billing details
 	//
-	// Partial: an omitted or null field is left unchanged. 409 when the account has no billing record yet.
+	// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1763,7 +2274,7 @@ type ClientInterface interface {
 
 	// PublicBucketsResourceOrderWithBody Order a new object storage bucket
 	//
-	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up and a bucket is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1772,7 +2283,7 @@ type ClientInterface interface {
 
 	// PublicBucketsResourceOrder Order a new object storage bucket
 	//
-	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up and a bucket is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1804,7 +2315,7 @@ type ClientInterface interface {
 
 	// PublicBucketsResourceUsage A bucket's storage usage and traffic over a window
 	//
-	// Not the billing basis — Voltage bills egress differently. See the field docs.
+	// Not the billing basis — egress is billed differently. See the field docs.
 	//
 	// Corresponds with GET /v1/buckets/{id}/usage (the `PublicBucketsResourceUsage` operationId).
 	PublicBucketsResourceUsage(ctx context.Context, id string, params *PublicBucketsResourceUsageParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -1902,7 +2413,7 @@ type ClientInterface interface {
 
 	// PublicMembersResourceInviteWithBody Invite someone to the account's team
 	//
-	// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+	// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1911,7 +2422,7 @@ type ClientInterface interface {
 
 	// PublicMembersResourceInvite Invite someone to the account's team
 	//
-	// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+	// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1920,14 +2431,14 @@ type ClientInterface interface {
 
 	// PublicMembersResourceRemove Remove a member from the account's team
 	//
-	// Also revokes that person's personal API tokens for this account, so a credential they already hold stops working here — removing the membership alone would leave a token that keeps confirming the account. A repeat is 404: they are no longer a member. `userId` is the id `GET /v1/members` returns. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+	// Also revokes that person's personal API tokens for this account, so a credential they already hold stops working here — removing the membership alone would leave a token that keeps confirming the account. A repeat is 404: they are no longer a member. `userId` is the id `GET /v1/members` returns. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Corresponds with DELETE /v1/members/{userId} (the `PublicMembersResourceRemove` operationId).
 	PublicMembersResourceRemove(ctx context.Context, userId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublicMembersResourceChangeRoleWithBody Change a member's role
 	//
-	// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+	// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -1936,7 +2447,7 @@ type ClientInterface interface {
 
 	// PublicMembersResourceChangeRole Change a member's role
 	//
-	// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+	// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -1954,6 +2465,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /v1/operations/{id}/cancel (the `PublicOperationsResourceCancel` operationId).
 	PublicOperationsResourceCancel(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicOsImagesResourceList List the images a virtual machine can be created from
+	//
+	// Every image you can create from. `id` is the `osImageId` that POST /v1/vms takes. `requiresSshKey` says whether the create must carry at least one SSH key (true) or refuses keys (false, for Windows images).
+	//
+	// Corresponds with GET /v1/os-images (the `PublicOsImagesResourceList` operationId).
+	PublicOsImagesResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublicPlacementGroupsResourceList List placement groups in the account
 	//
@@ -2011,6 +2529,82 @@ type ClientInterface interface {
 	// Corresponds with PUT /v1/placement-groups/{id}/members/{vmId} (the `PublicPlacementGroupsResourceAddMember` operationId).
 	PublicPlacementGroupsResourceAddMember(ctx context.Context, id string, vmId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PublicPlacementFeasibilityResourceFeasibility Check whether a datacenter can take a VM shape
+	//
+	// Answers how many of `count` VMs of this shape would be placed in the datacenter, optionally joining a placement group. Read-only: nothing is reserved. `count` defaults to 1 and the answer never exceeds it; the platform may clamp a large `count`, which the response's `requested` reports. `extraDisksGib` is the TOTAL of the extra disks a create would request, not one disk, and defaults to 0.
+	//
+	// Corresponds with GET /v1/placement/feasibility (the `PublicPlacementFeasibilityResourceFeasibility` operationId).
+	PublicPlacementFeasibilityResourceFeasibility(ctx context.Context, params *PublicPlacementFeasibilityResourceFeasibilityParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicProjectsResourceList List projects
+	//
+	// The account's projects, the default project first and then by name.
+	//
+	// Corresponds with GET /v1/projects (the `PublicProjectsResourceList` operationId).
+	PublicProjectsResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicProjectsResourceCreateWithBody Create a project
+	//
+	// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/projects (the `PublicProjectsResourceCreate` operationId).
+	PublicProjectsResourceCreateWithBody(ctx context.Context, params *PublicProjectsResourceCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicProjectsResourceCreate Create a project
+	//
+	// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/projects (the `PublicProjectsResourceCreate` operationId).
+	PublicProjectsResourceCreate(ctx context.Context, params *PublicProjectsResourceCreateParams, body PublicProjectsResourceCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicProjectsResourceDelete Delete a project
+	//
+	// Only an empty project that is not the account's default and not managed by the platform can be deleted; anything else answers 409, so move its resources out first. Only an account admin's personal token can delete a project: every account-service token is refused with 403.
+	//
+	// Corresponds with DELETE /v1/projects/{id} (the `PublicProjectsResourceDelete` operationId).
+	PublicProjectsResourceDelete(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicProjectsResourceGet Get a project
+	//
+	// Corresponds with GET /v1/projects/{id} (the `PublicProjectsResourceGet` operationId).
+	PublicProjectsResourceGet(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicProjectsResourceRenameWithBody Rename a project
+	//
+	// Changes the display name only. Answers with the renamed project. 409 if the account already has a project with this name, ignoring case. Needs an account admin's personal token or an account-service token with service_admin; any other credential is refused with 403.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with PATCH /v1/projects/{id} (the `PublicProjectsResourceRename` operationId).
+	PublicProjectsResourceRenameWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicProjectsResourceRename Rename a project
+	//
+	// Changes the display name only. Answers with the renamed project. 409 if the account already has a project with this name, ignoring case. Needs an account admin's personal token or an account-service token with service_admin; any other credential is refused with 403.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with PATCH /v1/projects/{id} (the `PublicProjectsResourceRename` operationId).
+	PublicProjectsResourceRename(ctx context.Context, id string, body PublicProjectsResourceRenameJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicProjectsResourceResources List the resources in a project
+	//
+	// Every live resource the project holds, including kinds that cannot be moved out of it: they still count toward the project's resourceCount and its delete guard.
+	//
+	// Corresponds with GET /v1/projects/{id}/resources (the `PublicProjectsResourceResources` operationId).
+	PublicProjectsResourceResources(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicProjectsResourceAssignResource Move a resource into a project
+	//
+	// Files the resource in this project, moving it out of whichever project it is in now; repeating the call is harmless. Answers with the destination project. Within one account only, and not every kind of resource can be moved: those authorized through a parent, such as public IPs and firewall rules, are refused. Needs an account admin's personal token or an account-service token with service_admin; any other credential is refused with 403.
+	//
+	// Corresponds with PUT /v1/projects/{id}/resources/{resourceId} (the `PublicProjectsResourceAssignResource` operationId).
+	PublicProjectsResourceAssignResource(ctx context.Context, id string, resourceId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PublicSshKeysResourceList List the token's own SSH keys
 	//
 	// Keys are person-owned. A CUSTOMER_PAT sees its own person's keys; an ACCOUNT_SERVICE token has no person and is refused.
@@ -2061,6 +2655,13 @@ type ClientInterface interface {
 	// Corresponds with PATCH /v1/ssh-keys/{id} (the `PublicSshKeysResourceRename` operationId).
 	PublicSshKeysResourceRename(ctx context.Context, id string, body PublicSshKeysResourceRenameJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PublicVipsResourceList List the account's virtual IPs
+	//
+	// One entry per VIP, with its private address, its public overlay address if it has one, and the servers declared to serve it. In the order /v1/ip-addresses lists their first row.
+	//
+	// Corresponds with GET /v1/vips (the `PublicVipsResourceList` operationId).
+	PublicVipsResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PublicVmsResourceList List virtual machines in the account
 	//
 	// Cursor-paginated. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page. Use `?slug=…` to filter by current display name.
@@ -2070,7 +2671,7 @@ type ClientInterface interface {
 
 	// PublicVmsResourceCreateWithBody Create a virtual machine
 	//
-	// Provisions one VM. Requires protected:compute: the endpoint enforces step-up and a VM is the largest billing commitment a caller can start (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+	// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2079,7 +2680,7 @@ type ClientInterface interface {
 
 	// PublicVmsResourceCreate Create a virtual machine
 	//
-	// Provisions one VM. Requires protected:compute: the endpoint enforces step-up and a VM is the largest billing commitment a caller can start (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+	// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2100,7 +2701,7 @@ type ClientInterface interface {
 
 	// PublicVmDisksResourceAddDiskWithBody Attach a data disk to a virtual machine
 	//
-	// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+	// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2109,12 +2710,19 @@ type ClientInterface interface {
 
 	// PublicVmDisksResourceAddDisk Attach a data disk to a virtual machine
 	//
-	// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+	// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /v1/vms/{id}/actions/add-disk (the `PublicVmDisksResourceAddDisk` operationId).
 	PublicVmDisksResourceAddDisk(ctx context.Context, id string, params *PublicVmDisksResourceAddDiskParams, body PublicVmDisksResourceAddDiskJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVmsResourceApplyPendingRestart Apply a pending configuration change by restarting the virtual machine
+	//
+	// For a change (such as a resize) that takes effect only after a power cycle: shuts the guest down, then starts it again, as one operation. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Corresponds with POST /v1/vms/{id}/actions/apply-pending-restart (the `PublicVmsResourceApplyPendingRestart` operationId).
+	PublicVmsResourceApplyPendingRestart(ctx context.Context, id string, params *PublicVmsResourceApplyPendingRestartParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublicVmBackupsResourceBackupNowWithBody Back a virtual machine up now
 	//
@@ -2280,6 +2888,24 @@ type ClientInterface interface {
 	// Corresponds with DELETE /v1/vms/{id}/backups/{startedAt} (the `PublicVmBackupsResourceForgetBackup` operationId).
 	PublicVmBackupsResourceForgetBackup(ctx context.Context, id string, startedAt int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PublicVmBackupsResourceRestoreToNewVmWithBody Restore a backup onto a new virtual machine
+	//
+	// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/vms/{id}/backups/{startedAt}/actions/restore-to-new-vm (the `PublicVmBackupsResourceRestoreToNewVm` operationId).
+	PublicVmBackupsResourceRestoreToNewVmWithBody(ctx context.Context, id string, startedAt int64, params *PublicVmBackupsResourceRestoreToNewVmParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVmBackupsResourceRestoreToNewVm Restore a backup onto a new virtual machine
+	//
+	// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/vms/{id}/backups/{startedAt}/actions/restore-to-new-vm (the `PublicVmBackupsResourceRestoreToNewVm` operationId).
+	PublicVmBackupsResourceRestoreToNewVm(ctx context.Context, id string, startedAt int64, params *PublicVmBackupsResourceRestoreToNewVmParams, body PublicVmBackupsResourceRestoreToNewVmJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PublicVmBackupsResourceSetBackupProtectedWithBody Protect or release one backup
 	//
 	// A protected backup is skipped by rotation, which is what stops a retention tightening from deleting it. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409.
@@ -2297,6 +2923,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /v1/vms/{id}/backups/{startedAt}/protection (the `PublicVmBackupsResourceSetBackupProtected` operationId).
 	PublicVmBackupsResourceSetBackupProtected(ctx context.Context, id string, startedAt int64, body PublicVmBackupsResourceSetBackupProtectedJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVmBackupsResourceRestoreSites List the datacenters a backup can be restored to as a new VM
+	//
+	// The datacenters that can take this backup as a new virtual machine, each with whether it has room. An empty list means the backup cannot be restored to a new VM. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409.
+	//
+	// Corresponds with GET /v1/vms/{id}/backups/{startedAt}/restore-sites (the `PublicVmBackupsResourceRestoreSites` operationId).
+	PublicVmBackupsResourceRestoreSites(ctx context.Context, id string, startedAt int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublicVmDisksResourceListDisks List a virtual machine's disks
 	//
@@ -2356,6 +2989,63 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/vms/{id}/network-interfaces (the `PublicVmDisksResourceListNetworkInterfaces` operationId).
 	PublicVmDisksResourceListNetworkInterfaces(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PublicVmDisksResourceAttachNetworkInterfaceWithBody Attach a network interface to a virtual machine
+	//
+	// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/vms/{id}/network-interfaces (the `PublicVmDisksResourceAttachNetworkInterface` operationId).
+	PublicVmDisksResourceAttachNetworkInterfaceWithBody(ctx context.Context, id string, params *PublicVmDisksResourceAttachNetworkInterfaceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVmDisksResourceAttachNetworkInterface Attach a network interface to a virtual machine
+	//
+	// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/vms/{id}/network-interfaces (the `PublicVmDisksResourceAttachNetworkInterface` operationId).
+	PublicVmDisksResourceAttachNetworkInterface(ctx context.Context, id string, params *PublicVmDisksResourceAttachNetworkInterfaceParams, body PublicVmDisksResourceAttachNetworkInterfaceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVmDisksResourceDetachNetworkInterface Detach a network interface from a virtual machine
+	//
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Corresponds with DELETE /v1/vms/{id}/network-interfaces/{nicId} (the `PublicVmDisksResourceDetachNetworkInterface` operationId).
+	PublicVmDisksResourceDetachNetworkInterface(ctx context.Context, id string, nicId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVmPrivateIpsResourcePrivateIps List the private IP addresses leased to a virtual machine
+	//
+	// One entry per lease, across all of the server's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.
+	//
+	// Corresponds with GET /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourcePrivateIps` operationId).
+	PublicVmPrivateIpsResourcePrivateIps(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVmPrivateIpsResourceAddPrivateIpWithBody Add a private IP address to a virtual machine's network interface
+	//
+	// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourceAddPrivateIp` operationId).
+	PublicVmPrivateIpsResourceAddPrivateIpWithBody(ctx context.Context, id string, params *PublicVmPrivateIpsResourceAddPrivateIpParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVmPrivateIpsResourceAddPrivateIp Add a private IP address to a virtual machine's network interface
+	//
+	// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourceAddPrivateIp` operationId).
+	PublicVmPrivateIpsResourceAddPrivateIp(ctx context.Context, id string, params *PublicVmPrivateIpsResourceAddPrivateIpParams, body PublicVmPrivateIpsResourceAddPrivateIpJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVmPrivateIpsResourceReleasePrivateIp Release a private IP address from a virtual machine
+	//
+	// Only a secondary address added to an interface is releasable, never the address the interface was provisioned with; any other lease answers 404, exactly as an unknown one does. Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Corresponds with DELETE /v1/vms/{id}/private-ips/{leaseId} (the `PublicVmPrivateIpsResourceReleasePrivateIp` operationId).
+	PublicVmPrivateIpsResourceReleasePrivateIp(ctx context.Context, id string, leaseId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PublicVmPublicIpsResourcePublicIps List public IPs attached to a virtual machine
 	//
 	// Corresponds with GET /v1/vms/{id}/public-ips (the `PublicVmPublicIpsResourcePublicIps` operationId).
@@ -2401,7 +3091,7 @@ type ClientInterface interface {
 
 	// PublicVpcsResourceCreateWithBody Create a VPC
 	//
-	// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up and a VPC is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+	// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2410,7 +3100,7 @@ type ClientInterface interface {
 
 	// PublicVpcsResourceCreate Create a VPC
 	//
-	// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up and a VPC is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+	// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2451,6 +3141,56 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v1/vpcs/{id}/firewall-rules (the `PublicVpcsResourceFirewallRules` operationId).
 	PublicVpcsResourceFirewallRules(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVipFirewallRulesResourceVipFirewallRules List firewall rules that apply to a VIP
+	//
+	// The rules addressed to the VIP's public IP that name no server.
+	//
+	// Corresponds with GET /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceVipFirewallRules` operationId).
+	PublicVipFirewallRulesResourceVipFirewallRules(ctx context.Context, id string, vipId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVipFirewallRulesResourceAddVipFirewallRuleWithBody Add a firewall rule to a VIP
+	//
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceAddVipFirewallRule` operationId).
+	PublicVipFirewallRulesResourceAddVipFirewallRuleWithBody(ctx context.Context, id string, vipId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVipFirewallRulesResourceAddVipFirewallRule Add a firewall rule to a VIP
+	//
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceAddVipFirewallRule` operationId).
+	PublicVipFirewallRulesResourceAddVipFirewallRule(ctx context.Context, id string, vipId string, body PublicVipFirewallRulesResourceAddVipFirewallRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVipFirewallRulesResourceRemoveVipFirewallRule Remove a firewall rule from a VIP
+	//
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Corresponds with DELETE /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId} (the `PublicVipFirewallRulesResourceRemoveVipFirewallRule` operationId).
+	PublicVipFirewallRulesResourceRemoveVipFirewallRule(ctx context.Context, id string, vipId string, ruleId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBody Set the description of a VIP firewall rule
+	//
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId}/actions/set-description (the `PublicVipFirewallRulesResourceSetVipFirewallRuleDescription` operationId).
+	PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBody(ctx context.Context, id string, vipId string, ruleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVipFirewallRulesResourceSetVipFirewallRuleDescription Set the description of a VIP firewall rule
+	//
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId}/actions/set-description (the `PublicVipFirewallRulesResourceSetVipFirewallRuleDescription` operationId).
+	PublicVipFirewallRulesResourceSetVipFirewallRuleDescription(ctx context.Context, id string, vipId string, ruleId string, body PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 }
 
 // AccountIntrospectionResourceIntrospect Introspect the calling token + account
@@ -2460,6 +3200,57 @@ type ClientInterface interface {
 // Corresponds with GET /v1/account (the `AccountIntrospectionResourceIntrospect` operationId).
 func (c *Gen) AccountIntrospectionResourceIntrospect(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAccountIntrospectionResourceIntrospectRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicDeletedVmBackupRetentionResourceGet How long a deleted virtual machine's newest backup is kept
+//
+// A live platform value, not a constant: read it here rather than hardcoding it. 0 means the newest backup is removed on the next sweep after the VM is deleted.
+//
+// Corresponds with GET /v1/account/deleted-vm-backup-retention (the `PublicDeletedVmBackupRetentionResourceGet` operationId).
+func (c *Gen) PublicDeletedVmBackupRetentionResourceGet(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicDeletedVmBackupRetentionResourceGetRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicLimitsResourceList List the account's limits
+//
+// Every limit that applies to the account, with current usage where it has one. Readable by any token of the account; it needs no scope.
+//
+// Corresponds with GET /v1/account/limits (the `PublicLimitsResourceList` operationId).
+func (c *Gen) PublicLimitsResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicLimitsResourceListRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicActivityResourceList List activity
+//
+// Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names. Readable by any token of the account; it needs no scope of its own.
+//
+// Corresponds with GET /v1/activity (the `PublicActivityResourceList` operationId).
+func (c *Gen) PublicActivityResourceList(ctx context.Context, params *PublicActivityResourceListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicActivityResourceListRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2536,7 +3327,7 @@ func (c *Gen) PublicBillingDetailsResourceGet(ctx context.Context, reqEditors ..
 
 // PublicBillingDetailsResourceUpdateWithBody Update the account's billing details
 //
-// Partial: an omitted or null field is left unchanged. 409 when the account has no billing record yet.
+// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
 //
 // Takes any type of body and a specified content type.
 //
@@ -2555,7 +3346,7 @@ func (c *Gen) PublicBillingDetailsResourceUpdateWithBody(ctx context.Context, co
 
 // PublicBillingDetailsResourceUpdate Update the account's billing details
 //
-// Partial: an omitted or null field is left unchanged. 409 when the account has no billing record yet.
+// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -2712,7 +3503,7 @@ func (c *Gen) PublicBucketsResourceList(ctx context.Context, reqEditors ...Reque
 
 // PublicBucketsResourceOrderWithBody Order a new object storage bucket
 //
-// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up and a bucket is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 //
 // Takes any type of body and a specified content type.
 //
@@ -2731,7 +3522,7 @@ func (c *Gen) PublicBucketsResourceOrderWithBody(ctx context.Context, params *Pu
 
 // PublicBucketsResourceOrder Order a new object storage bucket
 //
-// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up and a bucket is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -2803,7 +3594,7 @@ func (c *Gen) PublicBucketsResourceDelete(ctx context.Context, id string, body P
 
 // PublicBucketsResourceUsage A bucket's storage usage and traffic over a window
 //
-// Not the billing basis — Voltage bills egress differently. See the field docs.
+// Not the billing basis — egress is billed differently. See the field docs.
 //
 // Corresponds with GET /v1/buckets/{id}/usage (the `PublicBucketsResourceUsage` operationId).
 func (c *Gen) PublicBucketsResourceUsage(ctx context.Context, id string, params *PublicBucketsResourceUsageParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3041,7 +3832,7 @@ func (c *Gen) PublicMembersResourceList(ctx context.Context, reqEditors ...Reque
 
 // PublicMembersResourceInviteWithBody Invite someone to the account's team
 //
-// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3060,7 +3851,7 @@ func (c *Gen) PublicMembersResourceInviteWithBody(ctx context.Context, contentTy
 
 // PublicMembersResourceInvite Invite someone to the account's team
 //
-// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3079,7 +3870,7 @@ func (c *Gen) PublicMembersResourceInvite(ctx context.Context, body PublicMember
 
 // PublicMembersResourceRemove Remove a member from the account's team
 //
-// Also revokes that person's personal API tokens for this account, so a credential they already hold stops working here — removing the membership alone would leave a token that keeps confirming the account. A repeat is 404: they are no longer a member. `userId` is the id `GET /v1/members` returns. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+// Also revokes that person's personal API tokens for this account, so a credential they already hold stops working here — removing the membership alone would leave a token that keeps confirming the account. A repeat is 404: they are no longer a member. `userId` is the id `GET /v1/members` returns. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Corresponds with DELETE /v1/members/{userId} (the `PublicMembersResourceRemove` operationId).
 func (c *Gen) PublicMembersResourceRemove(ctx context.Context, userId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3096,7 +3887,7 @@ func (c *Gen) PublicMembersResourceRemove(ctx context.Context, userId string, re
 
 // PublicMembersResourceChangeRoleWithBody Change a member's role
 //
-// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3115,7 +3906,7 @@ func (c *Gen) PublicMembersResourceChangeRoleWithBody(ctx context.Context, userI
 
 // PublicMembersResourceChangeRole Change a member's role
 //
-// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3154,6 +3945,23 @@ func (c *Gen) PublicOperationsResourceGet(ctx context.Context, id string, reqEdi
 // Corresponds with POST /v1/operations/{id}/cancel (the `PublicOperationsResourceCancel` operationId).
 func (c *Gen) PublicOperationsResourceCancel(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPublicOperationsResourceCancelRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicOsImagesResourceList List the images a virtual machine can be created from
+//
+// Every image you can create from. `id` is the `osImageId` that POST /v1/vms takes. `requiresSshKey` says whether the create must carry at least one SSH key (true) or refuses keys (false, for Windows images).
+//
+// Corresponds with GET /v1/os-images (the `PublicOsImagesResourceList` operationId).
+func (c *Gen) PublicOsImagesResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicOsImagesResourceListRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -3300,6 +4108,182 @@ func (c *Gen) PublicPlacementGroupsResourceAddMember(ctx context.Context, id str
 	return c.Client.Do(req)
 }
 
+// PublicPlacementFeasibilityResourceFeasibility Check whether a datacenter can take a VM shape
+//
+// Answers how many of `count` VMs of this shape would be placed in the datacenter, optionally joining a placement group. Read-only: nothing is reserved. `count` defaults to 1 and the answer never exceeds it; the platform may clamp a large `count`, which the response's `requested` reports. `extraDisksGib` is the TOTAL of the extra disks a create would request, not one disk, and defaults to 0.
+//
+// Corresponds with GET /v1/placement/feasibility (the `PublicPlacementFeasibilityResourceFeasibility` operationId).
+func (c *Gen) PublicPlacementFeasibilityResourceFeasibility(ctx context.Context, params *PublicPlacementFeasibilityResourceFeasibilityParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicPlacementFeasibilityResourceFeasibilityRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicProjectsResourceList List projects
+//
+// The account's projects, the default project first and then by name.
+//
+// Corresponds with GET /v1/projects (the `PublicProjectsResourceList` operationId).
+func (c *Gen) PublicProjectsResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicProjectsResourceListRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicProjectsResourceCreateWithBody Create a project
+//
+// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/projects (the `PublicProjectsResourceCreate` operationId).
+func (c *Gen) PublicProjectsResourceCreateWithBody(ctx context.Context, params *PublicProjectsResourceCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicProjectsResourceCreateRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicProjectsResourceCreate Create a project
+//
+// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/projects (the `PublicProjectsResourceCreate` operationId).
+func (c *Gen) PublicProjectsResourceCreate(ctx context.Context, params *PublicProjectsResourceCreateParams, body PublicProjectsResourceCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicProjectsResourceCreateRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicProjectsResourceDelete Delete a project
+//
+// Only an empty project that is not the account's default and not managed by the platform can be deleted; anything else answers 409, so move its resources out first. Only an account admin's personal token can delete a project: every account-service token is refused with 403.
+//
+// Corresponds with DELETE /v1/projects/{id} (the `PublicProjectsResourceDelete` operationId).
+func (c *Gen) PublicProjectsResourceDelete(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicProjectsResourceDeleteRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicProjectsResourceGet Get a project
+//
+// Corresponds with GET /v1/projects/{id} (the `PublicProjectsResourceGet` operationId).
+func (c *Gen) PublicProjectsResourceGet(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicProjectsResourceGetRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicProjectsResourceRenameWithBody Rename a project
+//
+// Changes the display name only. Answers with the renamed project. 409 if the account already has a project with this name, ignoring case. Needs an account admin's personal token or an account-service token with service_admin; any other credential is refused with 403.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with PATCH /v1/projects/{id} (the `PublicProjectsResourceRename` operationId).
+func (c *Gen) PublicProjectsResourceRenameWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicProjectsResourceRenameRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicProjectsResourceRename Rename a project
+//
+// Changes the display name only. Answers with the renamed project. 409 if the account already has a project with this name, ignoring case. Needs an account admin's personal token or an account-service token with service_admin; any other credential is refused with 403.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with PATCH /v1/projects/{id} (the `PublicProjectsResourceRename` operationId).
+func (c *Gen) PublicProjectsResourceRename(ctx context.Context, id string, body PublicProjectsResourceRenameJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicProjectsResourceRenameRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicProjectsResourceResources List the resources in a project
+//
+// Every live resource the project holds, including kinds that cannot be moved out of it: they still count toward the project's resourceCount and its delete guard.
+//
+// Corresponds with GET /v1/projects/{id}/resources (the `PublicProjectsResourceResources` operationId).
+func (c *Gen) PublicProjectsResourceResources(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicProjectsResourceResourcesRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicProjectsResourceAssignResource Move a resource into a project
+//
+// Files the resource in this project, moving it out of whichever project it is in now; repeating the call is harmless. Answers with the destination project. Within one account only, and not every kind of resource can be moved: those authorized through a parent, such as public IPs and firewall rules, are refused. Needs an account admin's personal token or an account-service token with service_admin; any other credential is refused with 403.
+//
+// Corresponds with PUT /v1/projects/{id}/resources/{resourceId} (the `PublicProjectsResourceAssignResource` operationId).
+func (c *Gen) PublicProjectsResourceAssignResource(ctx context.Context, id string, resourceId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicProjectsResourceAssignResourceRequest(c.Server, id, resourceId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PublicSshKeysResourceList List the token's own SSH keys
 //
 // Keys are person-owned. A CUSTOMER_PAT sees its own person's keys; an ACCOUNT_SERVICE token has no person and is refused.
@@ -3410,6 +4394,23 @@ func (c *Gen) PublicSshKeysResourceRename(ctx context.Context, id string, body P
 	return c.Client.Do(req)
 }
 
+// PublicVipsResourceList List the account's virtual IPs
+//
+// One entry per VIP, with its private address, its public overlay address if it has one, and the servers declared to serve it. In the order /v1/ip-addresses lists their first row.
+//
+// Corresponds with GET /v1/vips (the `PublicVipsResourceList` operationId).
+func (c *Gen) PublicVipsResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVipsResourceListRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PublicVmsResourceList List virtual machines in the account
 //
 // Cursor-paginated. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page. Use `?slug=…` to filter by current display name.
@@ -3429,7 +4430,7 @@ func (c *Gen) PublicVmsResourceList(ctx context.Context, params *PublicVmsResour
 
 // PublicVmsResourceCreateWithBody Create a virtual machine
 //
-// Provisions one VM. Requires protected:compute: the endpoint enforces step-up and a VM is the largest billing commitment a caller can start (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3448,7 +4449,7 @@ func (c *Gen) PublicVmsResourceCreateWithBody(ctx context.Context, params *Publi
 
 // PublicVmsResourceCreate Create a virtual machine
 //
-// Provisions one VM. Requires protected:compute: the endpoint enforces step-up and a VM is the largest billing commitment a caller can start (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3499,7 +4500,7 @@ func (c *Gen) PublicVmsResourceGet(ctx context.Context, id string, reqEditors ..
 
 // PublicVmDisksResourceAddDiskWithBody Attach a data disk to a virtual machine
 //
-// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3518,13 +4519,30 @@ func (c *Gen) PublicVmDisksResourceAddDiskWithBody(ctx context.Context, id strin
 
 // PublicVmDisksResourceAddDisk Attach a data disk to a virtual machine
 //
-// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with POST /v1/vms/{id}/actions/add-disk (the `PublicVmDisksResourceAddDisk` operationId).
 func (c *Gen) PublicVmDisksResourceAddDisk(ctx context.Context, id string, params *PublicVmDisksResourceAddDiskParams, body PublicVmDisksResourceAddDiskJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPublicVmDisksResourceAddDiskRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVmsResourceApplyPendingRestart Apply a pending configuration change by restarting the virtual machine
+//
+// For a change (such as a resize) that takes effect only after a power cycle: shuts the guest down, then starts it again, as one operation. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Corresponds with POST /v1/vms/{id}/actions/apply-pending-restart (the `PublicVmsResourceApplyPendingRestart` operationId).
+func (c *Gen) PublicVmsResourceApplyPendingRestart(ctx context.Context, id string, params *PublicVmsResourceApplyPendingRestartParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmsResourceApplyPendingRestartRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -3899,6 +4917,44 @@ func (c *Gen) PublicVmBackupsResourceForgetBackup(ctx context.Context, id string
 	return c.Client.Do(req)
 }
 
+// PublicVmBackupsResourceRestoreToNewVmWithBody Restore a backup onto a new virtual machine
+//
+// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/vms/{id}/backups/{startedAt}/actions/restore-to-new-vm (the `PublicVmBackupsResourceRestoreToNewVm` operationId).
+func (c *Gen) PublicVmBackupsResourceRestoreToNewVmWithBody(ctx context.Context, id string, startedAt int64, params *PublicVmBackupsResourceRestoreToNewVmParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmBackupsResourceRestoreToNewVmRequestWithBody(c.Server, id, startedAt, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVmBackupsResourceRestoreToNewVm Restore a backup onto a new virtual machine
+//
+// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/vms/{id}/backups/{startedAt}/actions/restore-to-new-vm (the `PublicVmBackupsResourceRestoreToNewVm` operationId).
+func (c *Gen) PublicVmBackupsResourceRestoreToNewVm(ctx context.Context, id string, startedAt int64, params *PublicVmBackupsResourceRestoreToNewVmParams, body PublicVmBackupsResourceRestoreToNewVmJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmBackupsResourceRestoreToNewVmRequest(c.Server, id, startedAt, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PublicVmBackupsResourceSetBackupProtectedWithBody Protect or release one backup
 //
 // A protected backup is skipped by rotation, which is what stops a retention tightening from deleting it. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409.
@@ -3927,6 +4983,23 @@ func (c *Gen) PublicVmBackupsResourceSetBackupProtectedWithBody(ctx context.Cont
 // Corresponds with PUT /v1/vms/{id}/backups/{startedAt}/protection (the `PublicVmBackupsResourceSetBackupProtected` operationId).
 func (c *Gen) PublicVmBackupsResourceSetBackupProtected(ctx context.Context, id string, startedAt int64, body PublicVmBackupsResourceSetBackupProtectedJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPublicVmBackupsResourceSetBackupProtectedRequest(c.Server, id, startedAt, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVmBackupsResourceRestoreSites List the datacenters a backup can be restored to as a new VM
+//
+// The datacenters that can take this backup as a new virtual machine, each with whether it has room. An empty list means the backup cannot be restored to a new VM. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409.
+//
+// Corresponds with GET /v1/vms/{id}/backups/{startedAt}/restore-sites (the `PublicVmBackupsResourceRestoreSites` operationId).
+func (c *Gen) PublicVmBackupsResourceRestoreSites(ctx context.Context, id string, startedAt int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmBackupsResourceRestoreSitesRequest(c.Server, id, startedAt)
 	if err != nil {
 		return nil, err
 	}
@@ -4075,6 +5148,133 @@ func (c *Gen) PublicVmDisksResourceListNetworkInterfaces(ctx context.Context, id
 	return c.Client.Do(req)
 }
 
+// PublicVmDisksResourceAttachNetworkInterfaceWithBody Attach a network interface to a virtual machine
+//
+// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/vms/{id}/network-interfaces (the `PublicVmDisksResourceAttachNetworkInterface` operationId).
+func (c *Gen) PublicVmDisksResourceAttachNetworkInterfaceWithBody(ctx context.Context, id string, params *PublicVmDisksResourceAttachNetworkInterfaceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmDisksResourceAttachNetworkInterfaceRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVmDisksResourceAttachNetworkInterface Attach a network interface to a virtual machine
+//
+// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/vms/{id}/network-interfaces (the `PublicVmDisksResourceAttachNetworkInterface` operationId).
+func (c *Gen) PublicVmDisksResourceAttachNetworkInterface(ctx context.Context, id string, params *PublicVmDisksResourceAttachNetworkInterfaceParams, body PublicVmDisksResourceAttachNetworkInterfaceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmDisksResourceAttachNetworkInterfaceRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVmDisksResourceDetachNetworkInterface Detach a network interface from a virtual machine
+//
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Corresponds with DELETE /v1/vms/{id}/network-interfaces/{nicId} (the `PublicVmDisksResourceDetachNetworkInterface` operationId).
+func (c *Gen) PublicVmDisksResourceDetachNetworkInterface(ctx context.Context, id string, nicId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmDisksResourceDetachNetworkInterfaceRequest(c.Server, id, nicId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVmPrivateIpsResourcePrivateIps List the private IP addresses leased to a virtual machine
+//
+// One entry per lease, across all of the server's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.
+//
+// Corresponds with GET /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourcePrivateIps` operationId).
+func (c *Gen) PublicVmPrivateIpsResourcePrivateIps(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmPrivateIpsResourcePrivateIpsRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVmPrivateIpsResourceAddPrivateIpWithBody Add a private IP address to a virtual machine's network interface
+//
+// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourceAddPrivateIp` operationId).
+func (c *Gen) PublicVmPrivateIpsResourceAddPrivateIpWithBody(ctx context.Context, id string, params *PublicVmPrivateIpsResourceAddPrivateIpParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmPrivateIpsResourceAddPrivateIpRequestWithBody(c.Server, id, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVmPrivateIpsResourceAddPrivateIp Add a private IP address to a virtual machine's network interface
+//
+// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourceAddPrivateIp` operationId).
+func (c *Gen) PublicVmPrivateIpsResourceAddPrivateIp(ctx context.Context, id string, params *PublicVmPrivateIpsResourceAddPrivateIpParams, body PublicVmPrivateIpsResourceAddPrivateIpJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmPrivateIpsResourceAddPrivateIpRequest(c.Server, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVmPrivateIpsResourceReleasePrivateIp Release a private IP address from a virtual machine
+//
+// Only a secondary address added to an interface is releasable, never the address the interface was provisioned with; any other lease answers 404, exactly as an unknown one does. Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Corresponds with DELETE /v1/vms/{id}/private-ips/{leaseId} (the `PublicVmPrivateIpsResourceReleasePrivateIp` operationId).
+func (c *Gen) PublicVmPrivateIpsResourceReleasePrivateIp(ctx context.Context, id string, leaseId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmPrivateIpsResourceReleasePrivateIpRequest(c.Server, id, leaseId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PublicVmPublicIpsResourcePublicIps List public IPs attached to a virtual machine
 //
 // Corresponds with GET /v1/vms/{id}/public-ips (the `PublicVmPublicIpsResourcePublicIps` operationId).
@@ -4190,7 +5390,7 @@ func (c *Gen) PublicVpcsResourceList(ctx context.Context, reqEditors ...RequestE
 
 // PublicVpcsResourceCreateWithBody Create a VPC
 //
-// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up and a VPC is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4209,7 +5409,7 @@ func (c *Gen) PublicVpcsResourceCreateWithBody(ctx context.Context, params *Publ
 
 // PublicVpcsResourceCreate Create a VPC
 //
-// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up and a VPC is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -4311,6 +5511,116 @@ func (c *Gen) PublicVpcsResourceFirewallRules(ctx context.Context, id string, re
 	return c.Client.Do(req)
 }
 
+// PublicVipFirewallRulesResourceVipFirewallRules List firewall rules that apply to a VIP
+//
+// The rules addressed to the VIP's public IP that name no server.
+//
+// Corresponds with GET /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceVipFirewallRules` operationId).
+func (c *Gen) PublicVipFirewallRulesResourceVipFirewallRules(ctx context.Context, id string, vipId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVipFirewallRulesResourceVipFirewallRulesRequest(c.Server, id, vipId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVipFirewallRulesResourceAddVipFirewallRuleWithBody Add a firewall rule to a VIP
+//
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceAddVipFirewallRule` operationId).
+func (c *Gen) PublicVipFirewallRulesResourceAddVipFirewallRuleWithBody(ctx context.Context, id string, vipId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVipFirewallRulesResourceAddVipFirewallRuleRequestWithBody(c.Server, id, vipId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVipFirewallRulesResourceAddVipFirewallRule Add a firewall rule to a VIP
+//
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceAddVipFirewallRule` operationId).
+func (c *Gen) PublicVipFirewallRulesResourceAddVipFirewallRule(ctx context.Context, id string, vipId string, body PublicVipFirewallRulesResourceAddVipFirewallRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVipFirewallRulesResourceAddVipFirewallRuleRequest(c.Server, id, vipId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVipFirewallRulesResourceRemoveVipFirewallRule Remove a firewall rule from a VIP
+//
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Corresponds with DELETE /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId} (the `PublicVipFirewallRulesResourceRemoveVipFirewallRule` operationId).
+func (c *Gen) PublicVipFirewallRulesResourceRemoveVipFirewallRule(ctx context.Context, id string, vipId string, ruleId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVipFirewallRulesResourceRemoveVipFirewallRuleRequest(c.Server, id, vipId, ruleId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBody Set the description of a VIP firewall rule
+//
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId}/actions/set-description (the `PublicVipFirewallRulesResourceSetVipFirewallRuleDescription` operationId).
+func (c *Gen) PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBody(ctx context.Context, id string, vipId string, ruleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionRequestWithBody(c.Server, id, vipId, ruleId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVipFirewallRulesResourceSetVipFirewallRuleDescription Set the description of a VIP firewall rule
+//
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId}/actions/set-description (the `PublicVipFirewallRulesResourceSetVipFirewallRuleDescription` operationId).
+func (c *Gen) PublicVipFirewallRulesResourceSetVipFirewallRuleDescription(ctx context.Context, id string, vipId string, ruleId string, body PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionRequest(c.Server, id, vipId, ruleId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // NewAccountIntrospectionResourceIntrospectRequest constructs an http.Request for the AccountIntrospectionResourceIntrospect method
 func NewAccountIntrospectionResourceIntrospectRequest(server string) (*http.Request, error) {
 	var err error
@@ -4328,6 +5638,162 @@ func NewAccountIntrospectionResourceIntrospectRequest(server string) (*http.Requ
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicDeletedVmBackupRetentionResourceGetRequest constructs an http.Request for the PublicDeletedVmBackupRetentionResourceGet method
+func NewPublicDeletedVmBackupRetentionResourceGetRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/account/deleted-vm-backup-retention")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicLimitsResourceListRequest constructs an http.Request for the PublicLimitsResourceList method
+func NewPublicLimitsResourceListRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/account/limits")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicActivityResourceListRequest constructs an http.Request for the PublicActivityResourceList method
+func NewPublicActivityResourceListRequest(server string, params *PublicActivityResourceListParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/activity")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Before != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "before", *params.Before, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Size != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "size", *params.Size, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SubjectId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "subjectId", *params.SubjectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SubjectType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "subjectType", *params.SubjectType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Types != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "types", *params.Types, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -5572,6 +7038,33 @@ func NewPublicOperationsResourceCancelRequest(server string, id string) (*http.R
 	return req, nil
 }
 
+// NewPublicOsImagesResourceListRequest constructs an http.Request for the PublicOsImagesResourceList method
+func NewPublicOsImagesResourceListRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/os-images")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewPublicPlacementGroupsResourceListRequest constructs an http.Request for the PublicPlacementGroupsResourceList method
 func NewPublicPlacementGroupsResourceListRequest(server string) (*http.Request, error) {
 	var err error
@@ -5829,6 +7322,386 @@ func NewPublicPlacementGroupsResourceAddMemberRequest(server string, id string, 
 	return req, nil
 }
 
+// NewPublicPlacementFeasibilityResourceFeasibilityRequest constructs an http.Request for the PublicPlacementFeasibilityResourceFeasibility method
+func NewPublicPlacementFeasibilityResourceFeasibilityRequest(server string, params *PublicPlacementFeasibilityResourceFeasibilityParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/placement/feasibility")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "bootDiskGib", params.BootDiskGib, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Count != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "count", *params.Count, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "datacenterSlug", params.DatacenterSlug, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.ExtraDisksGib != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "extraDisksGib", *params.ExtraDisksGib, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.PlacementGroupId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "placementGroupId", *params.PlacementGroupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "ramMib", params.RamMib, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int64"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "vcpu", params.Vcpu, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicProjectsResourceListRequest constructs an http.Request for the PublicProjectsResourceList method
+func NewPublicProjectsResourceListRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/projects")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicProjectsResourceCreateRequest calls the generic PublicProjectsResourceCreate builder with application/json body
+func NewPublicProjectsResourceCreateRequest(server string, params *PublicProjectsResourceCreateParams, body PublicProjectsResourceCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublicProjectsResourceCreateRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewPublicProjectsResourceCreateRequestWithBody constructs an http.Request for the PublicProjectsResourceCreate method, with any body, and a specified content type
+func NewPublicProjectsResourceCreateRequestWithBody(server string, params *PublicProjectsResourceCreateParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/projects")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewPublicProjectsResourceDeleteRequest constructs an http.Request for the PublicProjectsResourceDelete method
+func NewPublicProjectsResourceDeleteRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/projects/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicProjectsResourceGetRequest constructs an http.Request for the PublicProjectsResourceGet method
+func NewPublicProjectsResourceGetRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/projects/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicProjectsResourceRenameRequest calls the generic PublicProjectsResourceRename builder with application/json body
+func NewPublicProjectsResourceRenameRequest(server string, id string, body PublicProjectsResourceRenameJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublicProjectsResourceRenameRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewPublicProjectsResourceRenameRequestWithBody constructs an http.Request for the PublicProjectsResourceRename method, with any body, and a specified content type
+func NewPublicProjectsResourceRenameRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/projects/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPublicProjectsResourceResourcesRequest constructs an http.Request for the PublicProjectsResourceResources method
+func NewPublicProjectsResourceResourcesRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/projects/%s/resources", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicProjectsResourceAssignResourceRequest constructs an http.Request for the PublicProjectsResourceAssignResource method
+func NewPublicProjectsResourceAssignResourceRequest(server string, id string, resourceId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "resourceId", resourceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/projects/%s/resources/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPut, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewPublicSshKeysResourceListRequest constructs an http.Request for the PublicSshKeysResourceList method
 func NewPublicSshKeysResourceListRequest(server string) (*http.Request, error) {
 	var err error
@@ -5986,6 +7859,33 @@ func NewPublicSshKeysResourceRenameRequestWithBody(server string, id string, con
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPublicVipsResourceListRequest constructs an http.Request for the PublicVipsResourceList method
+func NewPublicVipsResourceListRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vips")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -6244,6 +8144,67 @@ func NewPublicVmDisksResourceAddDiskRequestWithBody(server string, id string, pa
 
 		req.Header.Set("Idempotency-Key", headerParam0)
 
+	}
+
+	return req, nil
+}
+
+// NewPublicVmsResourceApplyPendingRestartRequest constructs an http.Request for the PublicVmsResourceApplyPendingRestart method
+func NewPublicVmsResourceApplyPendingRestartRequest(server string, id string, params *PublicVmsResourceApplyPendingRestartParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vms/%s/actions/apply-pending-restart", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Timeout != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "timeout", *params.Timeout, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
 	}
 
 	return req, nil
@@ -6837,6 +8798,73 @@ func NewPublicVmBackupsResourceForgetBackupRequest(server string, id string, sta
 	return req, nil
 }
 
+// NewPublicVmBackupsResourceRestoreToNewVmRequest calls the generic PublicVmBackupsResourceRestoreToNewVm builder with application/json body
+func NewPublicVmBackupsResourceRestoreToNewVmRequest(server string, id string, startedAt int64, params *PublicVmBackupsResourceRestoreToNewVmParams, body PublicVmBackupsResourceRestoreToNewVmJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublicVmBackupsResourceRestoreToNewVmRequestWithBody(server, id, startedAt, params, "application/json", bodyReader)
+}
+
+// NewPublicVmBackupsResourceRestoreToNewVmRequestWithBody constructs an http.Request for the PublicVmBackupsResourceRestoreToNewVm method, with any body, and a specified content type
+func NewPublicVmBackupsResourceRestoreToNewVmRequestWithBody(server string, id string, startedAt int64, params *PublicVmBackupsResourceRestoreToNewVmParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "startedAt", startedAt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vms/%s/backups/%s/actions/restore-to-new-vm", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
 // NewPublicVmBackupsResourceSetBackupProtectedRequest calls the generic PublicVmBackupsResourceSetBackupProtected builder with application/json body
 func NewPublicVmBackupsResourceSetBackupProtectedRequest(server string, id string, startedAt int64, body PublicVmBackupsResourceSetBackupProtectedJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -6887,6 +8915,47 @@ func NewPublicVmBackupsResourceSetBackupProtectedRequestWithBody(server string, 
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPublicVmBackupsResourceRestoreSitesRequest constructs an http.Request for the PublicVmBackupsResourceRestoreSites method
+func NewPublicVmBackupsResourceRestoreSitesRequest(server string, id string, startedAt int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "startedAt", startedAt, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "integer", Format: "int64"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vms/%s/backups/%s/restore-sites", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -7128,6 +9197,242 @@ func NewPublicVmDisksResourceListNetworkInterfacesRequest(server string, id stri
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicVmDisksResourceAttachNetworkInterfaceRequest calls the generic PublicVmDisksResourceAttachNetworkInterface builder with application/json body
+func NewPublicVmDisksResourceAttachNetworkInterfaceRequest(server string, id string, params *PublicVmDisksResourceAttachNetworkInterfaceParams, body PublicVmDisksResourceAttachNetworkInterfaceJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublicVmDisksResourceAttachNetworkInterfaceRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewPublicVmDisksResourceAttachNetworkInterfaceRequestWithBody constructs an http.Request for the PublicVmDisksResourceAttachNetworkInterface method, with any body, and a specified content type
+func NewPublicVmDisksResourceAttachNetworkInterfaceRequestWithBody(server string, id string, params *PublicVmDisksResourceAttachNetworkInterfaceParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vms/%s/network-interfaces", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewPublicVmDisksResourceDetachNetworkInterfaceRequest constructs an http.Request for the PublicVmDisksResourceDetachNetworkInterface method
+func NewPublicVmDisksResourceDetachNetworkInterfaceRequest(server string, id string, nicId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "nicId", nicId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vms/%s/network-interfaces/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicVmPrivateIpsResourcePrivateIpsRequest constructs an http.Request for the PublicVmPrivateIpsResourcePrivateIps method
+func NewPublicVmPrivateIpsResourcePrivateIpsRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vms/%s/private-ips", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicVmPrivateIpsResourceAddPrivateIpRequest calls the generic PublicVmPrivateIpsResourceAddPrivateIp builder with application/json body
+func NewPublicVmPrivateIpsResourceAddPrivateIpRequest(server string, id string, params *PublicVmPrivateIpsResourceAddPrivateIpParams, body PublicVmPrivateIpsResourceAddPrivateIpJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublicVmPrivateIpsResourceAddPrivateIpRequestWithBody(server, id, params, "application/json", bodyReader)
+}
+
+// NewPublicVmPrivateIpsResourceAddPrivateIpRequestWithBody constructs an http.Request for the PublicVmPrivateIpsResourceAddPrivateIp method, with any body, and a specified content type
+func NewPublicVmPrivateIpsResourceAddPrivateIpRequestWithBody(server string, id string, params *PublicVmPrivateIpsResourceAddPrivateIpParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vms/%s/private-ips", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewPublicVmPrivateIpsResourceReleasePrivateIpRequest constructs an http.Request for the PublicVmPrivateIpsResourceReleasePrivateIp method
+func NewPublicVmPrivateIpsResourceReleasePrivateIpRequest(server string, id string, leaseId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "leaseId", leaseId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vms/%s/private-ips/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -7602,6 +9907,210 @@ func NewPublicVpcsResourceFirewallRulesRequest(server string, id string) (*http.
 	return req, nil
 }
 
+// NewPublicVipFirewallRulesResourceVipFirewallRulesRequest constructs an http.Request for the PublicVipFirewallRulesResourceVipFirewallRules method
+func NewPublicVipFirewallRulesResourceVipFirewallRulesRequest(server string, id string, vipId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "vipId", vipId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vpcs/%s/vips/%s/firewall-rules", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicVipFirewallRulesResourceAddVipFirewallRuleRequest calls the generic PublicVipFirewallRulesResourceAddVipFirewallRule builder with application/json body
+func NewPublicVipFirewallRulesResourceAddVipFirewallRuleRequest(server string, id string, vipId string, body PublicVipFirewallRulesResourceAddVipFirewallRuleJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublicVipFirewallRulesResourceAddVipFirewallRuleRequestWithBody(server, id, vipId, "application/json", bodyReader)
+}
+
+// NewPublicVipFirewallRulesResourceAddVipFirewallRuleRequestWithBody constructs an http.Request for the PublicVipFirewallRulesResourceAddVipFirewallRule method, with any body, and a specified content type
+func NewPublicVipFirewallRulesResourceAddVipFirewallRuleRequestWithBody(server string, id string, vipId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "vipId", vipId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vpcs/%s/vips/%s/firewall-rules", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPublicVipFirewallRulesResourceRemoveVipFirewallRuleRequest constructs an http.Request for the PublicVipFirewallRulesResourceRemoveVipFirewallRule method
+func NewPublicVipFirewallRulesResourceRemoveVipFirewallRuleRequest(server string, id string, vipId string, ruleId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "vipId", vipId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "ruleId", ruleId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vpcs/%s/vips/%s/firewall-rules/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionRequest calls the generic PublicVipFirewallRulesResourceSetVipFirewallRuleDescription builder with application/json body
+func NewPublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionRequest(server string, id string, vipId string, ruleId string, body PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionRequestWithBody(server, id, vipId, ruleId, "application/json", bodyReader)
+}
+
+// NewPublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionRequestWithBody constructs an http.Request for the PublicVipFirewallRulesResourceSetVipFirewallRuleDescription method, with any body, and a specified content type
+func NewPublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionRequestWithBody(server string, id string, vipId string, ruleId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "vipId", vipId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithOptions("simple", false, "ruleId", ruleId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vpcs/%s/vips/%s/firewall-rules/%s/actions/set-description", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 func (c *Gen) applyEditors(ctx context.Context, req *http.Request, additionalEditors []RequestEditorFn) error {
 	for _, r := range c.RequestEditors {
 		if err := r(ctx, req); err != nil {
@@ -7655,6 +10164,33 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/account (the `AccountIntrospectionResourceIntrospect` operationId).
 	AccountIntrospectionResourceIntrospectWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*AccountIntrospectionResourceIntrospectResponse, error)
 
+	// PublicDeletedVmBackupRetentionResourceGetWithResponse How long a deleted virtual machine's newest backup is kept
+	//
+	// A live platform value, not a constant: read it here rather than hardcoding it. 0 means the newest backup is removed on the next sweep after the VM is deleted.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/account/deleted-vm-backup-retention (the `PublicDeletedVmBackupRetentionResourceGet` operationId).
+	PublicDeletedVmBackupRetentionResourceGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PublicDeletedVmBackupRetentionResourceGetResponse, error)
+
+	// PublicLimitsResourceListWithResponse List the account's limits
+	//
+	// Every limit that applies to the account, with current usage where it has one. Readable by any token of the account; it needs no scope.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/account/limits (the `PublicLimitsResourceList` operationId).
+	PublicLimitsResourceListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PublicLimitsResourceListResponse, error)
+
+	// PublicActivityResourceListWithResponse List activity
+	//
+	// Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names. Readable by any token of the account; it needs no scope of its own.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/activity (the `PublicActivityResourceList` operationId).
+	PublicActivityResourceListWithResponse(ctx context.Context, params *PublicActivityResourceListParams, reqEditors ...RequestEditorFn) (*PublicActivityResourceListResponse, error)
+
 	// PublicBackupWindowsResourceListWithResponse The backup window catalogue
 	//
 	// The four windows in cycle order (overnight, morning, afternoon, evening) as they are configured right now. Platform-wide; boundaries are operator-editable.
@@ -7689,7 +10225,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBillingDetailsResourceUpdateWithBodyWithResponse Update the account's billing details
 	//
-	// Partial: an omitted or null field is left unchanged. 409 when the account has no billing record yet.
+	// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -7698,7 +10234,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBillingDetailsResourceUpdateWithResponse Update the account's billing details
 	//
-	// Partial: an omitted or null field is left unchanged. 409 when the account has no billing record yet.
+	// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -7777,7 +10313,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketsResourceOrderWithBodyWithResponse Order a new object storage bucket
 	//
-	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up and a bucket is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -7786,7 +10322,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketsResourceOrderWithResponse Order a new object storage bucket
 	//
-	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up and a bucket is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -7820,7 +10356,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketsResourceUsageWithResponse A bucket's storage usage and traffic over a window
 	//
-	// Not the billing basis — Voltage bills egress differently. See the field docs.
+	// Not the billing basis — egress is billed differently. See the field docs.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -7942,7 +10478,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicMembersResourceInviteWithBodyWithResponse Invite someone to the account's team
 	//
-	// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+	// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -7951,7 +10487,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicMembersResourceInviteWithResponse Invite someone to the account's team
 	//
-	// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+	// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -7960,7 +10496,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicMembersResourceRemoveWithResponse Remove a member from the account's team
 	//
-	// Also revokes that person's personal API tokens for this account, so a credential they already hold stops working here — removing the membership alone would leave a token that keeps confirming the account. A repeat is 404: they are no longer a member. `userId` is the id `GET /v1/members` returns. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+	// Also revokes that person's personal API tokens for this account, so a credential they already hold stops working here — removing the membership alone would leave a token that keeps confirming the account. A repeat is 404: they are no longer a member. `userId` is the id `GET /v1/members` returns. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -7969,7 +10505,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicMembersResourceChangeRoleWithBodyWithResponse Change a member's role
 	//
-	// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+	// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -7978,7 +10514,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicMembersResourceChangeRoleWithResponse Change a member's role
 	//
-	// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+	// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -8000,6 +10536,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/operations/{id}/cancel (the `PublicOperationsResourceCancel` operationId).
 	PublicOperationsResourceCancelWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicOperationsResourceCancelResponse, error)
+
+	// PublicOsImagesResourceListWithResponse List the images a virtual machine can be created from
+	//
+	// Every image you can create from. `id` is the `osImageId` that POST /v1/vms takes. `requiresSshKey` says whether the create must carry at least one SSH key (true) or refuses keys (false, for Windows images).
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/os-images (the `PublicOsImagesResourceList` operationId).
+	PublicOsImagesResourceListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PublicOsImagesResourceListResponse, error)
 
 	// PublicPlacementGroupsResourceListWithResponse List placement groups in the account
 	//
@@ -8069,6 +10614,94 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /v1/placement-groups/{id}/members/{vmId} (the `PublicPlacementGroupsResourceAddMember` operationId).
 	PublicPlacementGroupsResourceAddMemberWithResponse(ctx context.Context, id string, vmId string, reqEditors ...RequestEditorFn) (*PublicPlacementGroupsResourceAddMemberResponse, error)
 
+	// PublicPlacementFeasibilityResourceFeasibilityWithResponse Check whether a datacenter can take a VM shape
+	//
+	// Answers how many of `count` VMs of this shape would be placed in the datacenter, optionally joining a placement group. Read-only: nothing is reserved. `count` defaults to 1 and the answer never exceeds it; the platform may clamp a large `count`, which the response's `requested` reports. `extraDisksGib` is the TOTAL of the extra disks a create would request, not one disk, and defaults to 0.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/placement/feasibility (the `PublicPlacementFeasibilityResourceFeasibility` operationId).
+	PublicPlacementFeasibilityResourceFeasibilityWithResponse(ctx context.Context, params *PublicPlacementFeasibilityResourceFeasibilityParams, reqEditors ...RequestEditorFn) (*PublicPlacementFeasibilityResourceFeasibilityResponse, error)
+
+	// PublicProjectsResourceListWithResponse List projects
+	//
+	// The account's projects, the default project first and then by name.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/projects (the `PublicProjectsResourceList` operationId).
+	PublicProjectsResourceListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PublicProjectsResourceListResponse, error)
+
+	// PublicProjectsResourceCreateWithBodyWithResponse Create a project
+	//
+	// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/projects (the `PublicProjectsResourceCreate` operationId).
+	PublicProjectsResourceCreateWithBodyWithResponse(ctx context.Context, params *PublicProjectsResourceCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicProjectsResourceCreateResponse, error)
+
+	// PublicProjectsResourceCreateWithResponse Create a project
+	//
+	// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/projects (the `PublicProjectsResourceCreate` operationId).
+	PublicProjectsResourceCreateWithResponse(ctx context.Context, params *PublicProjectsResourceCreateParams, body PublicProjectsResourceCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicProjectsResourceCreateResponse, error)
+
+	// PublicProjectsResourceDeleteWithResponse Delete a project
+	//
+	// Only an empty project that is not the account's default and not managed by the platform can be deleted; anything else answers 409, so move its resources out first. Only an account admin's personal token can delete a project: every account-service token is refused with 403.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/projects/{id} (the `PublicProjectsResourceDelete` operationId).
+	PublicProjectsResourceDeleteWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicProjectsResourceDeleteResponse, error)
+
+	// PublicProjectsResourceGetWithResponse Get a project
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/projects/{id} (the `PublicProjectsResourceGet` operationId).
+	PublicProjectsResourceGetWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicProjectsResourceGetResponse, error)
+
+	// PublicProjectsResourceRenameWithBodyWithResponse Rename a project
+	//
+	// Changes the display name only. Answers with the renamed project. 409 if the account already has a project with this name, ignoring case. Needs an account admin's personal token or an account-service token with service_admin; any other credential is refused with 403.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/projects/{id} (the `PublicProjectsResourceRename` operationId).
+	PublicProjectsResourceRenameWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicProjectsResourceRenameResponse, error)
+
+	// PublicProjectsResourceRenameWithResponse Rename a project
+	//
+	// Changes the display name only. Answers with the renamed project. 409 if the account already has a project with this name, ignoring case. Needs an account admin's personal token or an account-service token with service_admin; any other credential is refused with 403.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PATCH /v1/projects/{id} (the `PublicProjectsResourceRename` operationId).
+	PublicProjectsResourceRenameWithResponse(ctx context.Context, id string, body PublicProjectsResourceRenameJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicProjectsResourceRenameResponse, error)
+
+	// PublicProjectsResourceResourcesWithResponse List the resources in a project
+	//
+	// Every live resource the project holds, including kinds that cannot be moved out of it: they still count toward the project's resourceCount and its delete guard.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/projects/{id}/resources (the `PublicProjectsResourceResources` operationId).
+	PublicProjectsResourceResourcesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicProjectsResourceResourcesResponse, error)
+
+	// PublicProjectsResourceAssignResourceWithResponse Move a resource into a project
+	//
+	// Files the resource in this project, moving it out of whichever project it is in now; repeating the call is harmless. Answers with the destination project. Within one account only, and not every kind of resource can be moved: those authorized through a parent, such as public IPs and firewall rules, are refused. Needs an account admin's personal token or an account-service token with service_admin; any other credential is refused with 403.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with PUT /v1/projects/{id}/resources/{resourceId} (the `PublicProjectsResourceAssignResource` operationId).
+	PublicProjectsResourceAssignResourceWithResponse(ctx context.Context, id string, resourceId string, reqEditors ...RequestEditorFn) (*PublicProjectsResourceAssignResourceResponse, error)
+
 	// PublicSshKeysResourceListWithResponse List the token's own SSH keys
 	//
 	// Keys are person-owned. A CUSTOMER_PAT sees its own person's keys; an ACCOUNT_SERVICE token has no person and is refused.
@@ -8123,6 +10756,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /v1/ssh-keys/{id} (the `PublicSshKeysResourceRename` operationId).
 	PublicSshKeysResourceRenameWithResponse(ctx context.Context, id string, body PublicSshKeysResourceRenameJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicSshKeysResourceRenameResponse, error)
 
+	// PublicVipsResourceListWithResponse List the account's virtual IPs
+	//
+	// One entry per VIP, with its private address, its public overlay address if it has one, and the servers declared to serve it. In the order /v1/ip-addresses lists their first row.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/vips (the `PublicVipsResourceList` operationId).
+	PublicVipsResourceListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PublicVipsResourceListResponse, error)
+
 	// PublicVmsResourceListWithResponse List virtual machines in the account
 	//
 	// Cursor-paginated. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page. Use `?slug=…` to filter by current display name.
@@ -8134,7 +10776,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmsResourceCreateWithBodyWithResponse Create a virtual machine
 	//
-	// Provisions one VM. Requires protected:compute: the endpoint enforces step-up and a VM is the largest billing commitment a caller can start (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+	// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -8143,7 +10785,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmsResourceCreateWithResponse Create a virtual machine
 	//
-	// Provisions one VM. Requires protected:compute: the endpoint enforces step-up and a VM is the largest billing commitment a caller can start (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+	// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -8168,7 +10810,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmDisksResourceAddDiskWithBodyWithResponse Attach a data disk to a virtual machine
 	//
-	// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+	// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -8177,12 +10819,21 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmDisksResourceAddDiskWithResponse Attach a data disk to a virtual machine
 	//
-	// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+	// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/vms/{id}/actions/add-disk (the `PublicVmDisksResourceAddDisk` operationId).
 	PublicVmDisksResourceAddDiskWithResponse(ctx context.Context, id string, params *PublicVmDisksResourceAddDiskParams, body PublicVmDisksResourceAddDiskJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVmDisksResourceAddDiskResponse, error)
+
+	// PublicVmsResourceApplyPendingRestartWithResponse Apply a pending configuration change by restarting the virtual machine
+	//
+	// For a change (such as a resize) that takes effect only after a power cycle: shuts the guest down, then starts it again, as one operation. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vms/{id}/actions/apply-pending-restart (the `PublicVmsResourceApplyPendingRestart` operationId).
+	PublicVmsResourceApplyPendingRestartWithResponse(ctx context.Context, id string, params *PublicVmsResourceApplyPendingRestartParams, reqEditors ...RequestEditorFn) (*PublicVmsResourceApplyPendingRestartResponse, error)
 
 	// PublicVmBackupsResourceBackupNowWithBodyWithResponse Back a virtual machine up now
 	//
@@ -8364,6 +11015,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with DELETE /v1/vms/{id}/backups/{startedAt} (the `PublicVmBackupsResourceForgetBackup` operationId).
 	PublicVmBackupsResourceForgetBackupWithResponse(ctx context.Context, id string, startedAt int64, reqEditors ...RequestEditorFn) (*PublicVmBackupsResourceForgetBackupResponse, error)
 
+	// PublicVmBackupsResourceRestoreToNewVmWithBodyWithResponse Restore a backup onto a new virtual machine
+	//
+	// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vms/{id}/backups/{startedAt}/actions/restore-to-new-vm (the `PublicVmBackupsResourceRestoreToNewVm` operationId).
+	PublicVmBackupsResourceRestoreToNewVmWithBodyWithResponse(ctx context.Context, id string, startedAt int64, params *PublicVmBackupsResourceRestoreToNewVmParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVmBackupsResourceRestoreToNewVmResponse, error)
+
+	// PublicVmBackupsResourceRestoreToNewVmWithResponse Restore a backup onto a new virtual machine
+	//
+	// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vms/{id}/backups/{startedAt}/actions/restore-to-new-vm (the `PublicVmBackupsResourceRestoreToNewVm` operationId).
+	PublicVmBackupsResourceRestoreToNewVmWithResponse(ctx context.Context, id string, startedAt int64, params *PublicVmBackupsResourceRestoreToNewVmParams, body PublicVmBackupsResourceRestoreToNewVmJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVmBackupsResourceRestoreToNewVmResponse, error)
+
 	// PublicVmBackupsResourceSetBackupProtectedWithBodyWithResponse Protect or release one backup
 	//
 	// A protected backup is skipped by rotation, which is what stops a retention tightening from deleting it. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409.
@@ -8381,6 +11050,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /v1/vms/{id}/backups/{startedAt}/protection (the `PublicVmBackupsResourceSetBackupProtected` operationId).
 	PublicVmBackupsResourceSetBackupProtectedWithResponse(ctx context.Context, id string, startedAt int64, body PublicVmBackupsResourceSetBackupProtectedJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVmBackupsResourceSetBackupProtectedResponse, error)
+
+	// PublicVmBackupsResourceRestoreSitesWithResponse List the datacenters a backup can be restored to as a new VM
+	//
+	// The datacenters that can take this backup as a new virtual machine, each with whether it has room. An empty list means the backup cannot be restored to a new VM. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/vms/{id}/backups/{startedAt}/restore-sites (the `PublicVmBackupsResourceRestoreSites` operationId).
+	PublicVmBackupsResourceRestoreSitesWithResponse(ctx context.Context, id string, startedAt int64, reqEditors ...RequestEditorFn) (*PublicVmBackupsResourceRestoreSitesResponse, error)
 
 	// PublicVmDisksResourceListDisksWithResponse List a virtual machine's disks
 	//
@@ -8448,6 +11126,69 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/vms/{id}/network-interfaces (the `PublicVmDisksResourceListNetworkInterfaces` operationId).
 	PublicVmDisksResourceListNetworkInterfacesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicVmDisksResourceListNetworkInterfacesResponse, error)
 
+	// PublicVmDisksResourceAttachNetworkInterfaceWithBodyWithResponse Attach a network interface to a virtual machine
+	//
+	// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vms/{id}/network-interfaces (the `PublicVmDisksResourceAttachNetworkInterface` operationId).
+	PublicVmDisksResourceAttachNetworkInterfaceWithBodyWithResponse(ctx context.Context, id string, params *PublicVmDisksResourceAttachNetworkInterfaceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVmDisksResourceAttachNetworkInterfaceResponse, error)
+
+	// PublicVmDisksResourceAttachNetworkInterfaceWithResponse Attach a network interface to a virtual machine
+	//
+	// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vms/{id}/network-interfaces (the `PublicVmDisksResourceAttachNetworkInterface` operationId).
+	PublicVmDisksResourceAttachNetworkInterfaceWithResponse(ctx context.Context, id string, params *PublicVmDisksResourceAttachNetworkInterfaceParams, body PublicVmDisksResourceAttachNetworkInterfaceJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVmDisksResourceAttachNetworkInterfaceResponse, error)
+
+	// PublicVmDisksResourceDetachNetworkInterfaceWithResponse Detach a network interface from a virtual machine
+	//
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/vms/{id}/network-interfaces/{nicId} (the `PublicVmDisksResourceDetachNetworkInterface` operationId).
+	PublicVmDisksResourceDetachNetworkInterfaceWithResponse(ctx context.Context, id string, nicId string, reqEditors ...RequestEditorFn) (*PublicVmDisksResourceDetachNetworkInterfaceResponse, error)
+
+	// PublicVmPrivateIpsResourcePrivateIpsWithResponse List the private IP addresses leased to a virtual machine
+	//
+	// One entry per lease, across all of the server's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourcePrivateIps` operationId).
+	PublicVmPrivateIpsResourcePrivateIpsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicVmPrivateIpsResourcePrivateIpsResponse, error)
+
+	// PublicVmPrivateIpsResourceAddPrivateIpWithBodyWithResponse Add a private IP address to a virtual machine's network interface
+	//
+	// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourceAddPrivateIp` operationId).
+	PublicVmPrivateIpsResourceAddPrivateIpWithBodyWithResponse(ctx context.Context, id string, params *PublicVmPrivateIpsResourceAddPrivateIpParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVmPrivateIpsResourceAddPrivateIpResponse, error)
+
+	// PublicVmPrivateIpsResourceAddPrivateIpWithResponse Add a private IP address to a virtual machine's network interface
+	//
+	// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourceAddPrivateIp` operationId).
+	PublicVmPrivateIpsResourceAddPrivateIpWithResponse(ctx context.Context, id string, params *PublicVmPrivateIpsResourceAddPrivateIpParams, body PublicVmPrivateIpsResourceAddPrivateIpJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVmPrivateIpsResourceAddPrivateIpResponse, error)
+
+	// PublicVmPrivateIpsResourceReleasePrivateIpWithResponse Release a private IP address from a virtual machine
+	//
+	// Only a secondary address added to an interface is releasable, never the address the interface was provisioned with; any other lease answers 404, exactly as an unknown one does. Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/vms/{id}/private-ips/{leaseId} (the `PublicVmPrivateIpsResourceReleasePrivateIp` operationId).
+	PublicVmPrivateIpsResourceReleasePrivateIpWithResponse(ctx context.Context, id string, leaseId string, reqEditors ...RequestEditorFn) (*PublicVmPrivateIpsResourceReleasePrivateIpResponse, error)
+
 	// PublicVmPublicIpsResourcePublicIpsWithResponse List public IPs attached to a virtual machine
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -8507,7 +11248,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVpcsResourceCreateWithBodyWithResponse Create a VPC
 	//
-	// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up and a VPC is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+	// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -8516,7 +11257,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVpcsResourceCreateWithResponse Create a VPC
 	//
-	// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up and a VPC is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+	// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -8563,6 +11304,60 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/vpcs/{id}/firewall-rules (the `PublicVpcsResourceFirewallRules` operationId).
 	PublicVpcsResourceFirewallRulesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicVpcsResourceFirewallRulesResponse, error)
+
+	// PublicVipFirewallRulesResourceVipFirewallRulesWithResponse List firewall rules that apply to a VIP
+	//
+	// The rules addressed to the VIP's public IP that name no server.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceVipFirewallRules` operationId).
+	PublicVipFirewallRulesResourceVipFirewallRulesWithResponse(ctx context.Context, id string, vipId string, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceVipFirewallRulesResponse, error)
+
+	// PublicVipFirewallRulesResourceAddVipFirewallRuleWithBodyWithResponse Add a firewall rule to a VIP
+	//
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceAddVipFirewallRule` operationId).
+	PublicVipFirewallRulesResourceAddVipFirewallRuleWithBodyWithResponse(ctx context.Context, id string, vipId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceAddVipFirewallRuleResponse, error)
+
+	// PublicVipFirewallRulesResourceAddVipFirewallRuleWithResponse Add a firewall rule to a VIP
+	//
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceAddVipFirewallRule` operationId).
+	PublicVipFirewallRulesResourceAddVipFirewallRuleWithResponse(ctx context.Context, id string, vipId string, body PublicVipFirewallRulesResourceAddVipFirewallRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceAddVipFirewallRuleResponse, error)
+
+	// PublicVipFirewallRulesResourceRemoveVipFirewallRuleWithResponse Remove a firewall rule from a VIP
+	//
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId} (the `PublicVipFirewallRulesResourceRemoveVipFirewallRule` operationId).
+	PublicVipFirewallRulesResourceRemoveVipFirewallRuleWithResponse(ctx context.Context, id string, vipId string, ruleId string, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse, error)
+
+	// PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBodyWithResponse Set the description of a VIP firewall rule
+	//
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId}/actions/set-description (the `PublicVipFirewallRulesResourceSetVipFirewallRuleDescription` operationId).
+	PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBodyWithResponse(ctx context.Context, id string, vipId string, ruleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse, error)
+
+	// PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithResponse Set the description of a VIP firewall rule
+	//
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId}/actions/set-description (the `PublicVipFirewallRulesResourceSetVipFirewallRuleDescription` operationId).
+	PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithResponse(ctx context.Context, id string, vipId string, ruleId string, body PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse, error)
 }
 
 type AccountIntrospectionResourceIntrospectResponse struct {
@@ -8614,6 +11409,199 @@ func (r AccountIntrospectionResourceIntrospectResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r AccountIntrospectionResourceIntrospectResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicDeletedVmBackupRetentionResourceGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicDeletedVmBackupRetentionDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicDeletedVmBackupRetentionResourceGetResponse) GetJSON200() *PublicDeletedVmBackupRetentionDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicDeletedVmBackupRetentionResourceGetResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicDeletedVmBackupRetentionResourceGetResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicDeletedVmBackupRetentionResourceGetResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicDeletedVmBackupRetentionResourceGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicDeletedVmBackupRetentionResourceGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicDeletedVmBackupRetentionResourceGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicDeletedVmBackupRetentionResourceGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicLimitsResourceListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CursorPagePublicLimitDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicLimitsResourceListResponse) GetJSON200() *CursorPagePublicLimitDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicLimitsResourceListResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicLimitsResourceListResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicLimitsResourceListResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicLimitsResourceListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicLimitsResourceListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicLimitsResourceListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicLimitsResourceListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicActivityResourceListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CursorPagePublicActivityDto
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicActivityResourceListResponse) GetJSON200() *CursorPagePublicActivityDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicActivityResourceListResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicActivityResourceListResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicActivityResourceListResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicActivityResourceListResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicActivityResourceListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicActivityResourceListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicActivityResourceListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicActivityResourceListResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -10820,6 +13808,75 @@ func (r PublicOperationsResourceCancelResponse) ContentType() string {
 	return ""
 }
 
+type PublicOsImagesResourceListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CursorPagePublicOsImageDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicOsImagesResourceListResponse) GetJSON200() *CursorPagePublicOsImageDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicOsImagesResourceListResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicOsImagesResourceListResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicOsImagesResourceListResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicOsImagesResourceListResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicOsImagesResourceListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicOsImagesResourceListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicOsImagesResourceListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicOsImagesResourceListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type PublicPlacementGroupsResourceListResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -11310,6 +14367,600 @@ func (r PublicPlacementGroupsResourceAddMemberResponse) ContentType() string {
 	return ""
 }
 
+type PublicPlacementFeasibilityResourceFeasibilityResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicPlacementFeasibilityDto
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicPlacementFeasibilityResourceFeasibilityResponse) GetJSON200() *PublicPlacementFeasibilityDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicPlacementFeasibilityResourceFeasibilityResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicPlacementFeasibilityResourceFeasibilityResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicPlacementFeasibilityResourceFeasibilityResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicPlacementFeasibilityResourceFeasibilityResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicPlacementFeasibilityResourceFeasibilityResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicPlacementFeasibilityResourceFeasibilityResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicPlacementFeasibilityResourceFeasibilityResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicPlacementFeasibilityResourceFeasibilityResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicPlacementFeasibilityResourceFeasibilityResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicProjectsResourceListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CursorPagePublicProjectDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicProjectsResourceListResponse) GetJSON200() *CursorPagePublicProjectDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicProjectsResourceListResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicProjectsResourceListResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicProjectsResourceListResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicProjectsResourceListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicProjectsResourceListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicProjectsResourceListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicProjectsResourceListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicProjectsResourceCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *PublicProjectDto
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// ApplicationproblemJSON503 the response for an HTTP 503 `application/problem+json` response
+	ApplicationproblemJSON503 *ProblemDetail
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r PublicProjectsResourceCreateResponse) GetJSON201() *PublicProjectDto {
+	return r.JSON201
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicProjectsResourceCreateResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicProjectsResourceCreateResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicProjectsResourceCreateResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicProjectsResourceCreateResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r PublicProjectsResourceCreateResponse) GetApplicationproblemJSON422() *ProblemDetail {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicProjectsResourceCreateResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSON503 returns the response for an HTTP 503 `application/problem+json` response
+func (r PublicProjectsResourceCreateResponse) GetApplicationproblemJSON503() *ProblemDetail {
+	return r.ApplicationproblemJSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicProjectsResourceCreateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicProjectsResourceCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicProjectsResourceCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicProjectsResourceCreateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicProjectsResourceDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicProjectsResourceDeleteResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicProjectsResourceDeleteResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicProjectsResourceDeleteResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicProjectsResourceDeleteResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicProjectsResourceDeleteResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicProjectsResourceDeleteResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicProjectsResourceDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicProjectsResourceDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicProjectsResourceDeleteResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicProjectsResourceGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicProjectDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicProjectsResourceGetResponse) GetJSON200() *PublicProjectDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicProjectsResourceGetResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicProjectsResourceGetResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicProjectsResourceGetResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicProjectsResourceGetResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicProjectsResourceGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicProjectsResourceGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicProjectsResourceGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicProjectsResourceGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicProjectsResourceRenameResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicProjectDto
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicProjectsResourceRenameResponse) GetJSON200() *PublicProjectDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicProjectsResourceRenameResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicProjectsResourceRenameResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicProjectsResourceRenameResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicProjectsResourceRenameResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicProjectsResourceRenameResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicProjectsResourceRenameResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicProjectsResourceRenameResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicProjectsResourceRenameResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicProjectsResourceRenameResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicProjectsResourceRenameResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicProjectsResourceResourcesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CursorPagePublicProjectResourceDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicProjectsResourceResourcesResponse) GetJSON200() *CursorPagePublicProjectResourceDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicProjectsResourceResourcesResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicProjectsResourceResourcesResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicProjectsResourceResourcesResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicProjectsResourceResourcesResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicProjectsResourceResourcesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicProjectsResourceResourcesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicProjectsResourceResourcesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicProjectsResourceResourcesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicProjectsResourceAssignResourceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicProjectDto
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicProjectsResourceAssignResourceResponse) GetJSON200() *PublicProjectDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicProjectsResourceAssignResourceResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicProjectsResourceAssignResourceResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicProjectsResourceAssignResourceResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicProjectsResourceAssignResourceResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicProjectsResourceAssignResourceResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicProjectsResourceAssignResourceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicProjectsResourceAssignResourceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicProjectsResourceAssignResourceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicProjectsResourceAssignResourceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type PublicSshKeysResourceListResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -11594,6 +15245,68 @@ func (r PublicSshKeysResourceRenameResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PublicSshKeysResourceRenameResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicVipsResourceListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CursorPagePublicVipDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicVipsResourceListResponse) GetJSON200() *CursorPagePublicVipDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVipsResourceListResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVipsResourceListResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVipsResourceListResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVipsResourceListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVipsResourceListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVipsResourceListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVipsResourceListResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -11988,6 +15701,68 @@ func (r PublicVmDisksResourceAddDiskResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PublicVmDisksResourceAddDiskResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PublicVmsResourceApplyPendingRestartResponse202Headers the declared response headers of an HTTP 202 response for PublicVmsResourceApplyPendingRestart
+type PublicVmsResourceApplyPendingRestartResponse202Headers struct {
+	Location *string
+}
+
+type PublicVmsResourceApplyPendingRestartResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *OperationAccepted
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *PublicVmsResourceApplyPendingRestartResponse202Headers
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PublicVmsResourceApplyPendingRestartResponse) GetJSON202() *OperationAccepted {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVmsResourceApplyPendingRestartResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVmsResourceApplyPendingRestartResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVmsResourceApplyPendingRestartResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVmsResourceApplyPendingRestartResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVmsResourceApplyPendingRestartResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVmsResourceApplyPendingRestartResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -13016,6 +16791,103 @@ func (r PublicVmBackupsResourceForgetBackupResponse) ContentType() string {
 	return ""
 }
 
+// PublicVmBackupsResourceRestoreToNewVmResponse202Headers the declared response headers of an HTTP 202 response for PublicVmBackupsResourceRestoreToNewVm
+type PublicVmBackupsResourceRestoreToNewVmResponse202Headers struct {
+	Location *string
+}
+
+type PublicVmBackupsResourceRestoreToNewVmResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *OperationAccepted
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *PublicVmBackupsResourceRestoreToNewVmResponse202Headers
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PublicVmBackupsResourceRestoreToNewVmResponse) GetJSON202() *OperationAccepted {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicVmBackupsResourceRestoreToNewVmResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVmBackupsResourceRestoreToNewVmResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVmBackupsResourceRestoreToNewVmResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVmBackupsResourceRestoreToNewVmResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVmBackupsResourceRestoreToNewVmResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r PublicVmBackupsResourceRestoreToNewVmResponse) GetApplicationproblemJSON422() *ProblemDetail {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVmBackupsResourceRestoreToNewVmResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVmBackupsResourceRestoreToNewVmResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVmBackupsResourceRestoreToNewVmResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVmBackupsResourceRestoreToNewVmResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVmBackupsResourceRestoreToNewVmResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type PublicVmBackupsResourceSetBackupProtectedResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -13086,6 +16958,82 @@ func (r PublicVmBackupsResourceSetBackupProtectedResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PublicVmBackupsResourceSetBackupProtectedResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicVmBackupsResourceRestoreSitesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CursorPagePublicPlacementFeasibilityDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicVmBackupsResourceRestoreSitesResponse) GetJSON200() *CursorPagePublicPlacementFeasibilityDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVmBackupsResourceRestoreSitesResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVmBackupsResourceRestoreSitesResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVmBackupsResourceRestoreSitesResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVmBackupsResourceRestoreSitesResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVmBackupsResourceRestoreSitesResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVmBackupsResourceRestoreSitesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVmBackupsResourceRestoreSitesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVmBackupsResourceRestoreSitesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVmBackupsResourceRestoreSitesResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -13528,6 +17476,449 @@ func (r PublicVmDisksResourceListNetworkInterfacesResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PublicVmDisksResourceListNetworkInterfacesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PublicVmDisksResourceAttachNetworkInterfaceResponse202Headers the declared response headers of an HTTP 202 response for PublicVmDisksResourceAttachNetworkInterface
+type PublicVmDisksResourceAttachNetworkInterfaceResponse202Headers struct {
+	Location *string
+}
+
+type PublicVmDisksResourceAttachNetworkInterfaceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *OperationAccepted
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *PublicVmDisksResourceAttachNetworkInterfaceResponse202Headers
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PublicVmDisksResourceAttachNetworkInterfaceResponse) GetJSON202() *OperationAccepted {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicVmDisksResourceAttachNetworkInterfaceResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVmDisksResourceAttachNetworkInterfaceResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVmDisksResourceAttachNetworkInterfaceResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVmDisksResourceAttachNetworkInterfaceResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVmDisksResourceAttachNetworkInterfaceResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r PublicVmDisksResourceAttachNetworkInterfaceResponse) GetApplicationproblemJSON422() *ProblemDetail {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVmDisksResourceAttachNetworkInterfaceResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVmDisksResourceAttachNetworkInterfaceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVmDisksResourceAttachNetworkInterfaceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVmDisksResourceAttachNetworkInterfaceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVmDisksResourceAttachNetworkInterfaceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PublicVmDisksResourceDetachNetworkInterfaceResponse202Headers the declared response headers of an HTTP 202 response for PublicVmDisksResourceDetachNetworkInterface
+type PublicVmDisksResourceDetachNetworkInterfaceResponse202Headers struct {
+	Location *string
+}
+
+type PublicVmDisksResourceDetachNetworkInterfaceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *OperationAccepted
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *PublicVmDisksResourceDetachNetworkInterfaceResponse202Headers
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PublicVmDisksResourceDetachNetworkInterfaceResponse) GetJSON202() *OperationAccepted {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicVmDisksResourceDetachNetworkInterfaceResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVmDisksResourceDetachNetworkInterfaceResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVmDisksResourceDetachNetworkInterfaceResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVmDisksResourceDetachNetworkInterfaceResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVmDisksResourceDetachNetworkInterfaceResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVmDisksResourceDetachNetworkInterfaceResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVmDisksResourceDetachNetworkInterfaceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVmDisksResourceDetachNetworkInterfaceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVmDisksResourceDetachNetworkInterfaceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVmDisksResourceDetachNetworkInterfaceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicVmPrivateIpsResourcePrivateIpsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CursorPagePublicVmPrivateIpDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicVmPrivateIpsResourcePrivateIpsResponse) GetJSON200() *CursorPagePublicVmPrivateIpDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVmPrivateIpsResourcePrivateIpsResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVmPrivateIpsResourcePrivateIpsResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVmPrivateIpsResourcePrivateIpsResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVmPrivateIpsResourcePrivateIpsResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVmPrivateIpsResourcePrivateIpsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVmPrivateIpsResourcePrivateIpsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVmPrivateIpsResourcePrivateIpsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVmPrivateIpsResourcePrivateIpsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PublicVmPrivateIpsResourceAddPrivateIpResponse202Headers the declared response headers of an HTTP 202 response for PublicVmPrivateIpsResourceAddPrivateIp
+type PublicVmPrivateIpsResourceAddPrivateIpResponse202Headers struct {
+	Location *string
+}
+
+type PublicVmPrivateIpsResourceAddPrivateIpResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *OperationAccepted
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *PublicVmPrivateIpsResourceAddPrivateIpResponse202Headers
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PublicVmPrivateIpsResourceAddPrivateIpResponse) GetJSON202() *OperationAccepted {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceAddPrivateIpResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceAddPrivateIpResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceAddPrivateIpResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceAddPrivateIpResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceAddPrivateIpResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceAddPrivateIpResponse) GetApplicationproblemJSON422() *ProblemDetail {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceAddPrivateIpResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVmPrivateIpsResourceAddPrivateIpResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVmPrivateIpsResourceAddPrivateIpResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVmPrivateIpsResourceAddPrivateIpResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVmPrivateIpsResourceAddPrivateIpResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PublicVmPrivateIpsResourceReleasePrivateIpResponse202Headers the declared response headers of an HTTP 202 response for PublicVmPrivateIpsResourceReleasePrivateIp
+type PublicVmPrivateIpsResourceReleasePrivateIpResponse202Headers struct {
+	Location *string
+}
+
+type PublicVmPrivateIpsResourceReleasePrivateIpResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *OperationAccepted
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *PublicVmPrivateIpsResourceReleasePrivateIpResponse202Headers
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PublicVmPrivateIpsResourceReleasePrivateIpResponse) GetJSON202() *OperationAccepted {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceReleasePrivateIpResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceReleasePrivateIpResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceReleasePrivateIpResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceReleasePrivateIpResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceReleasePrivateIpResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVmPrivateIpsResourceReleasePrivateIpResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVmPrivateIpsResourceReleasePrivateIpResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVmPrivateIpsResourceReleasePrivateIpResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVmPrivateIpsResourceReleasePrivateIpResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVmPrivateIpsResourceReleasePrivateIpResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -14397,6 +18788,352 @@ func (r PublicVpcsResourceFirewallRulesResponse) ContentType() string {
 	return ""
 }
 
+type PublicVipFirewallRulesResourceVipFirewallRulesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicVipFirewallRulesDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicVipFirewallRulesResourceVipFirewallRulesResponse) GetJSON200() *PublicVipFirewallRulesDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceVipFirewallRulesResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceVipFirewallRulesResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceVipFirewallRulesResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceVipFirewallRulesResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVipFirewallRulesResourceVipFirewallRulesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVipFirewallRulesResourceVipFirewallRulesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVipFirewallRulesResourceVipFirewallRulesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVipFirewallRulesResourceVipFirewallRulesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PublicVipFirewallRulesResourceAddVipFirewallRuleResponse202Headers the declared response headers of an HTTP 202 response for PublicVipFirewallRulesResourceAddVipFirewallRule
+type PublicVipFirewallRulesResourceAddVipFirewallRuleResponse202Headers struct {
+	Location *string
+}
+
+type PublicVipFirewallRulesResourceAddVipFirewallRuleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *OperationAccepted
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *PublicVipFirewallRulesResourceAddVipFirewallRuleResponse202Headers
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) GetJSON202() *OperationAccepted {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) GetApplicationproblemJSON422() *ProblemDetail {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse202Headers the declared response headers of an HTTP 202 response for PublicVipFirewallRulesResourceRemoveVipFirewallRule
+type PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse202Headers struct {
+	Location *string
+}
+
+type PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *OperationAccepted
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse202Headers
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse) GetJSON202() *OperationAccepted {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse202Headers the declared response headers of an HTTP 202 response for PublicVipFirewallRulesResourceSetVipFirewallRuleDescription
+type PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse202Headers struct {
+	Location *string
+}
+
+type PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *OperationAccepted
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse202Headers
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse) GetJSON202() *OperationAccepted {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // AccountIntrospectionResourceIntrospectWithResponse Introspect the calling token + account
 //
 // The account this API token is bound to, the token's active scopes, and the remaining rate-limit budget.
@@ -14410,6 +19147,51 @@ func (c *ClientWithResponses) AccountIntrospectionResourceIntrospectWithResponse
 		return nil, err
 	}
 	return ParseAccountIntrospectionResourceIntrospectResponse(rsp)
+}
+
+// PublicDeletedVmBackupRetentionResourceGetWithResponse How long a deleted virtual machine's newest backup is kept
+//
+// A live platform value, not a constant: read it here rather than hardcoding it. 0 means the newest backup is removed on the next sweep after the VM is deleted.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/account/deleted-vm-backup-retention (the `PublicDeletedVmBackupRetentionResourceGet` operationId).
+func (c *ClientWithResponses) PublicDeletedVmBackupRetentionResourceGetWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PublicDeletedVmBackupRetentionResourceGetResponse, error) {
+	rsp, err := c.PublicDeletedVmBackupRetentionResourceGet(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicDeletedVmBackupRetentionResourceGetResponse(rsp)
+}
+
+// PublicLimitsResourceListWithResponse List the account's limits
+//
+// Every limit that applies to the account, with current usage where it has one. Readable by any token of the account; it needs no scope.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/account/limits (the `PublicLimitsResourceList` operationId).
+func (c *ClientWithResponses) PublicLimitsResourceListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PublicLimitsResourceListResponse, error) {
+	rsp, err := c.PublicLimitsResourceList(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicLimitsResourceListResponse(rsp)
+}
+
+// PublicActivityResourceListWithResponse List activity
+//
+// Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names. Readable by any token of the account; it needs no scope of its own.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/activity (the `PublicActivityResourceList` operationId).
+func (c *ClientWithResponses) PublicActivityResourceListWithResponse(ctx context.Context, params *PublicActivityResourceListParams, reqEditors ...RequestEditorFn) (*PublicActivityResourceListResponse, error) {
+	rsp, err := c.PublicActivityResourceList(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicActivityResourceListResponse(rsp)
 }
 
 // PublicBackupWindowsResourceListWithResponse The backup window catalogue
@@ -14470,7 +19252,7 @@ func (c *ClientWithResponses) PublicBillingDetailsResourceGetWithResponse(ctx co
 
 // PublicBillingDetailsResourceUpdateWithBodyWithResponse Update the account's billing details
 //
-// Partial: an omitted or null field is left unchanged. 409 when the account has no billing record yet.
+// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -14485,7 +19267,7 @@ func (c *ClientWithResponses) PublicBillingDetailsResourceUpdateWithBodyWithResp
 
 // PublicBillingDetailsResourceUpdateWithResponse Update the account's billing details
 //
-// Partial: an omitted or null field is left unchanged. 409 when the account has no billing record yet.
+// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -14618,7 +19400,7 @@ func (c *ClientWithResponses) PublicBucketsResourceListWithResponse(ctx context.
 
 // PublicBucketsResourceOrderWithBodyWithResponse Order a new object storage bucket
 //
-// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up and a bucket is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -14633,7 +19415,7 @@ func (c *ClientWithResponses) PublicBucketsResourceOrderWithBodyWithResponse(ctx
 
 // PublicBucketsResourceOrderWithResponse Order a new object storage bucket
 //
-// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up and a bucket is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -14691,7 +19473,7 @@ func (c *ClientWithResponses) PublicBucketsResourceDeleteWithResponse(ctx contex
 
 // PublicBucketsResourceUsageWithResponse A bucket's storage usage and traffic over a window
 //
-// Not the billing basis — Voltage bills egress differently. See the field docs.
+// Not the billing basis — egress is billed differently. See the field docs.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -14897,7 +19679,7 @@ func (c *ClientWithResponses) PublicMembersResourceListWithResponse(ctx context.
 
 // PublicMembersResourceInviteWithBodyWithResponse Invite someone to the account's team
 //
-// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -14912,7 +19694,7 @@ func (c *ClientWithResponses) PublicMembersResourceInviteWithBodyWithResponse(ct
 
 // PublicMembersResourceInviteWithResponse Invite someone to the account's team
 //
-// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+// The invitation is PENDING until it is accepted: a 200 means the membership row exists, not that the person has access yet. Inviting someone who is already an accepted member changes nothing and answers 200 the same way. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -14927,7 +19709,7 @@ func (c *ClientWithResponses) PublicMembersResourceInviteWithResponse(ctx contex
 
 // PublicMembersResourceRemoveWithResponse Remove a member from the account's team
 //
-// Also revokes that person's personal API tokens for this account, so a credential they already hold stops working here — removing the membership alone would leave a token that keeps confirming the account. A repeat is 404: they are no longer a member. `userId` is the id `GET /v1/members` returns. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+// Also revokes that person's personal API tokens for this account, so a credential they already hold stops working here — removing the membership alone would leave a token that keeps confirming the account. A repeat is 404: they are no longer a member. `userId` is the id `GET /v1/members` returns. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -14942,7 +19724,7 @@ func (c *ClientWithResponses) PublicMembersResourceRemoveWithResponse(ctx contex
 
 // PublicMembersResourceChangeRoleWithBodyWithResponse Change a member's role
 //
-// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -14957,7 +19739,7 @@ func (c *ClientWithResponses) PublicMembersResourceChangeRoleWithBodyWithRespons
 
 // PublicMembersResourceChangeRoleWithResponse Change a member's role
 //
-// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token (CA-4613).
+// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -14996,6 +19778,21 @@ func (c *ClientWithResponses) PublicOperationsResourceCancelWithResponse(ctx con
 		return nil, err
 	}
 	return ParsePublicOperationsResourceCancelResponse(rsp)
+}
+
+// PublicOsImagesResourceListWithResponse List the images a virtual machine can be created from
+//
+// Every image you can create from. `id` is the `osImageId` that POST /v1/vms takes. `requiresSshKey` says whether the create must carry at least one SSH key (true) or refuses keys (false, for Windows images).
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/os-images (the `PublicOsImagesResourceList` operationId).
+func (c *ClientWithResponses) PublicOsImagesResourceListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PublicOsImagesResourceListResponse, error) {
+	rsp, err := c.PublicOsImagesResourceList(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicOsImagesResourceListResponse(rsp)
 }
 
 // PublicPlacementGroupsResourceListWithResponse List placement groups in the account
@@ -15114,6 +19911,154 @@ func (c *ClientWithResponses) PublicPlacementGroupsResourceAddMemberWithResponse
 	return ParsePublicPlacementGroupsResourceAddMemberResponse(rsp)
 }
 
+// PublicPlacementFeasibilityResourceFeasibilityWithResponse Check whether a datacenter can take a VM shape
+//
+// Answers how many of `count` VMs of this shape would be placed in the datacenter, optionally joining a placement group. Read-only: nothing is reserved. `count` defaults to 1 and the answer never exceeds it; the platform may clamp a large `count`, which the response's `requested` reports. `extraDisksGib` is the TOTAL of the extra disks a create would request, not one disk, and defaults to 0.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/placement/feasibility (the `PublicPlacementFeasibilityResourceFeasibility` operationId).
+func (c *ClientWithResponses) PublicPlacementFeasibilityResourceFeasibilityWithResponse(ctx context.Context, params *PublicPlacementFeasibilityResourceFeasibilityParams, reqEditors ...RequestEditorFn) (*PublicPlacementFeasibilityResourceFeasibilityResponse, error) {
+	rsp, err := c.PublicPlacementFeasibilityResourceFeasibility(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicPlacementFeasibilityResourceFeasibilityResponse(rsp)
+}
+
+// PublicProjectsResourceListWithResponse List projects
+//
+// The account's projects, the default project first and then by name.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/projects (the `PublicProjectsResourceList` operationId).
+func (c *ClientWithResponses) PublicProjectsResourceListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PublicProjectsResourceListResponse, error) {
+	rsp, err := c.PublicProjectsResourceList(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicProjectsResourceListResponse(rsp)
+}
+
+// PublicProjectsResourceCreateWithBodyWithResponse Create a project
+//
+// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/projects (the `PublicProjectsResourceCreate` operationId).
+func (c *ClientWithResponses) PublicProjectsResourceCreateWithBodyWithResponse(ctx context.Context, params *PublicProjectsResourceCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicProjectsResourceCreateResponse, error) {
+	rsp, err := c.PublicProjectsResourceCreateWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicProjectsResourceCreateResponse(rsp)
+}
+
+// PublicProjectsResourceCreateWithResponse Create a project
+//
+// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/projects (the `PublicProjectsResourceCreate` operationId).
+func (c *ClientWithResponses) PublicProjectsResourceCreateWithResponse(ctx context.Context, params *PublicProjectsResourceCreateParams, body PublicProjectsResourceCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicProjectsResourceCreateResponse, error) {
+	rsp, err := c.PublicProjectsResourceCreate(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicProjectsResourceCreateResponse(rsp)
+}
+
+// PublicProjectsResourceDeleteWithResponse Delete a project
+//
+// Only an empty project that is not the account's default and not managed by the platform can be deleted; anything else answers 409, so move its resources out first. Only an account admin's personal token can delete a project: every account-service token is refused with 403.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/projects/{id} (the `PublicProjectsResourceDelete` operationId).
+func (c *ClientWithResponses) PublicProjectsResourceDeleteWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicProjectsResourceDeleteResponse, error) {
+	rsp, err := c.PublicProjectsResourceDelete(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicProjectsResourceDeleteResponse(rsp)
+}
+
+// PublicProjectsResourceGetWithResponse Get a project
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/projects/{id} (the `PublicProjectsResourceGet` operationId).
+func (c *ClientWithResponses) PublicProjectsResourceGetWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicProjectsResourceGetResponse, error) {
+	rsp, err := c.PublicProjectsResourceGet(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicProjectsResourceGetResponse(rsp)
+}
+
+// PublicProjectsResourceRenameWithBodyWithResponse Rename a project
+//
+// Changes the display name only. Answers with the renamed project. 409 if the account already has a project with this name, ignoring case. Needs an account admin's personal token or an account-service token with service_admin; any other credential is refused with 403.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/projects/{id} (the `PublicProjectsResourceRename` operationId).
+func (c *ClientWithResponses) PublicProjectsResourceRenameWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicProjectsResourceRenameResponse, error) {
+	rsp, err := c.PublicProjectsResourceRenameWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicProjectsResourceRenameResponse(rsp)
+}
+
+// PublicProjectsResourceRenameWithResponse Rename a project
+//
+// Changes the display name only. Answers with the renamed project. 409 if the account already has a project with this name, ignoring case. Needs an account admin's personal token or an account-service token with service_admin; any other credential is refused with 403.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PATCH /v1/projects/{id} (the `PublicProjectsResourceRename` operationId).
+func (c *ClientWithResponses) PublicProjectsResourceRenameWithResponse(ctx context.Context, id string, body PublicProjectsResourceRenameJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicProjectsResourceRenameResponse, error) {
+	rsp, err := c.PublicProjectsResourceRename(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicProjectsResourceRenameResponse(rsp)
+}
+
+// PublicProjectsResourceResourcesWithResponse List the resources in a project
+//
+// Every live resource the project holds, including kinds that cannot be moved out of it: they still count toward the project's resourceCount and its delete guard.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/projects/{id}/resources (the `PublicProjectsResourceResources` operationId).
+func (c *ClientWithResponses) PublicProjectsResourceResourcesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicProjectsResourceResourcesResponse, error) {
+	rsp, err := c.PublicProjectsResourceResources(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicProjectsResourceResourcesResponse(rsp)
+}
+
+// PublicProjectsResourceAssignResourceWithResponse Move a resource into a project
+//
+// Files the resource in this project, moving it out of whichever project it is in now; repeating the call is harmless. Answers with the destination project. Within one account only, and not every kind of resource can be moved: those authorized through a parent, such as public IPs and firewall rules, are refused. Needs an account admin's personal token or an account-service token with service_admin; any other credential is refused with 403.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with PUT /v1/projects/{id}/resources/{resourceId} (the `PublicProjectsResourceAssignResource` operationId).
+func (c *ClientWithResponses) PublicProjectsResourceAssignResourceWithResponse(ctx context.Context, id string, resourceId string, reqEditors ...RequestEditorFn) (*PublicProjectsResourceAssignResourceResponse, error) {
+	rsp, err := c.PublicProjectsResourceAssignResource(ctx, id, resourceId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicProjectsResourceAssignResourceResponse(rsp)
+}
+
 // PublicSshKeysResourceListWithResponse List the token's own SSH keys
 //
 // Keys are person-owned. A CUSTOMER_PAT sees its own person's keys; an ACCOUNT_SERVICE token has no person and is refused.
@@ -15204,6 +20149,21 @@ func (c *ClientWithResponses) PublicSshKeysResourceRenameWithResponse(ctx contex
 	return ParsePublicSshKeysResourceRenameResponse(rsp)
 }
 
+// PublicVipsResourceListWithResponse List the account's virtual IPs
+//
+// One entry per VIP, with its private address, its public overlay address if it has one, and the servers declared to serve it. In the order /v1/ip-addresses lists their first row.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/vips (the `PublicVipsResourceList` operationId).
+func (c *ClientWithResponses) PublicVipsResourceListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PublicVipsResourceListResponse, error) {
+	rsp, err := c.PublicVipsResourceList(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVipsResourceListResponse(rsp)
+}
+
 // PublicVmsResourceListWithResponse List virtual machines in the account
 //
 // Cursor-paginated. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page. Use `?slug=…` to filter by current display name.
@@ -15221,7 +20181,7 @@ func (c *ClientWithResponses) PublicVmsResourceListWithResponse(ctx context.Cont
 
 // PublicVmsResourceCreateWithBodyWithResponse Create a virtual machine
 //
-// Provisions one VM. Requires protected:compute: the endpoint enforces step-up and a VM is the largest billing commitment a caller can start (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -15236,7 +20196,7 @@ func (c *ClientWithResponses) PublicVmsResourceCreateWithBodyWithResponse(ctx co
 
 // PublicVmsResourceCreateWithResponse Create a virtual machine
 //
-// Provisions one VM. Requires protected:compute: the endpoint enforces step-up and a VM is the largest billing commitment a caller can start (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -15279,7 +20239,7 @@ func (c *ClientWithResponses) PublicVmsResourceGetWithResponse(ctx context.Conte
 
 // PublicVmDisksResourceAddDiskWithBodyWithResponse Attach a data disk to a virtual machine
 //
-// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -15294,7 +20254,7 @@ func (c *ClientWithResponses) PublicVmDisksResourceAddDiskWithBodyWithResponse(c
 
 // PublicVmDisksResourceAddDiskWithResponse Attach a data disk to a virtual machine
 //
-// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -15305,6 +20265,21 @@ func (c *ClientWithResponses) PublicVmDisksResourceAddDiskWithResponse(ctx conte
 		return nil, err
 	}
 	return ParsePublicVmDisksResourceAddDiskResponse(rsp)
+}
+
+// PublicVmsResourceApplyPendingRestartWithResponse Apply a pending configuration change by restarting the virtual machine
+//
+// For a change (such as a resize) that takes effect only after a power cycle: shuts the guest down, then starts it again, as one operation. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vms/{id}/actions/apply-pending-restart (the `PublicVmsResourceApplyPendingRestart` operationId).
+func (c *ClientWithResponses) PublicVmsResourceApplyPendingRestartWithResponse(ctx context.Context, id string, params *PublicVmsResourceApplyPendingRestartParams, reqEditors ...RequestEditorFn) (*PublicVmsResourceApplyPendingRestartResponse, error) {
+	rsp, err := c.PublicVmsResourceApplyPendingRestart(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmsResourceApplyPendingRestartResponse(rsp)
 }
 
 // PublicVmBackupsResourceBackupNowWithBodyWithResponse Back a virtual machine up now
@@ -15607,6 +20582,36 @@ func (c *ClientWithResponses) PublicVmBackupsResourceForgetBackupWithResponse(ct
 	return ParsePublicVmBackupsResourceForgetBackupResponse(rsp)
 }
 
+// PublicVmBackupsResourceRestoreToNewVmWithBodyWithResponse Restore a backup onto a new virtual machine
+//
+// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vms/{id}/backups/{startedAt}/actions/restore-to-new-vm (the `PublicVmBackupsResourceRestoreToNewVm` operationId).
+func (c *ClientWithResponses) PublicVmBackupsResourceRestoreToNewVmWithBodyWithResponse(ctx context.Context, id string, startedAt int64, params *PublicVmBackupsResourceRestoreToNewVmParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVmBackupsResourceRestoreToNewVmResponse, error) {
+	rsp, err := c.PublicVmBackupsResourceRestoreToNewVmWithBody(ctx, id, startedAt, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmBackupsResourceRestoreToNewVmResponse(rsp)
+}
+
+// PublicVmBackupsResourceRestoreToNewVmWithResponse Restore a backup onto a new virtual machine
+//
+// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vms/{id}/backups/{startedAt}/actions/restore-to-new-vm (the `PublicVmBackupsResourceRestoreToNewVm` operationId).
+func (c *ClientWithResponses) PublicVmBackupsResourceRestoreToNewVmWithResponse(ctx context.Context, id string, startedAt int64, params *PublicVmBackupsResourceRestoreToNewVmParams, body PublicVmBackupsResourceRestoreToNewVmJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVmBackupsResourceRestoreToNewVmResponse, error) {
+	rsp, err := c.PublicVmBackupsResourceRestoreToNewVm(ctx, id, startedAt, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmBackupsResourceRestoreToNewVmResponse(rsp)
+}
+
 // PublicVmBackupsResourceSetBackupProtectedWithBodyWithResponse Protect or release one backup
 //
 // A protected backup is skipped by rotation, which is what stops a retention tightening from deleting it. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409.
@@ -15635,6 +20640,21 @@ func (c *ClientWithResponses) PublicVmBackupsResourceSetBackupProtectedWithRespo
 		return nil, err
 	}
 	return ParsePublicVmBackupsResourceSetBackupProtectedResponse(rsp)
+}
+
+// PublicVmBackupsResourceRestoreSitesWithResponse List the datacenters a backup can be restored to as a new VM
+//
+// The datacenters that can take this backup as a new virtual machine, each with whether it has room. An empty list means the backup cannot be restored to a new VM. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/vms/{id}/backups/{startedAt}/restore-sites (the `PublicVmBackupsResourceRestoreSites` operationId).
+func (c *ClientWithResponses) PublicVmBackupsResourceRestoreSitesWithResponse(ctx context.Context, id string, startedAt int64, reqEditors ...RequestEditorFn) (*PublicVmBackupsResourceRestoreSitesResponse, error) {
+	rsp, err := c.PublicVmBackupsResourceRestoreSites(ctx, id, startedAt, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmBackupsResourceRestoreSitesResponse(rsp)
 }
 
 // PublicVmDisksResourceListDisksWithResponse List a virtual machine's disks
@@ -15751,6 +20771,111 @@ func (c *ClientWithResponses) PublicVmDisksResourceListNetworkInterfacesWithResp
 	return ParsePublicVmDisksResourceListNetworkInterfacesResponse(rsp)
 }
 
+// PublicVmDisksResourceAttachNetworkInterfaceWithBodyWithResponse Attach a network interface to a virtual machine
+//
+// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vms/{id}/network-interfaces (the `PublicVmDisksResourceAttachNetworkInterface` operationId).
+func (c *ClientWithResponses) PublicVmDisksResourceAttachNetworkInterfaceWithBodyWithResponse(ctx context.Context, id string, params *PublicVmDisksResourceAttachNetworkInterfaceParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVmDisksResourceAttachNetworkInterfaceResponse, error) {
+	rsp, err := c.PublicVmDisksResourceAttachNetworkInterfaceWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmDisksResourceAttachNetworkInterfaceResponse(rsp)
+}
+
+// PublicVmDisksResourceAttachNetworkInterfaceWithResponse Attach a network interface to a virtual machine
+//
+// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vms/{id}/network-interfaces (the `PublicVmDisksResourceAttachNetworkInterface` operationId).
+func (c *ClientWithResponses) PublicVmDisksResourceAttachNetworkInterfaceWithResponse(ctx context.Context, id string, params *PublicVmDisksResourceAttachNetworkInterfaceParams, body PublicVmDisksResourceAttachNetworkInterfaceJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVmDisksResourceAttachNetworkInterfaceResponse, error) {
+	rsp, err := c.PublicVmDisksResourceAttachNetworkInterface(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmDisksResourceAttachNetworkInterfaceResponse(rsp)
+}
+
+// PublicVmDisksResourceDetachNetworkInterfaceWithResponse Detach a network interface from a virtual machine
+//
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/vms/{id}/network-interfaces/{nicId} (the `PublicVmDisksResourceDetachNetworkInterface` operationId).
+func (c *ClientWithResponses) PublicVmDisksResourceDetachNetworkInterfaceWithResponse(ctx context.Context, id string, nicId string, reqEditors ...RequestEditorFn) (*PublicVmDisksResourceDetachNetworkInterfaceResponse, error) {
+	rsp, err := c.PublicVmDisksResourceDetachNetworkInterface(ctx, id, nicId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmDisksResourceDetachNetworkInterfaceResponse(rsp)
+}
+
+// PublicVmPrivateIpsResourcePrivateIpsWithResponse List the private IP addresses leased to a virtual machine
+//
+// One entry per lease, across all of the server's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourcePrivateIps` operationId).
+func (c *ClientWithResponses) PublicVmPrivateIpsResourcePrivateIpsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicVmPrivateIpsResourcePrivateIpsResponse, error) {
+	rsp, err := c.PublicVmPrivateIpsResourcePrivateIps(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmPrivateIpsResourcePrivateIpsResponse(rsp)
+}
+
+// PublicVmPrivateIpsResourceAddPrivateIpWithBodyWithResponse Add a private IP address to a virtual machine's network interface
+//
+// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourceAddPrivateIp` operationId).
+func (c *ClientWithResponses) PublicVmPrivateIpsResourceAddPrivateIpWithBodyWithResponse(ctx context.Context, id string, params *PublicVmPrivateIpsResourceAddPrivateIpParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVmPrivateIpsResourceAddPrivateIpResponse, error) {
+	rsp, err := c.PublicVmPrivateIpsResourceAddPrivateIpWithBody(ctx, id, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmPrivateIpsResourceAddPrivateIpResponse(rsp)
+}
+
+// PublicVmPrivateIpsResourceAddPrivateIpWithResponse Add a private IP address to a virtual machine's network interface
+//
+// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourceAddPrivateIp` operationId).
+func (c *ClientWithResponses) PublicVmPrivateIpsResourceAddPrivateIpWithResponse(ctx context.Context, id string, params *PublicVmPrivateIpsResourceAddPrivateIpParams, body PublicVmPrivateIpsResourceAddPrivateIpJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVmPrivateIpsResourceAddPrivateIpResponse, error) {
+	rsp, err := c.PublicVmPrivateIpsResourceAddPrivateIp(ctx, id, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmPrivateIpsResourceAddPrivateIpResponse(rsp)
+}
+
+// PublicVmPrivateIpsResourceReleasePrivateIpWithResponse Release a private IP address from a virtual machine
+//
+// Only a secondary address added to an interface is releasable, never the address the interface was provisioned with; any other lease answers 404, exactly as an unknown one does. Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/vms/{id}/private-ips/{leaseId} (the `PublicVmPrivateIpsResourceReleasePrivateIp` operationId).
+func (c *ClientWithResponses) PublicVmPrivateIpsResourceReleasePrivateIpWithResponse(ctx context.Context, id string, leaseId string, reqEditors ...RequestEditorFn) (*PublicVmPrivateIpsResourceReleasePrivateIpResponse, error) {
+	rsp, err := c.PublicVmPrivateIpsResourceReleasePrivateIp(ctx, id, leaseId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmPrivateIpsResourceReleasePrivateIpResponse(rsp)
+}
+
 // PublicVmPublicIpsResourcePublicIpsWithResponse List public IPs attached to a virtual machine
 //
 // Returns a wrapper object for the known response body format(s).
@@ -15852,7 +20977,7 @@ func (c *ClientWithResponses) PublicVpcsResourceListWithResponse(ctx context.Con
 
 // PublicVpcsResourceCreateWithBodyWithResponse Create a VPC
 //
-// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up and a VPC is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -15867,7 +20992,7 @@ func (c *ClientWithResponses) PublicVpcsResourceCreateWithBodyWithResponse(ctx c
 
 // PublicVpcsResourceCreateWithResponse Create a VPC
 //
-// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up and a VPC is billed while it exists (CA-4713), and §2.4 keeps the edge's scope and the step-up check's scope the same. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -15951,6 +21076,96 @@ func (c *ClientWithResponses) PublicVpcsResourceFirewallRulesWithResponse(ctx co
 	return ParsePublicVpcsResourceFirewallRulesResponse(rsp)
 }
 
+// PublicVipFirewallRulesResourceVipFirewallRulesWithResponse List firewall rules that apply to a VIP
+//
+// The rules addressed to the VIP's public IP that name no server.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceVipFirewallRules` operationId).
+func (c *ClientWithResponses) PublicVipFirewallRulesResourceVipFirewallRulesWithResponse(ctx context.Context, id string, vipId string, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceVipFirewallRulesResponse, error) {
+	rsp, err := c.PublicVipFirewallRulesResourceVipFirewallRules(ctx, id, vipId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVipFirewallRulesResourceVipFirewallRulesResponse(rsp)
+}
+
+// PublicVipFirewallRulesResourceAddVipFirewallRuleWithBodyWithResponse Add a firewall rule to a VIP
+//
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceAddVipFirewallRule` operationId).
+func (c *ClientWithResponses) PublicVipFirewallRulesResourceAddVipFirewallRuleWithBodyWithResponse(ctx context.Context, id string, vipId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceAddVipFirewallRuleResponse, error) {
+	rsp, err := c.PublicVipFirewallRulesResourceAddVipFirewallRuleWithBody(ctx, id, vipId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVipFirewallRulesResourceAddVipFirewallRuleResponse(rsp)
+}
+
+// PublicVipFirewallRulesResourceAddVipFirewallRuleWithResponse Add a firewall rule to a VIP
+//
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceAddVipFirewallRule` operationId).
+func (c *ClientWithResponses) PublicVipFirewallRulesResourceAddVipFirewallRuleWithResponse(ctx context.Context, id string, vipId string, body PublicVipFirewallRulesResourceAddVipFirewallRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceAddVipFirewallRuleResponse, error) {
+	rsp, err := c.PublicVipFirewallRulesResourceAddVipFirewallRule(ctx, id, vipId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVipFirewallRulesResourceAddVipFirewallRuleResponse(rsp)
+}
+
+// PublicVipFirewallRulesResourceRemoveVipFirewallRuleWithResponse Remove a firewall rule from a VIP
+//
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId} (the `PublicVipFirewallRulesResourceRemoveVipFirewallRule` operationId).
+func (c *ClientWithResponses) PublicVipFirewallRulesResourceRemoveVipFirewallRuleWithResponse(ctx context.Context, id string, vipId string, ruleId string, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse, error) {
+	rsp, err := c.PublicVipFirewallRulesResourceRemoveVipFirewallRule(ctx, id, vipId, ruleId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse(rsp)
+}
+
+// PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBodyWithResponse Set the description of a VIP firewall rule
+//
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId}/actions/set-description (the `PublicVipFirewallRulesResourceSetVipFirewallRuleDescription` operationId).
+func (c *ClientWithResponses) PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBodyWithResponse(ctx context.Context, id string, vipId string, ruleId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse, error) {
+	rsp, err := c.PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBody(ctx, id, vipId, ruleId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse(rsp)
+}
+
+// PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithResponse Set the description of a VIP firewall rule
+//
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId}/actions/set-description (the `PublicVipFirewallRulesResourceSetVipFirewallRuleDescription` operationId).
+func (c *ClientWithResponses) PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithResponse(ctx context.Context, id string, vipId string, ruleId string, body PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse, error) {
+	rsp, err := c.PublicVipFirewallRulesResourceSetVipFirewallRuleDescription(ctx, id, vipId, ruleId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse(rsp)
+}
+
 // ParseAccountIntrospectionResourceIntrospectResponse parses an HTTP response from a AccountIntrospectionResourceIntrospectWithResponse call
 func ParseAccountIntrospectionResourceIntrospectResponse(rsp *http.Response) (*AccountIntrospectionResourceIntrospectResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -15985,6 +21200,154 @@ func ParseAccountIntrospectionResourceIntrospectResponse(rsp *http.Response) (*A
 			return nil, err
 		}
 		response.ApplicationproblemJSON403 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicDeletedVmBackupRetentionResourceGetResponse parses an HTTP response from a PublicDeletedVmBackupRetentionResourceGetWithResponse call
+func ParsePublicDeletedVmBackupRetentionResourceGetResponse(rsp *http.Response) (*PublicDeletedVmBackupRetentionResourceGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicDeletedVmBackupRetentionResourceGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicDeletedVmBackupRetentionDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicLimitsResourceListResponse parses an HTTP response from a PublicLimitsResourceListWithResponse call
+func ParsePublicLimitsResourceListResponse(rsp *http.Response) (*PublicLimitsResourceListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicLimitsResourceListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CursorPagePublicLimitDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicActivityResourceListResponse parses an HTTP response from a PublicActivityResourceListWithResponse call
+func ParsePublicActivityResourceListResponse(rsp *http.Response) (*PublicActivityResourceListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicActivityResourceListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CursorPagePublicActivityDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
 
 	}
 
@@ -17738,6 +23101,60 @@ func ParsePublicOperationsResourceCancelResponse(rsp *http.Response) (*PublicOpe
 	return response, nil
 }
 
+// ParsePublicOsImagesResourceListResponse parses an HTTP response from a PublicOsImagesResourceListWithResponse call
+func ParsePublicOsImagesResourceListResponse(rsp *http.Response) (*PublicOsImagesResourceListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicOsImagesResourceListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CursorPagePublicOsImageDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParsePublicPlacementGroupsResourceListResponse parses an HTTP response from a PublicPlacementGroupsResourceListWithResponse call
 func ParsePublicPlacementGroupsResourceListResponse(rsp *http.Response) (*PublicPlacementGroupsResourceListResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -18126,6 +23543,483 @@ func ParsePublicPlacementGroupsResourceAddMemberResponse(rsp *http.Response) (*P
 	return response, nil
 }
 
+// ParsePublicPlacementFeasibilityResourceFeasibilityResponse parses an HTTP response from a PublicPlacementFeasibilityResourceFeasibilityWithResponse call
+func ParsePublicPlacementFeasibilityResourceFeasibilityResponse(rsp *http.Response) (*PublicPlacementFeasibilityResourceFeasibilityResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicPlacementFeasibilityResourceFeasibilityResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicPlacementFeasibilityDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicProjectsResourceListResponse parses an HTTP response from a PublicProjectsResourceListWithResponse call
+func ParsePublicProjectsResourceListResponse(rsp *http.Response) (*PublicProjectsResourceListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicProjectsResourceListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CursorPagePublicProjectDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicProjectsResourceCreateResponse parses an HTTP response from a PublicProjectsResourceCreateWithResponse call
+func ParsePublicProjectsResourceCreateResponse(rsp *http.Response) (*PublicProjectsResourceCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicProjectsResourceCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest PublicProjectDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicProjectsResourceDeleteResponse parses an HTTP response from a PublicProjectsResourceDeleteWithResponse call
+func ParsePublicProjectsResourceDeleteResponse(rsp *http.Response) (*PublicProjectsResourceDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicProjectsResourceDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicProjectsResourceGetResponse parses an HTTP response from a PublicProjectsResourceGetWithResponse call
+func ParsePublicProjectsResourceGetResponse(rsp *http.Response) (*PublicProjectsResourceGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicProjectsResourceGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicProjectDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicProjectsResourceRenameResponse parses an HTTP response from a PublicProjectsResourceRenameWithResponse call
+func ParsePublicProjectsResourceRenameResponse(rsp *http.Response) (*PublicProjectsResourceRenameResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicProjectsResourceRenameResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicProjectDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicProjectsResourceResourcesResponse parses an HTTP response from a PublicProjectsResourceResourcesWithResponse call
+func ParsePublicProjectsResourceResourcesResponse(rsp *http.Response) (*PublicProjectsResourceResourcesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicProjectsResourceResourcesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CursorPagePublicProjectResourceDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicProjectsResourceAssignResourceResponse parses an HTTP response from a PublicProjectsResourceAssignResourceWithResponse call
+func ParsePublicProjectsResourceAssignResourceResponse(rsp *http.Response) (*PublicProjectsResourceAssignResourceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicProjectsResourceAssignResourceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicProjectDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParsePublicSshKeysResourceListResponse parses an HTTP response from a PublicSshKeysResourceListWithResponse call
 func ParsePublicSshKeysResourceListResponse(rsp *http.Response) (*PublicSshKeysResourceListResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -18346,6 +24240,53 @@ func ParsePublicSshKeysResourceRenameResponse(rsp *http.Response) (*PublicSshKey
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicVipsResourceListResponse parses an HTTP response from a PublicVipsResourceListWithResponse call
+func ParsePublicVipsResourceListResponse(rsp *http.Response) (*PublicVipsResourceListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVipsResourceListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CursorPagePublicVipDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ProblemDetail
@@ -18683,6 +24624,59 @@ func ParsePublicVmDisksResourceAddDiskResponse(rsp *http.Response) (*PublicVmDis
 	switch {
 	case rsp.StatusCode == 202:
 		var headers PublicVmDisksResourceAddDiskResponse202Headers
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		response.Headers202 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePublicVmsResourceApplyPendingRestartResponse parses an HTTP response from a PublicVmsResourceApplyPendingRestartWithResponse call
+func ParsePublicVmsResourceApplyPendingRestartResponse(rsp *http.Response) (*PublicVmsResourceApplyPendingRestartResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVmsResourceApplyPendingRestartResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest OperationAccepted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers PublicVmsResourceApplyPendingRestartResponse202Headers
 		if values := rsp.Header.Values("Location"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
@@ -19562,6 +25556,94 @@ func ParsePublicVmBackupsResourceForgetBackupResponse(rsp *http.Response) (*Publ
 	return response, nil
 }
 
+// ParsePublicVmBackupsResourceRestoreToNewVmResponse parses an HTTP response from a PublicVmBackupsResourceRestoreToNewVmWithResponse call
+func ParsePublicVmBackupsResourceRestoreToNewVmResponse(rsp *http.Response) (*PublicVmBackupsResourceRestoreToNewVmResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVmBackupsResourceRestoreToNewVmResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest OperationAccepted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers PublicVmBackupsResourceRestoreToNewVmResponse202Headers
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		response.Headers202 = &headers
+	}
+
+	return response, nil
+}
+
 // ParsePublicVmBackupsResourceSetBackupProtectedResponse parses an HTTP response from a PublicVmBackupsResourceSetBackupProtectedWithResponse call
 func ParsePublicVmBackupsResourceSetBackupProtectedResponse(rsp *http.Response) (*PublicVmBackupsResourceSetBackupProtectedResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -19585,6 +25667,67 @@ func ParsePublicVmBackupsResourceSetBackupProtectedResponse(rsp *http.Response) 
 			return nil, err
 		}
 		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicVmBackupsResourceRestoreSitesResponse parses an HTTP response from a PublicVmBackupsResourceRestoreSitesWithResponse call
+func ParsePublicVmBackupsResourceRestoreSitesResponse(rsp *http.Response) (*PublicVmBackupsResourceRestoreSitesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVmBackupsResourceRestoreSitesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CursorPagePublicPlacementFeasibilityDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest ProblemDetail
@@ -19991,6 +26134,398 @@ func ParsePublicVmDisksResourceListNetworkInterfacesResponse(rsp *http.Response)
 		}
 		response.ApplicationproblemJSON429 = &dest
 
+	}
+
+	return response, nil
+}
+
+// ParsePublicVmDisksResourceAttachNetworkInterfaceResponse parses an HTTP response from a PublicVmDisksResourceAttachNetworkInterfaceWithResponse call
+func ParsePublicVmDisksResourceAttachNetworkInterfaceResponse(rsp *http.Response) (*PublicVmDisksResourceAttachNetworkInterfaceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVmDisksResourceAttachNetworkInterfaceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest OperationAccepted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers PublicVmDisksResourceAttachNetworkInterfaceResponse202Headers
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		response.Headers202 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePublicVmDisksResourceDetachNetworkInterfaceResponse parses an HTTP response from a PublicVmDisksResourceDetachNetworkInterfaceWithResponse call
+func ParsePublicVmDisksResourceDetachNetworkInterfaceResponse(rsp *http.Response) (*PublicVmDisksResourceDetachNetworkInterfaceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVmDisksResourceDetachNetworkInterfaceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest OperationAccepted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers PublicVmDisksResourceDetachNetworkInterfaceResponse202Headers
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		response.Headers202 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePublicVmPrivateIpsResourcePrivateIpsResponse parses an HTTP response from a PublicVmPrivateIpsResourcePrivateIpsWithResponse call
+func ParsePublicVmPrivateIpsResourcePrivateIpsResponse(rsp *http.Response) (*PublicVmPrivateIpsResourcePrivateIpsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVmPrivateIpsResourcePrivateIpsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CursorPagePublicVmPrivateIpDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicVmPrivateIpsResourceAddPrivateIpResponse parses an HTTP response from a PublicVmPrivateIpsResourceAddPrivateIpWithResponse call
+func ParsePublicVmPrivateIpsResourceAddPrivateIpResponse(rsp *http.Response) (*PublicVmPrivateIpsResourceAddPrivateIpResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVmPrivateIpsResourceAddPrivateIpResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest OperationAccepted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers PublicVmPrivateIpsResourceAddPrivateIpResponse202Headers
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		response.Headers202 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePublicVmPrivateIpsResourceReleasePrivateIpResponse parses an HTTP response from a PublicVmPrivateIpsResourceReleasePrivateIpWithResponse call
+func ParsePublicVmPrivateIpsResourceReleasePrivateIpResponse(rsp *http.Response) (*PublicVmPrivateIpsResourceReleasePrivateIpResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVmPrivateIpsResourceReleasePrivateIpResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest OperationAccepted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers PublicVmPrivateIpsResourceReleasePrivateIpResponse202Headers
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		response.Headers202 = &headers
 	}
 
 	return response, nil
@@ -20695,6 +27230,310 @@ func ParsePublicVpcsResourceFirewallRulesResponse(rsp *http.Response) (*PublicVp
 		}
 		response.ApplicationproblemJSON429 = &dest
 
+	}
+
+	return response, nil
+}
+
+// ParsePublicVipFirewallRulesResourceVipFirewallRulesResponse parses an HTTP response from a PublicVipFirewallRulesResourceVipFirewallRulesWithResponse call
+func ParsePublicVipFirewallRulesResourceVipFirewallRulesResponse(rsp *http.Response) (*PublicVipFirewallRulesResourceVipFirewallRulesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVipFirewallRulesResourceVipFirewallRulesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicVipFirewallRulesDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicVipFirewallRulesResourceAddVipFirewallRuleResponse parses an HTTP response from a PublicVipFirewallRulesResourceAddVipFirewallRuleWithResponse call
+func ParsePublicVipFirewallRulesResourceAddVipFirewallRuleResponse(rsp *http.Response) (*PublicVipFirewallRulesResourceAddVipFirewallRuleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVipFirewallRulesResourceAddVipFirewallRuleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest OperationAccepted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers PublicVipFirewallRulesResourceAddVipFirewallRuleResponse202Headers
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		response.Headers202 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse parses an HTTP response from a PublicVipFirewallRulesResourceRemoveVipFirewallRuleWithResponse call
+func ParsePublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse(rsp *http.Response) (*PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest OperationAccepted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse202Headers
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		response.Headers202 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse parses an HTTP response from a PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithResponse call
+func ParsePublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse(rsp *http.Response) (*PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest OperationAccepted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionResponse202Headers
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		response.Headers202 = &headers
 	}
 
 	return response, nil
