@@ -1,0 +1,477 @@
+// Package client is a Go client for the CloudAfrica public API.
+//
+// The request/response types and the per-operation methods are generated
+// (client.gen.go); this file adds what generation cannot: authentication,
+// idempotency keys, retries, a concurrency cap, problem+json errors and
+// operation polling. It deliberately imports nothing from terraform-plugin-*.
+package client
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"math/rand/v2"
+	"net/http"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/google/uuid"
+)
+
+//go:generate go run -modfile=../../tools/go.mod github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen --config oapi-codegen.yaml openapi.json
+
+const (
+	defaultConcurrency = 4
+	defaultMaxRetries  = 5
+
+	backoffBase = 1 * time.Second
+	backoffCap  = 30 * time.Second
+	// maxRateLimitWait caps a 429 wait: X-RateLimit-Reset is always about one
+	// minute ahead, whatever the window's real state.
+	maxRateLimitWait = 60 * time.Second
+
+	pollStart = 2 * time.Second
+	pollCap   = 10 * time.Second
+
+	idempotencyInProgress = "idempotency-in-progress"
+	maxProblemBody        = 1 << 20
+)
+
+// Operation is an asynchronous operation as returned by GET /v1/operations/{id}.
+type Operation = PublicOperationDto
+
+// Client talks to the CloudAfrica API. API exposes the generated calls; they
+// all go through the retrying, key-stamping transport.
+type Client struct {
+	API *ClientWithResponses
+
+	endpoint string
+	http     *http.Client
+	base     http.RoundTripper
+	version  string
+	conc     int
+	retries  int
+
+	// Injectable for tests.
+	now    func() time.Time
+	sleep  func(ctx context.Context, d time.Duration) error
+	jitter func(d time.Duration) time.Duration
+}
+
+// Option configures a Client.
+type Option func(*Client)
+
+// WithConcurrency sets the maximum number of in-flight requests (default 4).
+func WithConcurrency(n int) Option {
+	return func(c *Client) {
+		if n > 0 {
+			c.conc = n
+		}
+	}
+}
+
+// WithVersion sets the provider version reported in the User-Agent.
+func WithVersion(v string) Option {
+	return func(c *Client) { c.version = v }
+}
+
+// WithTransport sets the underlying RoundTripper (default http.DefaultTransport).
+func WithTransport(rt http.RoundTripper) Option {
+	return func(c *Client) { c.base = rt }
+}
+
+// New builds a client for endpoint (e.g. https://api.example.com, without /v1)
+// authenticating with token as a bearer credential.
+func New(endpoint, token string, opts ...Option) (*Client, error) {
+	endpoint = strings.TrimRight(strings.TrimSpace(endpoint), "/")
+	if endpoint == "" {
+		return nil, errors.New("client: endpoint is required")
+	}
+	if !strings.HasPrefix(endpoint, "http://") && !strings.HasPrefix(endpoint, "https://") {
+		return nil, fmt.Errorf("client: endpoint %q must start with http:// or https://", endpoint)
+	}
+	if token == "" {
+		return nil, errors.New("client: token is required")
+	}
+	c := &Client{
+		endpoint: endpoint,
+		base:     http.DefaultTransport,
+		version:  "dev",
+		conc:     defaultConcurrency,
+		retries:  defaultMaxRetries,
+		now:      time.Now,
+		sleep:    sleepCtx,
+		jitter:   func(d time.Duration) time.Duration { return time.Duration(rand.Int64N(int64(d) + 1)) },
+	}
+	for _, o := range opts {
+		o(c)
+	}
+	c.http = &http.Client{Transport: &transport{
+		c:     c,
+		token: token,
+		ua:    "terraform-provider-cloudafrica/" + c.version,
+		sem:   make(chan struct{}, c.conc),
+	}}
+	api, err := NewClientWithResponses(endpoint, WithHTTPClient(c.http))
+	if err != nil {
+		return nil, err
+	}
+	c.API = api
+	return c, nil
+}
+
+func sleepCtx(ctx context.Context, d time.Duration) error {
+	if d <= 0 {
+		return ctx.Err()
+	}
+	t := time.NewTimer(d)
+	defer t.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-t.C:
+		return nil
+	}
+}
+
+// transport stamps auth, User-Agent and Idempotency-Key, caps concurrency and
+// retries per the API's contract.
+type transport struct {
+	c     *Client
+	token string
+	ua    string
+	sem   chan struct{}
+}
+
+func isWrite(method string) bool {
+	switch method {
+	case http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete:
+		return true
+	}
+	return false
+}
+
+func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
+	ctx := req.Context()
+
+	var body []byte
+	if req.Body != nil && req.Body != http.NoBody {
+		var err error
+		body, err = io.ReadAll(req.Body)
+		_ = req.Body.Close()
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	// One key per logical write, shared by every retry of it.
+	key := req.Header.Get("Idempotency-Key")
+	if key == "" && isWrite(req.Method) {
+		key = uuid.NewString()
+	}
+
+	for attempt := 0; ; attempt++ {
+		r := req.Clone(ctx)
+		if body != nil {
+			r.Body = io.NopCloser(bytes.NewReader(body))
+			r.ContentLength = int64(len(body))
+		}
+		r.Header.Set("Authorization", "Bearer "+t.token)
+		r.Header.Set("User-Agent", t.ua)
+		if key != "" {
+			r.Header.Set("Idempotency-Key", key)
+		}
+
+		select {
+		case t.sem <- struct{}{}:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+		resp, err := t.c.base.RoundTrip(r)
+		if err != nil {
+			<-t.sem
+			return nil, err
+		}
+
+		wait, retry := t.retryDelay(resp, attempt)
+		if !retry || attempt >= t.c.retries {
+			resp.Body = &releaseBody{ReadCloser: resp.Body, release: func() { <-t.sem }}
+			return resp, nil
+		}
+		// The slot is freed while we wait; a deadline that cannot outlast the
+		// wait ends the call now rather than after a futile sleep.
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxProblemBody))
+		_ = resp.Body.Close()
+		<-t.sem
+		if dl, ok := ctx.Deadline(); ok && t.c.now().Add(wait).After(dl) {
+			return nil, fmt.Errorf("giving up after HTTP %d: retry in %s would pass the context deadline: %w",
+				resp.StatusCode, wait.Round(time.Millisecond), context.DeadlineExceeded)
+		}
+		if err := t.c.sleep(ctx, wait); err != nil {
+			return nil, err
+		}
+	}
+}
+
+// retryDelay decides whether resp warrants a retry and how long to wait. It
+// leaves resp.Body readable.
+func (t *transport) retryDelay(resp *http.Response, attempt int) (time.Duration, bool) {
+	switch resp.StatusCode {
+	case http.StatusTooManyRequests:
+		if d, ok := t.rateLimitWait(resp); ok {
+			return d, true
+		}
+		return t.backoff(attempt), true
+	case http.StatusServiceUnavailable:
+		return t.backoff(attempt), true
+	case http.StatusConflict:
+		data, _ := io.ReadAll(io.LimitReader(resp.Body, maxProblemBody))
+		_ = resp.Body.Close()
+		resp.Body = io.NopCloser(bytes.NewReader(data))
+		var p problemWire
+		if json.Unmarshal(data, &p) == nil && strings.HasSuffix(p.Type, idempotencyInProgress) {
+			return t.backoff(attempt), true
+		}
+	}
+	return 0, false
+}
+
+// rateLimitWait reads X-RateLimit-Reset: unix seconds, or seconds from now.
+func (t *transport) rateLimitWait(resp *http.Response) (time.Duration, bool) {
+	v := strings.TrimSpace(resp.Header.Get("X-RateLimit-Reset"))
+	n, err := strconv.ParseInt(v, 10, 64)
+	if err != nil || n < 0 {
+		return 0, false
+	}
+	var d time.Duration
+	if n > 1_000_000_000 {
+		d = time.Unix(n, 0).Sub(t.c.now())
+	} else {
+		d = time.Duration(n) * time.Second
+	}
+	if d < time.Second {
+		d = time.Second
+	}
+	return min(d, maxRateLimitWait), true
+}
+
+// backoff is exponential with equal jitter: half fixed, half random.
+func (t *transport) backoff(attempt int) time.Duration {
+	d := backoffBase << min(attempt, 10)
+	d = min(d, backoffCap)
+	return d/2 + t.c.jitter(d/2)
+}
+
+type releaseBody struct {
+	io.ReadCloser
+	once    sync.Once
+	release func()
+}
+
+func (b *releaseBody) Close() error {
+	err := b.ReadCloser.Close()
+	b.once.Do(b.release)
+	return err
+}
+
+// FieldViolation is one field-level validation failure.
+type FieldViolation struct {
+	Field   string `json:"field"`
+	Code    string `json:"code"`
+	Message string `json:"message"`
+}
+
+type problemWire struct {
+	Type       string           `json:"type"`
+	Title      string           `json:"title"`
+	Status     int              `json:"status"`
+	Detail     string           `json:"detail"`
+	Instance   string           `json:"instance"`
+	RequestID  string           `json:"requestId"`
+	TraceID    string           `json:"traceId"`
+	Violations []FieldViolation `json:"violations"`
+	Key        string           `json:"key"`
+	Scope      string           `json:"scope"`
+	Limit      int64            `json:"limit"`
+	Used       int64            `json:"used"`
+}
+
+// APIError is an application/problem+json error response.
+type APIError struct {
+	Type       string
+	Title      string
+	Status     int
+	Detail     string
+	Instance   string
+	RequestID  string
+	TraceID    string
+	Violations []FieldViolation
+	Key        string
+	Scope      string
+	Limit      int64
+	Used       int64
+}
+
+// Slug is the last path segment of Type, e.g. "limit-reached".
+func (e *APIError) Slug() string {
+	t := strings.TrimRight(e.Type, "/")
+	if i := strings.LastIndex(t, "/"); i >= 0 {
+		return t[i+1:]
+	}
+	return t
+}
+
+func (e *APIError) Error() string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "HTTP %d", e.Status)
+	if s := e.Slug(); s != "" && s != "about:blank" {
+		fmt.Fprintf(&b, " %s", s)
+	}
+	if e.Title != "" {
+		fmt.Fprintf(&b, ": %s", e.Title)
+	}
+	if e.Detail != "" {
+		fmt.Fprintf(&b, ": %s", e.Detail)
+	}
+	for _, v := range e.Violations {
+		msg := v.Message
+		if msg == "" {
+			msg = v.Code
+		}
+		fmt.Fprintf(&b, "; %s: %s", v.Field, msg)
+	}
+	if e.RequestID != "" {
+		fmt.Fprintf(&b, " (request %s)", e.RequestID)
+	}
+	return b.String()
+}
+
+// CheckResponse returns nil for a status below 400, otherwise an *APIError
+// decoded from body (a problem+json document; a body that is not one still
+// yields an APIError carrying the HTTP status).
+func CheckResponse(resp *http.Response, body []byte) error {
+	if resp == nil || resp.StatusCode < 400 {
+		return nil
+	}
+	var p problemWire
+	_ = json.Unmarshal(body, &p) // not JSON: fall back to the status alone
+	e := &APIError{
+		Type: p.Type, Title: p.Title, Status: p.Status, Detail: p.Detail, Instance: p.Instance,
+		RequestID: p.RequestID, TraceID: p.TraceID, Violations: p.Violations,
+		Key: p.Key, Scope: p.Scope, Limit: p.Limit, Used: p.Used,
+	}
+	if e.Status == 0 {
+		e.Status = resp.StatusCode
+	}
+	if e.Title == "" && e.Detail == "" && p.Type == "" {
+		e.Title = http.StatusText(resp.StatusCode)
+	}
+	return e
+}
+
+// IsNotFound reports whether err is an API 404.
+func IsNotFound(err error) bool {
+	var e *APIError
+	return errors.As(err, &e) && e.Status == http.StatusNotFound
+}
+
+// IsConflict reports whether err is an API 409.
+func IsConflict(err error) bool {
+	var e *APIError
+	return errors.As(err, &e) && e.Status == http.StatusConflict
+}
+
+// IsSlug reports whether err is an API error whose problem type slug is slug.
+func IsSlug(err error, slug string) bool {
+	var e *APIError
+	return errors.As(err, &e) && e.Slug() == slug
+}
+
+// OperationError is returned by WaitForOperation for a failed or cancelled operation.
+type OperationError struct {
+	ID      string
+	State   string
+	Kind    string
+	Message string
+}
+
+func (e *OperationError) Error() string {
+	return fmt.Sprintf("operation %s %s: %s: %s", e.ID, e.State, e.Kind, e.Message)
+}
+
+// OperationPath is the request path for an operation id.
+func OperationPath(operationID string) string {
+	return "/v1/operations/" + operationID
+}
+
+// WaitForOperation polls loc until the operation is complete, failed or
+// cancelled. loc is the 202's Location header or OperationPath(id). It is
+// joined onto the endpoint verbatim: operation ids contain "/" and must not be
+// escaped. A failed or cancelled operation returns the operation together with
+// an *OperationError; a 404 is a hard error.
+func (c *Client) WaitForOperation(ctx context.Context, loc string) (*Operation, error) {
+	target := loc
+	if !strings.HasPrefix(loc, "http://") && !strings.HasPrefix(loc, "https://") {
+		target = c.endpoint + "/" + strings.TrimLeft(loc, "/")
+	}
+	delay := pollStart
+	for {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Accept", "application/json")
+		resp, err := c.http.Do(req)
+		if err != nil {
+			return nil, err
+		}
+		data, err := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
+		if err != nil {
+			return nil, err
+		}
+		if err := CheckResponse(resp, data); err != nil {
+			return nil, err
+		}
+		var op Operation
+		if err := json.Unmarshal(data, &op); err != nil {
+			return nil, fmt.Errorf("decoding operation from %s: %w", loc, err)
+		}
+		state := ""
+		if op.State != nil {
+			state = strings.ToLower(*op.State)
+		}
+		switch state {
+		case "complete":
+			return &op, nil
+		case "failed", "cancelled":
+			oe := &OperationError{ID: loc, State: state}
+			if op.Id != nil {
+				oe.ID = *op.Id
+			}
+			if op.Error != nil {
+				oe.Kind = deref(op.Error.Kind)
+				oe.Message = deref(op.Error.Message)
+			}
+			return &op, oe
+		}
+		// 0.75d..d: jittered, and never beyond pollCap.
+		wait := delay*3/4 + c.jitter(delay/4)
+		if err := c.sleep(ctx, wait); err != nil {
+			return nil, err
+		}
+		delay = min(delay*3/2, pollCap)
+	}
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
