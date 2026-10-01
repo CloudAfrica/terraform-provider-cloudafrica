@@ -5,23 +5,23 @@ package provider
 
 import (
 	"context"
-	"net/http"
+	"os"
 
-	"github.com/hashicorp/terraform-plugin-framework/action"
+	"github.com/CloudAfrica/terraform-provider-cloudafrica/internal/client"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
-	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
-	"github.com/hashicorp/terraform-plugin-framework/function"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// Ensure CloudAfricaProvider satisfies various provider interfaces.
+const (
+	envToken    = "CLOUDAFRICA_TOKEN"
+	envEndpoint = "CLOUDAFRICA_ENDPOINT"
+)
+
 var _ provider.Provider = &CloudAfricaProvider{}
-var _ provider.ProviderWithFunctions = &CloudAfricaProvider{}
-var _ provider.ProviderWithEphemeralResources = &CloudAfricaProvider{}
-var _ provider.ProviderWithActions = &CloudAfricaProvider{}
 
 // CloudAfricaProvider defines the provider implementation.
 type CloudAfricaProvider struct {
@@ -34,6 +34,7 @@ type CloudAfricaProvider struct {
 // CloudAfricaProviderModel describes the provider data model.
 type CloudAfricaProviderModel struct {
 	Endpoint types.String `tfsdk:"endpoint"`
+	Token    types.String `tfsdk:"token"`
 }
 
 func (p *CloudAfricaProvider) Metadata(ctx context.Context, req provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -43,10 +44,18 @@ func (p *CloudAfricaProvider) Metadata(ctx context.Context, req provider.Metadat
 
 func (p *CloudAfricaProvider) Schema(ctx context.Context, req provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
+		MarkdownDescription: "Manage CloudAfrica infrastructure through the CloudAfrica public API.",
 		Attributes: map[string]schema.Attribute{
 			"endpoint": schema.StringAttribute{
-				MarkdownDescription: "Example provider attribute",
-				Optional:            true,
+				MarkdownDescription: "Base URL of the CloudAfrica API, without `/v1`. " +
+					"May also be set with the `" + envEndpoint + "` environment variable.",
+				Optional: true,
+			},
+			"token": schema.StringAttribute{
+				MarkdownDescription: "API token (`cak_…`), created in the customer portal. " +
+					"May also be set with the `" + envToken + "` environment variable.",
+				Optional:  true,
+				Sensitive: true,
 			},
 		},
 	}
@@ -54,50 +63,54 @@ func (p *CloudAfricaProvider) Schema(ctx context.Context, req provider.SchemaReq
 
 func (p *CloudAfricaProvider) Configure(ctx context.Context, req provider.ConfigureRequest, resp *provider.ConfigureResponse) {
 	var data CloudAfricaProviderModel
-
 	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
-
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	// Configuration values are now available.
-	// if data.Endpoint.IsNull() { /* ... */ }
+	endpoint := configOrEnv(data.Endpoint, envEndpoint)
+	token := configOrEnv(data.Token, envToken)
+	if data.Endpoint.IsUnknown() {
+		resp.Diagnostics.AddAttributeError(path.Root("endpoint"), "Unknown CloudAfrica API endpoint",
+			"The endpoint must be known when the provider is configured; it cannot depend on a value computed during apply.")
+	} else if endpoint == "" {
+		resp.Diagnostics.AddAttributeError(path.Root("endpoint"), "Missing CloudAfrica API endpoint",
+			"Set endpoint in the provider block or the "+envEndpoint+" environment variable.")
+	}
+	if data.Token.IsUnknown() {
+		resp.Diagnostics.AddAttributeError(path.Root("token"), "Unknown CloudAfrica API token",
+			"The token must be known when the provider is configured; it cannot depend on a value computed during apply.")
+	} else if token == "" {
+		resp.Diagnostics.AddAttributeError(path.Root("token"), "Missing CloudAfrica API token",
+			"Set token in the provider block or the "+envToken+" environment variable.")
+	}
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
-	// Example client configuration for data sources and resources
-	client := http.DefaultClient
-	resp.DataSourceData = client
-	resp.ResourceData = client
+	c, err := client.New(endpoint, token, client.WithVersion(p.version))
+	if err != nil {
+		resp.Diagnostics.AddError("Invalid CloudAfrica provider configuration", err.Error())
+		return
+	}
+	resp.DataSourceData = c
+	resp.ResourceData = c
+}
+
+// configOrEnv prefers a configured value and falls back to the environment.
+func configOrEnv(v types.String, env string) string {
+	if !v.IsNull() && !v.IsUnknown() && v.ValueString() != "" {
+		return v.ValueString()
+	}
+	return os.Getenv(env)
 }
 
 func (p *CloudAfricaProvider) Resources(ctx context.Context) []func() resource.Resource {
-	return []func() resource.Resource{
-		NewExampleResource,
-	}
-}
-
-func (p *CloudAfricaProvider) EphemeralResources(ctx context.Context) []func() ephemeral.EphemeralResource {
-	return []func() ephemeral.EphemeralResource{
-		NewExampleEphemeralResource,
-	}
+	return nil
 }
 
 func (p *CloudAfricaProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{
-		NewExampleDataSource,
-	}
-}
-
-func (p *CloudAfricaProvider) Functions(ctx context.Context) []func() function.Function {
-	return []func() function.Function{
-		NewExampleFunction,
-	}
-}
-
-func (p *CloudAfricaProvider) Actions(ctx context.Context) []func() action.Action {
-	return []func() action.Action{
-		NewExampleAction,
-	}
+	return nil
 }
 
 func New(version string) func() provider.Provider {

@@ -1,0 +1,70 @@
+package provider
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/CloudAfrica/terraform-provider-cloudafrica/internal/client"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+)
+
+// addAPIError appends a diagnostic for err, which failed while doing action
+// (e.g. "Creating VPC"). It branches on the problem type slug, never on the
+// title or detail, which are prose the API may reword.
+func addAPIError(diags *diag.Diagnostics, action string, err error) {
+	summary, detail := describeAPIError(err)
+	diags.AddError(action+": "+summary, detail)
+}
+
+func describeAPIError(err error) (summary, detail string) {
+	var oe *client.OperationError
+	if errors.As(err, &oe) {
+		msg := oe.Message
+		if oe.Kind != "" {
+			msg = oe.Kind + ": " + msg
+		}
+		return "operation " + oe.State, fmt.Sprintf("Operation %s %s. %s", oe.ID, oe.State, msg)
+	}
+
+	var ae *client.APIError
+	if !errors.As(err, &ae) {
+		return "request failed", err.Error()
+	}
+	switch ae.Slug() {
+	case "insufficient-scope":
+		return "token lacks a required scope", withRequest(ae,
+			ae.Detail+". Create a token with the missing scope in the customer portal and configure the provider with it.")
+	case "feature-not-enabled":
+		return "the public API is not enabled for this account", withRequest(ae,
+			"Contact CloudAfrica support to enable API access. "+ae.Detail)
+	case "limit-reached":
+		d := ae.Detail
+		if ae.Limit > 0 {
+			d += fmt.Sprintf(" (limit %d, used %d", ae.Limit, ae.Used)
+			if ae.Key != "" {
+				d += ", " + ae.Key
+			}
+			d += ")"
+		}
+		return "account limit reached", withRequest(ae, d)
+	case "resource-not-ready":
+		return "resource not ready", withRequest(ae,
+			ae.Detail+" The provider retried until its timeout; apply again later.")
+	}
+	if ae.Status == 409 {
+		return "conflict", withRequest(ae, ae.Detail)
+	}
+	if ae.Title == "" {
+		return fmt.Sprintf("HTTP %d", ae.Status), ae.Error()
+	}
+	return strings.ToLower(ae.Title), ae.Error()
+}
+
+func withRequest(ae *client.APIError, detail string) string {
+	detail = strings.TrimSpace(detail)
+	if ae.RequestID != "" {
+		detail += "\n\nRequest ID: " + ae.RequestID
+	}
+	return detail
+}
