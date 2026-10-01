@@ -106,11 +106,11 @@ func configOrEnv(v types.String, env string) string {
 }
 
 func (p *CloudAfricaProvider) Resources(ctx context.Context) []func() resource.Resource {
-	return nil
+	return []func() resource.Resource{NewVPCResource}
 }
 
 func (p *CloudAfricaProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
-	return nil
+	return []func() datasource.DataSource{NewVPCDataSource, NewVPCsDataSource}
 }
 
 func New(version string) func() provider.Provider {
