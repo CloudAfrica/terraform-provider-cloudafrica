@@ -263,6 +263,20 @@
           }
         }
       },
+      "CursorPagePublicSupportTicketDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicSupportTicketDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        }
+      },
       "CursorPagePublicVipDto": {
         "type": "object",
         "properties": {
@@ -270,6 +284,20 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PublicVipDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        }
+      },
+      "CursorPagePublicVmBackupPolicyDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicVmBackupPolicyDto"
             }
           },
           "nextCursor": {
@@ -445,15 +473,15 @@
       },
       "Member": {
         "type": "object",
-        "description": "A server declared to serve an address.",
+        "description": "A VM declared to serve an address.",
         "properties": {
           "resourceId": {
             "type": "string",
-            "description": "The server's stable identifier."
+            "description": "The VM's stable identifier."
           },
           "name": {
             "type": "string",
-            "description": "The server's display name."
+            "description": "The VM's display name."
           }
         }
       },
@@ -592,9 +620,13 @@
             ],
             "description": "End of the accrual window — the meter's coverage frontier, up to an hour stale by construction."
           },
+          "total": {
+            "type": "number",
+            "description": "Accrued total in rands, rounded to the cent."
+          },
           "totalMilliCents": {
             "type": "number",
-            "description": "Accrued total, in milli-cents (thousandths of a cent)."
+            "description": "Accrued total, in milli-cents (thousandths of a cent) — 100,000 to the rand."
           },
           "billableHours": {
             "type": "number",
@@ -647,7 +679,7 @@
           },
           "actorDisplayName": {
             "type": "string",
-            "description": "A teammate's short display name; null unless the actor is a CUSTOMER."
+            "description": "A teammate's short display name, or \"Service token\"; null unless the actor is a CUSTOMER."
           },
           "status": {
             "description": "Where the activity stands.",
@@ -704,9 +736,8 @@
           "sizeGib": {
             "type": "integer",
             "format": "int32",
-            "maximum": 2000,
-            "minimum": 10,
-            "description": "Size in GiB, 10 to 2000."
+            "minimum": 1,
+            "description": "Size in GiB, at least 1. A size above the disk ceiling is refused with a 400."
           }
         }
       },
@@ -737,7 +768,7 @@
         }
       },
       "PublicBackupDto": {
-        "description": "One backup snapshot of a virtual machine.",
+        "description": "One backup of a virtual machine.",
         "type": "object",
         "properties": {
           "startedAt": {
@@ -765,6 +796,10 @@
           "origin": {
             "type": "string",
             "description": "manual, automated, or unknown."
+          },
+          "description": {
+            "type": "string",
+            "description": "The description given to this backup, at most 120 characters; null if none."
           }
         }
       },
@@ -917,7 +952,7 @@
           },
           "notes": {
             "type": "string",
-            "description": "Free-text note recorded with the backup."
+            "description": "The backup's description: at most 120 characters, one line. Returned as `description` by the backup list."
           }
         }
       },
@@ -1014,6 +1049,10 @@
           "editable": {
             "type": "boolean",
             "description": "Whether the details can be edited; true for every live account."
+          },
+          "countryCode": {
+            "type": "string",
+            "description": "ISO-3166 alpha-2 country code; absent when the account has none recorded."
           }
         }
       },
@@ -1052,6 +1091,10 @@
           "postalAddress5": {
             "type": "string",
             "description": "Postal address line 5. Null or absent leaves it unchanged."
+          },
+          "countryCode": {
+            "type": "string",
+            "description": "ISO-3166 alpha-2 country code, e.g. ZA. Absent leaves it unchanged; it cannot be cleared."
           }
         }
       },
@@ -1123,7 +1166,7 @@
           },
           "secretKey": {
             "type": "string",
-            "description": "The secret key. Retain it; the list never carries it again."
+            "description": "The secret key. Retain it; the list never carries it again. Absent when the response is a replay of an earlier create."
           }
         }
       },
@@ -1368,12 +1411,12 @@
           "vcpu": {
             "type": "integer",
             "format": "int32",
-            "description": "vCPU count. With ramMib, must cover at least one package on sale, else 400."
+            "description": "vCPU count. Must be even. With ramMib, must cover at least one package on sale, else 400. Also 400 above the largest vCPU count any package on sale has."
           },
           "ramMib": {
             "type": "integer",
             "format": "int64",
-            "description": "RAM in MiB. Must be even. With vcpu, must cover at least one package on sale, else 400."
+            "description": "RAM in MiB. Must be a multiple of 2048 (2 GiB). With vcpu, must cover at least one package on sale, else 400. Also 400 above the largest memory any package on sale has."
           },
           "bootDiskGib": {
             "type": "integer",
@@ -1441,6 +1484,42 @@
             "type": "integer",
             "format": "int32",
             "description": "The window in whole days; 0 removes the newest backup on the next sweep."
+          }
+        }
+      },
+      "PublicElevationRequestBody": {
+        "description": "Optional description of the client being paired.",
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "The client's own name for itself, shown on the confirm page."
+          }
+        }
+      },
+      "PublicElevationRequestDto": {
+        "description": "Where to confirm a pairing, or that the client is already paired.",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The page the token's owner opens to confirm. Absent when already paired."
+          },
+          "code": {
+            "type": "string",
+            "description": "The code the confirm page shows; compare it with this one. Absent when already paired."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": [
+              "2022-03-10T16:15:50Z"
+            ],
+            "description": "When the request lapses. Absent when already paired or when a request is already pending."
+          },
+          "paired": {
+            "type": "boolean",
+            "description": "True when this client is already paired; there is nothing to confirm."
           }
         }
       },
@@ -1558,6 +1637,22 @@
           "description": {
             "type": "string",
             "description": "Description / note, if set."
+          }
+        }
+      },
+      "PublicFirewallRulesRemoveRequest": {
+        "description": "The firewall rules to remove in one operation.",
+        "type": "object",
+        "required": [
+          "ruleIds"
+        ],
+        "properties": {
+          "ruleIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the rules to remove. Ids that match no rule on this server or VIP are ignored."
           }
         }
       },
@@ -1710,7 +1805,7 @@
             "items": {
               "$ref": "#/components/schemas/Member"
             },
-            "description": "The servers declared to serve this address; empty if none."
+            "description": "The VMs declared to serve this address; empty if none."
           }
         }
       },
@@ -1744,11 +1839,15 @@
         "properties": {
           "principalKind": {
             "type": "string",
-            "description": "Token principal kind: CUSTOMER_PAT (a personal token), ACCOUNT_SERVICE (an account service token), STAFF or SERVICE_ACCOUNT."
+            "description": "Token principal kind: CUSTOMER_PAT (a personal token), ACCOUNT_SERVICE (an account service token), PORTAL_SESSION (a short-lived customer-portal assistant session), STAFF or SERVICE_ACCOUNT."
           },
           "subjectId": {
             "type": "string",
-            "description": "Subject the token authenticates as — the owning user's id (CUSTOMER_PAT), the account id (ACCOUNT_SERVICE), the staff user id (STAFF), or the machine-user id (SERVICE_ACCOUNT)."
+            "description": "Subject the token authenticates as — the owning user's id (CUSTOMER_PAT, PORTAL_SESSION), the account id (ACCOUNT_SERVICE), the staff user id (STAFF), or the machine-user id (SERVICE_ACCOUNT)."
+          },
+          "accountId": {
+            "type": "string",
+            "description": "The customer account the token is bound to. Absent for STAFF and SERVICE_ACCOUNT."
           },
           "tokenId": {
             "type": "string",
@@ -1795,7 +1894,7 @@
           },
           "role": {
             "type": "string",
-            "description": "The member's role in this account: owner, admin or member."
+            "description": "The member's role in this account: owner, admin or operator."
           },
           "pending": {
             "type": "boolean",
@@ -1839,7 +1938,7 @@
           },
           "role": {
             "type": "string",
-            "description": "The role to grant: `member` or `admin`. `owner` is refused — ownership is transferred, not granted."
+            "description": "The role to grant: `operator` or `admin`. `owner` is refused — ownership is transferred, not granted."
           }
         }
       },
@@ -1852,7 +1951,7 @@
         "properties": {
           "role": {
             "type": "string",
-            "description": "The new role: `member` or `admin`. `owner` is refused, and an existing owner's role cannot be changed here — ownership is transferred, not granted."
+            "description": "The new role: `operator` or `admin`. `owner` is refused, and an existing owner's role cannot be changed here — ownership is transferred, not granted."
           }
         }
       },
@@ -2095,6 +2194,23 @@
           "NO_CAPACITY_FOR_SHAPE"
         ]
       },
+      "PublicProjectCreateRequest": {
+        "description": "A project to create.",
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The project name, at most 120 characters."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Optional short handle: lowercase letters, digits and hyphens, starting with a letter, ending with a letter or digit, at most 32 characters; default is reserved. Derived from the name when omitted. Cannot be changed later."
+          }
+        }
+      },
       "PublicProjectDto": {
         "description": "A project: a named container that groups the account's resources.",
         "type": "object",
@@ -2106,6 +2222,10 @@
           "name": {
             "type": "string",
             "description": "Display name, unique within the account regardless of case."
+          },
+          "slug": {
+            "type": "string",
+            "description": "Short handle, unique within the account and fixed once the project is created. The default project's slug is default."
           },
           "defaultProject": {
             "type": "boolean",
@@ -2127,7 +2247,7 @@
         }
       },
       "PublicProjectNameRequest": {
-        "description": "The name of a project, on create or rename.",
+        "description": "The new name of a project. A project's slug cannot be changed.",
         "type": "object",
         "required": [
           "name"
@@ -2194,12 +2314,12 @@
           "cpus": {
             "type": "integer",
             "format": "int32",
-            "description": "Number of vCPUs. Must be even."
+            "description": "Number of vCPUs. Must be even. A changed vCPU / memory shape must cover at least one package on sale, else 400. Also 400 above the largest vCPU count any package on sale has; a VM already above that can still shrink."
           },
           "ramMib": {
             "type": "integer",
             "format": "int32",
-            "description": "Memory in MiB. Must be even."
+            "description": "Memory in MiB. A changed value must be a multiple of 2048 (2 GiB); re-sending the current size is fine. A changed vCPU / memory shape must cover at least one package on sale, else 400. Also 400 above the largest memory any package on sale has; a VM already above that can still shrink."
           },
           "disks": {
             "type": "array",
@@ -2308,6 +2428,185 @@
           }
         }
       },
+      "PublicSupportTicketCreateRequest": {
+        "description": "A support ticket to raise.",
+        "type": "object",
+        "required": [
+          "subject",
+          "description"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "The ticket's subject line."
+          },
+          "description": {
+            "type": "string",
+            "description": "What you need help with."
+          },
+          "resourceId": {
+            "type": "string",
+            "description": "Optional id of a resource in this account the ticket is about."
+          },
+          "requesterEmail": {
+            "type": "string",
+            "description": "Required for an account or service token, which raises the ticket on behalf of the member with this email; refused for a personal token."
+          }
+        }
+      },
+      "PublicSupportTicketDetailDto": {
+        "description": "A support ticket with its visible conversation.",
+        "type": "object",
+        "properties": {
+          "ticket": {
+            "description": "The ticket.",
+            "type": "object",
+            "$ref": "#/components/schemas/PublicSupportTicketDto"
+          },
+          "descriptionHtml": {
+            "type": "string",
+            "description": "The ticket's original description as sanitised HTML."
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicSupportTicketMessageDto"
+            },
+            "description": "The conversation, oldest first. Internal notes are never included."
+          }
+        }
+      },
+      "PublicSupportTicketDto": {
+        "type": "object",
+        "description": "A support ticket raised through the portal or the API.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The ticket's id."
+          },
+          "reference": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The ticket number shown to people, for example in emails."
+          },
+          "subject": {
+            "type": "string",
+            "description": "The ticket's subject line."
+          },
+          "status": {
+            "type": "string",
+            "description": "Where the ticket stands for you.",
+            "enum": [
+              "open",
+              "waiting-on-you",
+              "resolved",
+              "closed"
+            ]
+          },
+          "raisedByName": {
+            "type": "string",
+            "description": "Who raised the ticket. A multi-word name is shortened to first name and last initial, for example \"Thandi K.\"; a single-word name is returned as it is."
+          },
+          "raisedByYou": {
+            "type": "boolean",
+            "description": "The ticket was raised by the caller."
+          },
+          "access": {
+            "type": "string",
+            "description": "account: visible to the whole account; own: visible only because the caller raised it.",
+            "enum": [
+              "account",
+              "own"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": [
+              "2022-03-10T16:15:50Z"
+            ],
+            "description": "When the ticket was raised."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": [
+              "2022-03-10T16:15:50Z"
+            ],
+            "description": "When the ticket last changed."
+          }
+        }
+      },
+      "PublicSupportTicketMessageDto": {
+        "type": "object",
+        "description": "One entry in a ticket's conversation.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The entry's id."
+          },
+          "kind": {
+            "type": "string",
+            "description": "message: someone wrote to the ticket; status-changed: the ticket's status moved.",
+            "enum": [
+              "message",
+              "status-changed"
+            ]
+          },
+          "author": {
+            "type": "string",
+            "description": "Who wrote it.",
+            "enum": [
+              "customer",
+              "support",
+              "system"
+            ]
+          },
+          "authorName": {
+            "type": "string",
+            "description": "The author. A multi-word name is shortened to first name and last initial, for example \"Thandi K.\"; a single-word name is returned as it is."
+          },
+          "bodyHtml": {
+            "type": "string",
+            "description": "The message body as sanitised HTML."
+          },
+          "status": {
+            "type": "string",
+            "description": "For a status-changed entry, the status the ticket moved to.",
+            "enum": [
+              "open",
+              "waiting-on-you",
+              "resolved",
+              "closed"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": [
+              "2022-03-10T16:15:50Z"
+            ],
+            "description": "When it happened."
+          }
+        }
+      },
+      "PublicSupportTicketReplyRequest": {
+        "description": "A reply to post on a support ticket.",
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "The reply text."
+          },
+          "authorEmail": {
+            "type": "string",
+            "description": "Required for an account or service token, which posts the reply on behalf of the member with this email; refused for a personal token."
+          }
+        }
+      },
       "PublicVipDto": {
         "description": "A virtual IP: one private address in a VPC, optionally with a public overlay address.",
         "type": "object",
@@ -2341,7 +2640,7 @@
             "items": {
               "$ref": "#/components/schemas/Member"
             },
-            "description": "The servers declared to serve this VIP; empty if none."
+            "description": "The VMs declared to serve this VIP; empty if none."
           }
         }
       },
@@ -2370,6 +2669,21 @@
             "description": "Why the rules are read-only; absent when writable.",
             "type": "string",
             "$ref": "#/components/schemas/PublicVipFirewallReadOnlyReason"
+          }
+        }
+      },
+      "PublicVmBackupPolicyDto": {
+        "description": "A backup policy together with the virtual machine it applies to.",
+        "type": "object",
+        "properties": {
+          "vmId": {
+            "type": "string",
+            "description": "The virtual machine's id, as published by /v1/vms."
+          },
+          "policy": {
+            "description": "The VM's backup policy.",
+            "type": "object",
+            "$ref": "#/components/schemas/PublicBackupPolicyDto"
           }
         }
       },
@@ -2471,6 +2785,10 @@
               "2022-03-10T16:15:50Z"
             ],
             "description": "Creation timestamp (ISO 8601 UTC)."
+          },
+          "kubernetesClusterId": {
+            "type": "string",
+            "description": "Id of the hosted Kubernetes cluster this VM is a worker node of; absent for an ordinary VM. Actions that change a node or its settings are refused on the VM routes."
           }
         }
       },
@@ -2835,6 +3153,10 @@
     {
       "name": "Members",
       "description": "Invite team members and manage their roles."
+    },
+    {
+      "name": "Support",
+      "description": "Read the account's support tickets and their conversations."
     }
   ],
   "servers": [
@@ -2996,7 +3318,7 @@
     "/v1/activity": {
       "get": {
         "summary": "List activity",
-        "description": "Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names. Readable by any token of the account; it needs no scope of its own.",
+        "description": "Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names, or \"Service token\" for an account service token. Readable by any token of the account; it needs no scope of its own.",
         "operationId": "PublicActivityResource_list",
         "tags": [
           "Activity"
@@ -3097,6 +3419,55 @@
         }
       }
     },
+    "/v1/backup-policies": {
+      "get": {
+        "summary": "List the account's backup policies",
+        "description": "Each live virtual machine's backup policy, tagged with the VM's id. Only live VMs are listed: a deleted VM's policy is not, though /v1/vms/{id}/backup-policy still answers it.",
+        "operationId": "PublicBackupPoliciesResource_list",
+        "tags": [
+          "Backup policies"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPagePublicVmBackupPolicyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/backup-windows": {
       "get": {
         "summary": "The backup window catalogue",
@@ -3149,7 +3520,7 @@
     "/v1/billing/accrual": {
       "get": {
         "summary": "Get the account's month-to-date accrual",
-        "description": "A reading from the usage ledger, not an invoice. Optionally as-of a past instant; the window is always clamped to the meter's coverage frontier.",
+        "description": "A reading from the usage ledger, not an invoice: one total for the whole account across every billed resource type (VMs, backups, buckets, VPCs), never for one type. `total` is in rands. Optionally as-of a past instant; the window is always clamped to the meter's coverage frontier.",
         "operationId": "PublicBillingResource_getAccrual",
         "tags": [
           "Balance & details"
@@ -3274,7 +3645,7 @@
     "/v1/billing/details": {
       "put": {
         "summary": "Update the account's billing details",
-        "description": "Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.",
+        "description": "Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete. Requires protected:billing — the backend requires a recent second factor for a session and accepts this scope in its place for a token.",
         "operationId": "PublicBillingDetailsResource_update",
         "tags": [
           "Balance & details"
@@ -3437,14 +3808,14 @@
       },
       "post": {
         "summary": "Create an object storage access key",
-        "description": "Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays that 201 WITHOUT the secret or the key's id — a credential is never held for a replay — so a caller that lost both finds the key in the list and reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here.",
+        "description": "Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays the 201 with the key and without the secret — a credential is never held for a replay — so a caller that lost the response reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here. Requires protected:storage.",
         "operationId": "PublicBucketKeysResource_create",
         "tags": [
           "Access keys"
         ],
         "parameters": [
           {
-            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.",
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": true,
@@ -3534,7 +3905,7 @@
     "/v1/bucket-keys/{keyId}": {
       "delete": {
         "summary": "Delete an object storage access key",
-        "description": "Detaches the key from every bucket, then removes it. The account's master key cannot be deleted — that would orphan every bucket it owns. Returns 204.",
+        "description": "Detaches the key from every bucket, then removes it. The account's master key cannot be deleted — that would orphan every bucket it owns. Requires protected:storage. Returns 204.",
         "operationId": "PublicBucketKeysResource_delete",
         "tags": [
           "Access keys"
@@ -3670,7 +4041,7 @@
     "/v1/bucket-keys/{keyId}/buckets/{bucketId}": {
       "delete": {
         "summary": "Revoke a key's access to a bucket",
-        "description": "Rewrites the bucket's policy without the key; the key itself stays in the account. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Returns 204.",
+        "description": "Rewrites the bucket's policy without the key; the key itself stays in the account. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. Returns 204.",
         "operationId": "PublicBucketKeysResource_detach",
         "tags": [
           "Access keys"
@@ -3736,7 +4107,7 @@
       },
       "put": {
         "summary": "Grant a key access to a bucket",
-        "description": "Grants the key's recorded permission on the bucket, and rewrites the bucket's policy to name it. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Returns 204.",
+        "description": "Grants the key's recorded permission on the bucket, and rewrites the bucket's policy to name it. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. Returns 204.",
         "operationId": "PublicBucketKeysResource_attach",
         "tags": [
           "Access keys"
@@ -3804,14 +4175,14 @@
     "/v1/buckets": {
       "post": {
         "summary": "Order a new object storage bucket",
-        "description": "Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.",
+        "description": "Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires write:storage. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.",
         "operationId": "PublicBucketsResource_order",
         "tags": [
           "Buckets"
         ],
         "parameters": [
           {
-            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.",
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": true,
@@ -4033,7 +4404,7 @@
     "/v1/buckets/{id}/actions/delete": {
       "post": {
         "summary": "Delete a bucket and everything in it",
-        "description": "Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when bucket deletion is not enabled in this environment: the gateway renders it as its generic upstream-unavailable, so the response does not distinguish that standing condition from a backend outage — both read as an instruction to retry shortly.",
+        "description": "Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when the control plane is unavailable: the gateway renders it as its generic upstream-unavailable, an instruction to retry shortly.",
         "operationId": "PublicBucketsResource_delete",
         "tags": [
           "Buckets"
@@ -4291,7 +4662,7 @@
       },
       "patch": {
         "summary": "Change a bucket's versioning state",
-        "description": "Turns versioning on, off or to suspended.Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Reversible, unlike object lock. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.",
+        "description": "Turns versioning on, off or to suspended. Requires protected:storage for every mode. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.",
         "operationId": "PublicBucketsResource_setVersioning",
         "tags": [
           "Buckets"
@@ -4697,7 +5068,107 @@
               }
             }
           },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/elevation-requests": {
+      "post": {
+        "summary": "Request to pair this client",
+        "description": "Registers the secret in the X-CloudAfrica-Elevation header as a pending pairing and returns the page where the token's owner confirms it, with a code to compare. Once confirmed, requests that carry the same header may use the token's protected scopes for the pairing's window. Repeating the call while a request is pending returns the same url and code without an expiry. A client that is already paired gets 200 with paired true and no url: that is an answer, not a failure, so a client can call this first on every start. Only a user API token can pair.",
+        "operationId": "PublicElevationRequestsResource_request",
+        "tags": [
+          "Account"
+        ],
+        "parameters": [
+          {
+            "description": "A client-held secret: `cae_` followed by at least 43 base64url characters (32 random bytes). Send it again on every call that needs a step-up.",
+            "in": "header",
+            "name": "X-CloudAfrica-Elevation",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicElevationRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicElevationRequestDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The elevation header is missing or malformed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a user API token",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The pairing service did not accept the request",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -4859,7 +5330,7 @@
     "/v1/members": {
       "get": {
         "summary": "List the account's team members",
-        "description": "Includes pending invitees, as the portal's Team & Access page does.",
+        "description": "Includes pending invitees, as the Users section of the portal's Account page does.",
         "operationId": "PublicMembersResource_list",
         "tags": [
           "Members"
@@ -5049,10 +5520,158 @@
         }
       }
     },
+    "/v1/members/{userId}/actions/cancel-invitation": {
+      "post": {
+        "summary": "Cancel a pending invitation",
+        "description": "Withdraws an invitation that has not been accepted yet. Pending invitations only: 409 means the invitation was already accepted. An accepted member is removed with `DELETE /v1/members/{userId}` (protected:team). `userId` is the id `GET /v1/members` returns.",
+        "operationId": "PublicMembersResource_cancelInvitation",
+        "tags": [
+          "Members"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The invitation was already accepted.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/members/{userId}/actions/resend-invitation": {
+      "post": {
+        "summary": "Resend a pending invitation",
+        "description": "Sends the invitation again to someone who has not accepted yet. Pending invitations only: 409 means the invitation was already accepted, or the invitee has no identity to send to. An accepted member is removed with `DELETE /v1/members/{userId}` (protected:team). `userId` is the id `GET /v1/members` returns.",
+        "operationId": "PublicMembersResource_resendInvitation",
+        "tags": [
+          "Members"
+        ],
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The invitation was already accepted, or the invitee has no identity to send to.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The invitation could not be sent right now.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/members/{userId}/role": {
       "put": {
         "summary": "Change a member's role",
-        "description": "`member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.",
+        "description": "`operator` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.",
         "operationId": "PublicMembersResource_changeRole",
         "tags": [
           "Members"
@@ -5333,7 +5952,7 @@
         ],
         "parameters": [
           {
-            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.",
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": true,
@@ -5947,14 +6566,14 @@
       },
       "post": {
         "summary": "Create a project",
-        "description": "Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.",
+        "description": "Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. The slug is optional: lowercase letters, digits and hyphens, starting with a letter, ending with a letter or digit, at most 32 characters, default is reserved, derived from the name when omitted, and fixed once created. 409 if the account already has a project with this name (ignoring case) or with this slug. Requires an idempotency key: a retry under the same key returns the first call's project rather than creating a second.",
         "operationId": "PublicProjectsResource_create",
         "tags": [
           "Projects"
         ],
         "parameters": [
           {
-            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.",
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": true,
@@ -5967,7 +6586,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PublicProjectNameRequest"
+                "$ref": "#/components/schemas/PublicProjectCreateRequest"
               }
             }
           },
@@ -6486,7 +7105,7 @@
         ],
         "parameters": [
           {
-            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.",
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": true,
@@ -6725,10 +7344,604 @@
         }
       }
     },
+    "/v1/support/tickets": {
+      "get": {
+        "summary": "List the account's support tickets",
+        "description": "Cursor-paginated, most recently updated first. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page. Filter with `status` (repeatable: open, waiting-on-you, resolved, closed) and `q` (free text). The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.",
+        "operationId": "PublicSupportTicketsResource_list",
+        "tags": [
+          "Support"
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CursorPagePublicSupportTicketDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An unknown status value.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Raise a support ticket",
+        "description": "Raises a ticket for the account and answers with the ticket summary; the conversation is read by getting the ticket. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not. Requires an idempotency key: a retry under the same key returns the first call's ticket rather than raising a second.",
+        "operationId": "PublicSupportTicketsResource_create",
+        "tags": [
+          "Support"
+        ],
+        "parameters": [
+          {
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "request": {
+                    "$ref": "#/components/schemas/PublicSupportTicketCreateRequest"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              },
+              "encoding": {
+                "request": {
+                  "contentType": "application/json"
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSupportTicketCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSupportTicketDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/support/tickets/{id}": {
+      "get": {
+        "summary": "Get a support ticket and its conversation",
+        "description": "The ticket, its original description and its visible conversation, oldest first. The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.",
+        "operationId": "PublicSupportTicketsResource_get",
+        "tags": [
+          "Support"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSupportTicketDetailDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/support/tickets/{id}/actions/resolve": {
+      "post": {
+        "summary": "Resolve a support ticket",
+        "description": "Marks the ticket resolved and answers with the ticket summary. A later reply reopens it.",
+        "operationId": "PublicSupportTicketsResource_resolve",
+        "tags": [
+          "Support"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSupportTicketDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/support/tickets/{id}/attachments/{attachmentId}": {
+      "get": {
+        "summary": "Download a ticket attachment",
+        "description": "The attachment's bytes, always served as an opaque download. 404 if the ticket has no such attachment among those the caller can see. The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.",
+        "operationId": "PublicSupportTicketsResource_download",
+        "tags": [
+          "Support"
+        ],
+        "parameters": [
+          {
+            "name": "attachmentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/support/tickets/{id}/replies": {
+      "post": {
+        "summary": "Reply on a support ticket",
+        "description": "Posts a reply on the ticket and answers with the ticket summary. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not.",
+        "operationId": "PublicSupportTicketsResource_reply",
+        "tags": [
+          "Support"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "request": {
+                    "$ref": "#/components/schemas/PublicSupportTicketReplyRequest"
+                  },
+                  "attachments": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              },
+              "encoding": {
+                "request": {
+                  "contentType": "application/json"
+                }
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSupportTicketReplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicSupportTicketDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/vips": {
       "get": {
         "summary": "List the account's virtual IPs",
-        "description": "One entry per VIP, with its private address, its public overlay address if it has one, and the servers declared to serve it. In the order /v1/ip-addresses lists their first row.",
+        "description": "One entry per VIP, with its private address, its public overlay address if it has one, and the VMs declared to serve it. In the order /v1/ip-addresses lists their first row.",
         "operationId": "PublicVipsResource_list",
         "tags": [
           "IP addresses"
@@ -6849,14 +8062,14 @@
       },
       "post": {
         "summary": "Create a virtual machine",
-        "description": "Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.",
+        "description": "Provisions one VM. Requires write:compute. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.",
         "operationId": "PublicVmsResource_create",
         "tags": [
           "Virtual machines"
         ],
         "parameters": [
           {
-            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.",
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": true,
@@ -7096,7 +8309,7 @@
     "/v1/vms/{id}/actions/add-disk": {
       "post": {
         "summary": "Attach a data disk to a virtual machine",
-        "description": "Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.",
+        "description": "Billing-affecting: the new volume raises the VM's disk charge. Requires write:compute. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.",
         "operationId": "PublicVmDisksResource_addDisk",
         "tags": [
           "Disks & interfaces"
@@ -7111,7 +8324,7 @@
             }
           },
           {
-            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.",
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": true,
@@ -7447,8 +8660,8 @@
     },
     "/v1/vms/{id}/actions/reboot": {
       "post": {
-        "summary": "Reboot a virtual machine",
-        "description": "Asks the guest OS to reboot. Asynchronous: returns 202 with the operation to poll.",
+        "summary": "Restart a virtual machine",
+        "description": "Shuts the virtual machine down and starts it again. Asynchronous: returns 202 with the operation to poll.",
         "operationId": "PublicVmsResource_reboot",
         "tags": [
           "Virtual machines"
@@ -7506,7 +8719,7 @@
     "/v1/vms/{id}/actions/rename": {
       "post": {
         "summary": "Rename a virtual machine",
-        "description": "Requires protected:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.",
+        "description": "Requires write:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.",
         "operationId": "PublicVmsResource_rename",
         "tags": [
           "Virtual machines"
@@ -7601,7 +8814,7 @@
     "/v1/vms/{id}/actions/resize": {
       "post": {
         "summary": "Resize a virtual machine",
-        "description": "Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting, and requires protected:compute because the endpoint carries step-up. Asynchronous: returns 202 with the operation to poll at Location.",
+        "description": "Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting. Asynchronous: returns 202 with the operation to poll at Location.",
         "operationId": "PublicVmsResource_resize",
         "tags": [
           "Virtual machines"
@@ -8231,7 +9444,7 @@
     },
     "/v1/vms/{id}/backups": {
       "get": {
-        "summary": "List a virtual machine's backup snapshots",
+        "summary": "List a virtual machine's backups",
         "description": "Newest first.",
         "operationId": "PublicVmBackupsResource_backups",
         "tags": [
@@ -8377,7 +9590,7 @@
     "/v1/vms/{id}/backups/{startedAt}/actions/restore-to-new-vm": {
       "post": {
         "summary": "Restore a backup onto a new virtual machine",
-        "description": "Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.",
+        "description": "Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold write:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.",
         "operationId": "PublicVmBackupsResource_restoreToNewVm",
         "tags": [
           "Backups"
@@ -8401,7 +9614,7 @@
             }
           },
           {
-            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.",
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": true,
@@ -8893,7 +10106,120 @@
               }
             }
           },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/vms/{id}/firewall-rules/actions/remove": {
+      "post": {
+        "summary": "Remove several firewall rules from a virtual machine",
+        "description": "Removes the rules in one operation. Rule ids not found on the VM are ignored. A failed operation may have removed some of the rules, so list them again. Asynchronous: returns 202 with the operation to poll at Location.",
+        "operationId": "PublicVmFirewallRulesResource_removeFirewallRules",
+        "tags": [
+          "Firewall rules"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicFirewallRulesRemoveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationAccepted"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "URI of the operation to poll: /v1/operations/{operationId}.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9005,6 +10331,15 @@
               }
             }
           },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "429": {
             "content": {
               "application/problem+json": {
@@ -9069,6 +10404,15 @@
               }
             }
           },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
           "403": {
             "content": {
               "application/problem+json": {
@@ -9079,6 +10423,15 @@
             }
           },
           "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -9158,7 +10511,7 @@
       },
       "post": {
         "summary": "Attach a network interface to a virtual machine",
-        "description": "Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.",
+        "description": "Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown VM or VPC.",
         "operationId": "PublicVmDisksResource_attachNetworkInterface",
         "tags": [
           "Disks & interfaces"
@@ -9173,7 +10526,7 @@
             }
           },
           {
-            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.",
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": true,
@@ -9382,7 +10735,7 @@
     "/v1/vms/{id}/private-ips": {
       "get": {
         "summary": "List the private IP addresses leased to a virtual machine",
-        "description": "One entry per lease, across all of the server's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.",
+        "description": "One entry per lease, across all of the VM's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.",
         "operationId": "PublicVmPrivateIpsResource_privateIps",
         "tags": [
           "IP addresses"
@@ -9448,7 +10801,7 @@
       },
       "post": {
         "summary": "Add a private IP address to a virtual machine's network interface",
-        "description": "Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.",
+        "description": "Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires write:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown VM or interface.",
         "operationId": "PublicVmPrivateIpsResource_addPrivateIp",
         "tags": [
           "IP addresses"
@@ -9463,7 +10816,7 @@
             }
           },
           {
-            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.",
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": true,
@@ -9728,7 +11081,7 @@
       },
       "post": {
         "summary": "Attach a public IP to a virtual machine",
-        "description": "Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the server's public-IP cap (the PUBLIC_IPS_PER_VM key) or the account's (the PUBLIC_IP key), and with a transitional 409 while THIS SERVER already has an attach in flight — the guard is keyed on the server, so a concurrent attach on another of the account's VMs is not refused.",
+        "description": "Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the VM's public-IP cap (the PUBLIC_IPS_PER_VM key) or the account's (the PUBLIC_IP key), and with a transitional 409 while THIS VM already has an attach in flight — the guard is keyed on the VM, so a concurrent attach on another of the account's VMs is not refused.",
         "operationId": "PublicVmPublicIpsResource_attachPublicIp",
         "tags": [
           "IP addresses"
@@ -9743,7 +11096,7 @@
             }
           },
           {
-            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.",
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": true,
@@ -9840,7 +11193,7 @@
     "/v1/vms/{id}/public-ips/{publicIpId}": {
       "delete": {
         "summary": "Detach a public IP from a virtual machine",
-        "description": "Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location. Refuses with a transitional 409 while THAT ADDRESS already has a release in flight — keyed on the address, not the server.",
+        "description": "Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location. Refuses with a transitional 409 while THAT ADDRESS already has a release in flight — keyed on the address, not the VM.",
         "operationId": "PublicVmPublicIpsResource_detachPublicIp",
         "tags": [
           "IP addresses"
@@ -10178,14 +11531,14 @@
       },
       "post": {
         "summary": "Create a VPC",
-        "description": "Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.",
+        "description": "Creates one VPC, owned by this token's account. Requires write:network. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.",
         "operationId": "PublicVpcsResource_create",
         "tags": [
           "VPCs"
         ],
         "parameters": [
           {
-            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.",
+            "description": "Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.",
             "in": "header",
             "name": "Idempotency-Key",
             "required": true,
@@ -10284,7 +11637,7 @@
     "/v1/vpcs/{id}": {
       "patch": {
         "summary": "Rename a VPC",
-        "description": "Changes the display name only; the id, range and attached servers are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.",
+        "description": "Changes the display name only; the id, range and attached VMs are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.",
         "operationId": "PublicVpcsResource_rename",
         "tags": [
           "VPCs"
@@ -10434,7 +11787,7 @@
       },
       "delete": {
         "summary": "Delete a VPC",
-        "description": "Retracts the VPC and returns its range to the pool. Irreversible. Requires protected:network. Synchronous: returns 204. Refuses with 409 while a server still holds a lease on its private network. The backend's typed blocker list is not forwarded, and its body carries no detail for the gateway to read, so the 409 names neither the servers nor how many: the detail is this API's generic conflict sentence.",
+        "description": "Retracts the VPC and returns its range to the pool. Irreversible. Requires protected:network. Synchronous: returns 204. Refuses with 409 while a VM still holds a lease on its private network. The backend's typed blocker list is not forwarded, and its body carries no detail for the gateway to read, so the 409 names neither the VMs nor how many: the detail is this API's generic conflict sentence.",
         "operationId": "PublicVpcsResource_delete",
         "tags": [
           "VPCs"
@@ -10560,7 +11913,7 @@
     "/v1/vpcs/{id}/vips/{vipId}/firewall-rules": {
       "get": {
         "summary": "List firewall rules that apply to a VIP",
-        "description": "The rules addressed to the VIP's public IP that name no server.",
+        "description": "The rules addressed to the VIP's public IP that name no VM.",
         "operationId": "PublicVipFirewallRulesResource_vipFirewallRules",
         "tags": [
           "Firewall rules"
@@ -10634,7 +11987,7 @@
       },
       "post": {
         "summary": "Add a firewall rule to a VIP",
-        "description": "Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.",
+        "description": "Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.",
         "operationId": "PublicVipFirewallRulesResource_addVipFirewallRule",
         "tags": [
           "Firewall rules"
@@ -10752,10 +12105,122 @@
         }
       }
     },
+    "/v1/vpcs/{id}/vips/{vipId}/firewall-rules/actions/remove": {
+      "post": {
+        "summary": "Remove several firewall rules from a VIP",
+        "description": "Requires write:network. Removes the rules in one operation. Rule ids not found on the VIP are ignored. A failed operation may have removed some of the rules, so list them again. A removed rule may still be listed until the edge applies the removal; sending it again is safe. Asynchronous: returns 202 with the operation to poll at Location.",
+        "operationId": "PublicVipFirewallRulesResource_removeVipFirewallRules",
+        "tags": [
+          "Firewall rules"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "vipId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicFirewallRulesRemoveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationAccepted"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "URI of the operation to poll: /v1/operations/{operationId}.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId}": {
       "delete": {
         "summary": "Remove a firewall rule from a VIP",
-        "description": "Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.",
+        "description": "Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.",
         "operationId": "PublicVipFirewallRulesResource_removeVipFirewallRule",
         "tags": [
           "Firewall rules"
@@ -10865,7 +12330,7 @@
     "/v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId}/actions/set-description": {
       "post": {
         "summary": "Set the description of a VIP firewall rule",
-        "description": "Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.",
+        "description": "Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.",
         "operationId": "PublicVipFirewallRulesResource_setVipFirewallRuleDescription",
         "tags": [
           "Firewall rules"
@@ -10985,58 +12450,64 @@
   },
   "x-tagGroups": [
     {
+      "name": "Account",
       "tags": [
         "Account",
         "Operations",
         "Activity",
         "Projects"
-      ],
-      "name": "Account"
+      ]
     },
     {
+      "name": "Compute",
       "tags": [
         "Virtual machines",
         "Disks & interfaces",
         "SSH keys",
         "Placement groups"
-      ],
-      "name": "Compute"
+      ]
     },
     {
+      "name": "Networking",
       "tags": [
         "VPCs",
         "IP addresses",
         "Firewall rules"
-      ],
-      "name": "Networking"
+      ]
     },
     {
+      "name": "Backup",
       "tags": [
         "Backups",
         "Backup policies"
-      ],
-      "name": "Backup"
+      ]
     },
     {
+      "name": "Storage",
       "tags": [
         "Buckets",
         "Access keys"
-      ],
-      "name": "Storage"
+      ]
     },
     {
+      "name": "Billing",
       "tags": [
         "Balance & details",
         "Invoices",
         "Cards"
-      ],
-      "name": "Billing"
+      ]
     },
     {
+      "name": "Team",
       "tags": [
         "Members"
-      ],
-      "name": "Team"
+      ]
+    },
+    {
+      "name": "Support",
+      "tags": [
+        "Support"
+      ]
     }
   ]
 }
