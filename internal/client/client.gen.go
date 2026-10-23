@@ -231,6 +231,111 @@ func (e PublicPlacementReason) Valid() bool {
 	}
 }
 
+// Defines values for PublicSupportTicketDtoAccess.
+const (
+	Account PublicSupportTicketDtoAccess = "account"
+	Own     PublicSupportTicketDtoAccess = "own"
+)
+
+// Valid indicates whether the value is a known member of the PublicSupportTicketDtoAccess enum.
+func (e PublicSupportTicketDtoAccess) Valid() bool {
+	switch e {
+	case Account:
+		return true
+	case Own:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicSupportTicketDtoStatus.
+const (
+	PublicSupportTicketDtoStatusClosed       PublicSupportTicketDtoStatus = "closed"
+	PublicSupportTicketDtoStatusOpen         PublicSupportTicketDtoStatus = "open"
+	PublicSupportTicketDtoStatusResolved     PublicSupportTicketDtoStatus = "resolved"
+	PublicSupportTicketDtoStatusWaitingOnYou PublicSupportTicketDtoStatus = "waiting-on-you"
+)
+
+// Valid indicates whether the value is a known member of the PublicSupportTicketDtoStatus enum.
+func (e PublicSupportTicketDtoStatus) Valid() bool {
+	switch e {
+	case PublicSupportTicketDtoStatusClosed:
+		return true
+	case PublicSupportTicketDtoStatusOpen:
+		return true
+	case PublicSupportTicketDtoStatusResolved:
+		return true
+	case PublicSupportTicketDtoStatusWaitingOnYou:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicSupportTicketMessageDtoAuthor.
+const (
+	Customer PublicSupportTicketMessageDtoAuthor = "customer"
+	Support  PublicSupportTicketMessageDtoAuthor = "support"
+	System   PublicSupportTicketMessageDtoAuthor = "system"
+)
+
+// Valid indicates whether the value is a known member of the PublicSupportTicketMessageDtoAuthor enum.
+func (e PublicSupportTicketMessageDtoAuthor) Valid() bool {
+	switch e {
+	case Customer:
+		return true
+	case Support:
+		return true
+	case System:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicSupportTicketMessageDtoKind.
+const (
+	Message       PublicSupportTicketMessageDtoKind = "message"
+	StatusChanged PublicSupportTicketMessageDtoKind = "status-changed"
+)
+
+// Valid indicates whether the value is a known member of the PublicSupportTicketMessageDtoKind enum.
+func (e PublicSupportTicketMessageDtoKind) Valid() bool {
+	switch e {
+	case Message:
+		return true
+	case StatusChanged:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PublicSupportTicketMessageDtoStatus.
+const (
+	PublicSupportTicketMessageDtoStatusClosed       PublicSupportTicketMessageDtoStatus = "closed"
+	PublicSupportTicketMessageDtoStatusOpen         PublicSupportTicketMessageDtoStatus = "open"
+	PublicSupportTicketMessageDtoStatusResolved     PublicSupportTicketMessageDtoStatus = "resolved"
+	PublicSupportTicketMessageDtoStatusWaitingOnYou PublicSupportTicketMessageDtoStatus = "waiting-on-you"
+)
+
+// Valid indicates whether the value is a known member of the PublicSupportTicketMessageDtoStatus enum.
+func (e PublicSupportTicketMessageDtoStatus) Valid() bool {
+	switch e {
+	case PublicSupportTicketMessageDtoStatusClosed:
+		return true
+	case PublicSupportTicketMessageDtoStatusOpen:
+		return true
+	case PublicSupportTicketMessageDtoStatusResolved:
+		return true
+	case PublicSupportTicketMessageDtoStatusWaitingOnYou:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PublicVipFirewallReadOnlyReason.
 const (
 	EDGEDISABLED    PublicVipFirewallReadOnlyReason = "EDGE_DISABLED"
@@ -365,10 +470,22 @@ type CursorPagePublicSshKeyDto struct {
 	NextCursor *string            `json:"nextCursor,omitempty"`
 }
 
+// CursorPagePublicSupportTicketDto defines model for CursorPagePublicSupportTicketDto.
+type CursorPagePublicSupportTicketDto struct {
+	Data       *[]PublicSupportTicketDto `json:"data,omitempty"`
+	NextCursor *string                   `json:"nextCursor,omitempty"`
+}
+
 // CursorPagePublicVipDto defines model for CursorPagePublicVipDto.
 type CursorPagePublicVipDto struct {
 	Data       *[]PublicVipDto `json:"data,omitempty"`
 	NextCursor *string         `json:"nextCursor,omitempty"`
+}
+
+// CursorPagePublicVmBackupPolicyDto defines model for CursorPagePublicVmBackupPolicyDto.
+type CursorPagePublicVmBackupPolicyDto struct {
+	Data       *[]PublicVmBackupPolicyDto `json:"data,omitempty"`
+	NextCursor *string                    `json:"nextCursor,omitempty"`
 }
 
 // CursorPagePublicVmDiskDto defines model for CursorPagePublicVmDiskDto.
@@ -453,12 +570,12 @@ type FirewallRule struct {
 	ToPort *int32 `json:"toPort,omitempty"`
 }
 
-// Member A server declared to serve an address.
+// Member A VM declared to serve an address.
 type Member struct {
-	// Name The server's display name.
+	// Name The VM's display name.
 	Name *string `json:"name,omitempty"`
 
-	// ResourceId The server's stable identifier.
+	// ResourceId The VM's stable identifier.
 	ResourceId *string `json:"resourceId,omitempty"`
 }
 
@@ -537,7 +654,10 @@ type PublicAccrualDto struct {
 	// Examples: 2022-03-10T16:15:50Z
 	PeriodStart *time.Time `json:"periodStart,omitempty"`
 
-	// TotalMilliCents Accrued total, in milli-cents (thousandths of a cent).
+	// Total Accrued total in rands, rounded to the cent.
+	Total *float32 `json:"total,omitempty"`
+
+	// TotalMilliCents Accrued total, in milli-cents (thousandths of a cent) — 100,000 to the rand.
 	TotalMilliCents *float32 `json:"totalMilliCents,omitempty"`
 
 	// UnpriceableHours Hours in the window that resolved to no price — the total is a floor wherever this is positive.
@@ -552,7 +672,7 @@ type PublicActivityDto struct {
 	// ActorClass Who acted.
 	ActorClass *PublicActivityActorClass `json:"actorClass,omitempty"`
 
-	// ActorDisplayName A teammate's short display name; null unless the actor is a CUSTOMER.
+	// ActorDisplayName A teammate's short display name, or "Service token"; null unless the actor is a CUSTOMER.
 	ActorDisplayName *string `json:"actorDisplayName,omitempty"`
 
 	// ActorIsViewer Whether the token's own user performed it.
@@ -598,7 +718,7 @@ type PublicActivityStatus string
 
 // PublicAddDiskRequest A data disk to attach.
 type PublicAddDiskRequest struct {
-	// SizeGib Size in GiB, 10 to 2000.
+	// SizeGib Size in GiB, at least 1. A size above the disk ceiling is refused with a 400.
 	SizeGib *int32 `json:"sizeGib,omitempty"`
 }
 
@@ -614,8 +734,11 @@ type PublicAttachNicRequest struct {
 	VpcResourceId string `json:"vpcResourceId"`
 }
 
-// PublicBackupDto One backup snapshot of a virtual machine.
+// PublicBackupDto One backup of a virtual machine.
 type PublicBackupDto struct {
+	// Description The description given to this backup, at most 120 characters; null if none.
+	Description *string `json:"description,omitempty"`
+
 	// DurationSeconds How long the backup run took, in seconds; null if not measured.
 	DurationSeconds *int32 `json:"durationSeconds,omitempty"`
 
@@ -726,7 +849,7 @@ type PublicBackupTriggerRequest struct {
 	// Mode What the guest does while it is backed up: `snapshot` (no downtime), `suspend`, or `stop`.
 	Mode *string `json:"mode,omitempty"`
 
-	// Notes Free-text note recorded with the backup.
+	// Notes The backup's description: at most 120 characters, one line. Returned as `description` by the backup list.
 	Notes *string `json:"notes,omitempty"`
 }
 
@@ -770,6 +893,9 @@ type PublicBillingDetailsDto struct {
 	// CompanyNumber Company registration number.
 	CompanyNumber *string `json:"companyNumber,omitempty"`
 
+	// CountryCode ISO-3166 alpha-2 country code; absent when the account has none recorded.
+	CountryCode *string `json:"countryCode,omitempty"`
+
 	// Editable Whether the details can be edited; true for every live account.
 	Editable *bool `json:"editable,omitempty"`
 
@@ -802,6 +928,9 @@ type PublicBillingDetailsRequest struct {
 
 	// CompanyNumber Company registration number. Null or absent leaves it unchanged.
 	CompanyNumber *string `json:"companyNumber,omitempty"`
+
+	// CountryCode ISO-3166 alpha-2 country code, e.g. ZA. Absent leaves it unchanged; it cannot be cleared.
+	CountryCode *string `json:"countryCode,omitempty"`
 
 	// PostalAddress1 Postal address line 1. Null or absent leaves it unchanged.
 	PostalAddress1 *string `json:"postalAddress1,omitempty"`
@@ -864,7 +993,7 @@ type PublicBucketKeyCreatedDto struct {
 	// Key The key, in the shape the key list returns.
 	Key *PublicBucketKeyDto `json:"key,omitempty"`
 
-	// SecretKey The secret key. Retain it; the list never carries it again.
+	// SecretKey The secret key. Retain it; the list never carries it again. Absent when the response is a replay of an earlier create.
 	SecretKey *string `json:"secretKey,omitempty"`
 }
 
@@ -1023,7 +1152,7 @@ type PublicCreateVmRequest struct {
 	// PublicIp Attach a public IP to the VM.
 	PublicIp *bool `json:"publicIp,omitempty"`
 
-	// RamMib RAM in MiB. Must be even. With vcpu, must cover at least one package on sale, else 400.
+	// RamMib RAM in MiB. Must be a multiple of 2048 (2 GiB). With vcpu, must cover at least one package on sale, else 400. Also 400 above the largest memory any package on sale has.
 	RamMib int64 `json:"ramMib"`
 
 	// SshKeyIds SSH key ids to install (max 32).
@@ -1032,7 +1161,7 @@ type PublicCreateVmRequest struct {
 	// TermsAccepted Acceptance of the terms of use.
 	TermsAccepted bool `json:"termsAccepted"`
 
-	// Vcpu vCPU count. With ramMib, must cover at least one package on sale, else 400.
+	// Vcpu vCPU count. Must be even. With ramMib, must cover at least one package on sale, else 400. Also 400 above the largest vCPU count any package on sale has.
 	Vcpu int32 `json:"vcpu"`
 
 	// VpcResourceId The VPC the VM joins.
@@ -1049,6 +1178,29 @@ type PublicDeleteBucketRequest struct {
 type PublicDeletedVmBackupRetentionDto struct {
 	// RetentionDays The window in whole days; 0 removes the newest backup on the next sweep.
 	RetentionDays *int32 `json:"retentionDays,omitempty"`
+}
+
+// PublicElevationRequestBody Optional description of the client being paired.
+type PublicElevationRequestBody struct {
+	// Label The client's own name for itself, shown on the confirm page.
+	Label *string `json:"label,omitempty"`
+}
+
+// PublicElevationRequestDto Where to confirm a pairing, or that the client is already paired.
+type PublicElevationRequestDto struct {
+	// Code The code the confirm page shows; compare it with this one. Absent when already paired.
+	Code *string `json:"code,omitempty"`
+
+	// ExpiresAt When the request lapses. Absent when already paired or when a request is already pending.
+	//
+	// Examples: 2022-03-10T16:15:50Z
+	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
+
+	// Paired True when this client is already paired; there is nothing to confirm.
+	Paired *bool `json:"paired,omitempty"`
+
+	// Url The page the token's owner opens to confirm. Absent when already paired.
+	Url *string `json:"url,omitempty"`
 }
 
 // PublicFirewallDescriptionRequest A new description for a firewall rule.
@@ -1124,6 +1276,12 @@ type PublicFirewallRuleRequest struct {
 
 	// ToPort Last port in the range, if any.
 	ToPort *int32 `json:"toPort,omitempty"`
+}
+
+// PublicFirewallRulesRemoveRequest The firewall rules to remove in one operation.
+type PublicFirewallRulesRemoveRequest struct {
+	// RuleIds Ids of the rules to remove. Ids that match no rule on this server or VIP are ignored.
+	RuleIds []string `json:"ruleIds"`
 }
 
 // PublicInvoiceDto A billing invoice.
@@ -1214,7 +1372,7 @@ type PublicIpAddressDto struct {
 	// Primary Whether this is the owner's primary address of its kind.
 	Primary *bool `json:"primary,omitempty"`
 
-	// ServedBy The servers declared to serve this address; empty if none.
+	// ServedBy The VMs declared to serve this address; empty if none.
 	ServedBy *[]Member `json:"servedBy,omitempty"`
 
 	// VipId The VIP this address belongs to; null when it is not a VIP's. Present on both of a VIP's rows (private and public), so separate them by kind.
@@ -1244,7 +1402,10 @@ type PublicLimitDto struct {
 
 // PublicMeDto Identity of the API token making the request.
 type PublicMeDto struct {
-	// PrincipalKind Token principal kind: CUSTOMER_PAT (a personal token), ACCOUNT_SERVICE (an account service token), STAFF or SERVICE_ACCOUNT.
+	// AccountId The customer account the token is bound to. Absent for STAFF and SERVICE_ACCOUNT.
+	AccountId *string `json:"accountId,omitempty"`
+
+	// PrincipalKind Token principal kind: CUSTOMER_PAT (a personal token), ACCOUNT_SERVICE (an account service token), PORTAL_SESSION (a short-lived customer-portal assistant session), STAFF or SERVICE_ACCOUNT.
 	PrincipalKind *string `json:"principalKind,omitempty"`
 
 	// RateLimit Current rate-limit window state.
@@ -1253,7 +1414,7 @@ type PublicMeDto struct {
 	// Scopes Active token scopes.
 	Scopes *[]string `json:"scopes,omitempty"`
 
-	// SubjectId Subject the token authenticates as — the owning user's id (CUSTOMER_PAT), the account id (ACCOUNT_SERVICE), the staff user id (STAFF), or the machine-user id (SERVICE_ACCOUNT).
+	// SubjectId Subject the token authenticates as — the owning user's id (CUSTOMER_PAT, PORTAL_SESSION), the account id (ACCOUNT_SERVICE), the staff user id (STAFF), or the machine-user id (SERVICE_ACCOUNT).
 	SubjectId *string `json:"subjectId,omitempty"`
 
 	// TokenId Token id.
@@ -1277,7 +1438,7 @@ type PublicMemberDto struct {
 	// Pending The invitation has not been accepted yet.
 	Pending *bool `json:"pending,omitempty"`
 
-	// Role The member's role in this account: owner, admin or member.
+	// Role The member's role in this account: owner, admin or operator.
 	Role *string `json:"role,omitempty"`
 
 	// UserId The member's id.
@@ -1304,13 +1465,13 @@ type PublicMemberInviteRequest struct {
 	// LastName Last name; used only when the invitation creates a new login.
 	LastName *string `json:"lastName,omitempty"`
 
-	// Role The role to grant: `member` or `admin`. `owner` is refused — ownership is transferred, not granted.
+	// Role The role to grant: `operator` or `admin`. `owner` is refused — ownership is transferred, not granted.
 	Role string `json:"role"`
 }
 
 // PublicMemberRoleRequest The role to set for one member.
 type PublicMemberRoleRequest struct {
-	// Role The new role: `member` or `admin`. `owner` is refused, and an existing owner's role cannot be changed here — ownership is transferred, not granted.
+	// Role The new role: `operator` or `admin`. `owner` is refused, and an existing owner's role cannot be changed here — ownership is transferred, not granted.
 	Role string `json:"role"`
 }
 
@@ -1457,6 +1618,15 @@ type PublicPlacementGroupDto struct {
 // PublicPlacementReason defines model for PublicPlacementReason.
 type PublicPlacementReason string
 
+// PublicProjectCreateRequest A project to create.
+type PublicProjectCreateRequest struct {
+	// Name The project name, at most 120 characters.
+	Name string `json:"name"`
+
+	// Slug Optional short handle: lowercase letters, digits and hyphens, starting with a letter, ending with a letter or digit, at most 32 characters; default is reserved. Derived from the name when omitted. Cannot be changed later.
+	Slug *string `json:"slug,omitempty"`
+}
+
 // PublicProjectDto A project: a named container that groups the account's resources.
 type PublicProjectDto struct {
 	// CreatedAt When the project was created.
@@ -1475,9 +1645,12 @@ type PublicProjectDto struct {
 
 	// ResourceCount How many resources the project holds. A project must be empty to be deleted.
 	ResourceCount *int64 `json:"resourceCount,omitempty"`
+
+	// Slug Short handle, unique within the account and fixed once the project is created. The default project's slug is default.
+	Slug *string `json:"slug,omitempty"`
 }
 
-// PublicProjectNameRequest The name of a project, on create or rename.
+// PublicProjectNameRequest The new name of a project. A project's slug cannot be changed.
 type PublicProjectNameRequest struct {
 	// Name The project name, at most 120 characters.
 	Name string `json:"name"`
@@ -1512,14 +1685,14 @@ type PublicRenameSshKeyRequest struct {
 
 // PublicResizeRequest A partial resize: only the fields you send change.
 type PublicResizeRequest struct {
-	// Cpus Number of vCPUs. Must be even.
+	// Cpus Number of vCPUs. Must be even. A changed vCPU / memory shape must cover at least one package on sale, else 400. Also 400 above the largest vCPU count any package on sale has; a VM already above that can still shrink.
 	Cpus *int32 `json:"cpus,omitempty"`
 
 	// Disks Disks to grow, named by their id in the disk list. The backend refuses a shrink.
 	Disks *[]Disk `json:"disks,omitempty"`
 	Empty *bool   `json:"empty,omitempty"`
 
-	// RamMib Memory in MiB. Must be even.
+	// RamMib Memory in MiB. A changed value must be a multiple of 2048 (2 GiB); re-sending the current size is fine. A changed vCPU / memory shape must cover at least one package on sale, else 400. Also 400 above the largest memory any package on sale has; a VM already above that can still shrink.
 	RamMib *int32 `json:"ramMib,omitempty"`
 }
 
@@ -1580,6 +1753,117 @@ type PublicSshKeyDto struct {
 	PublicKey *string `json:"publicKey,omitempty"`
 }
 
+// PublicSupportTicketCreateRequest A support ticket to raise.
+type PublicSupportTicketCreateRequest struct {
+	// Description What you need help with.
+	Description string `json:"description"`
+
+	// RequesterEmail Required for an account or service token, which raises the ticket on behalf of the member with this email; refused for a personal token.
+	RequesterEmail *string `json:"requesterEmail,omitempty"`
+
+	// ResourceId Optional id of a resource in this account the ticket is about.
+	ResourceId *string `json:"resourceId,omitempty"`
+
+	// Subject The ticket's subject line.
+	Subject string `json:"subject"`
+}
+
+// PublicSupportTicketDetailDto A support ticket with its visible conversation.
+type PublicSupportTicketDetailDto struct {
+	// DescriptionHtml The ticket's original description as sanitised HTML.
+	DescriptionHtml *string `json:"descriptionHtml,omitempty"`
+
+	// Messages The conversation, oldest first. Internal notes are never included.
+	Messages *[]PublicSupportTicketMessageDto `json:"messages,omitempty"`
+
+	// Ticket The ticket.
+	Ticket *PublicSupportTicketDto `json:"ticket,omitempty"`
+}
+
+// PublicSupportTicketDto A support ticket raised through the portal or the API.
+type PublicSupportTicketDto struct {
+	// Access account: visible to the whole account; own: visible only because the caller raised it.
+	Access *PublicSupportTicketDtoAccess `json:"access,omitempty"`
+
+	// CreatedAt When the ticket was raised.
+	//
+	// Examples: 2022-03-10T16:15:50Z
+	CreatedAt *time.Time `json:"createdAt,omitempty"`
+
+	// Id The ticket's id.
+	Id *string `json:"id,omitempty"`
+
+	// RaisedByName Who raised the ticket. A multi-word name is shortened to first name and last initial, for example "Thandi K."; a single-word name is returned as it is.
+	RaisedByName *string `json:"raisedByName,omitempty"`
+
+	// RaisedByYou The ticket was raised by the caller.
+	RaisedByYou *bool `json:"raisedByYou,omitempty"`
+
+	// Reference The ticket number shown to people, for example in emails.
+	Reference *int64 `json:"reference,omitempty"`
+
+	// Status Where the ticket stands for you.
+	Status *PublicSupportTicketDtoStatus `json:"status,omitempty"`
+
+	// Subject The ticket's subject line.
+	Subject *string `json:"subject,omitempty"`
+
+	// UpdatedAt When the ticket last changed.
+	//
+	// Examples: 2022-03-10T16:15:50Z
+	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+}
+
+// PublicSupportTicketDtoAccess account: visible to the whole account; own: visible only because the caller raised it.
+type PublicSupportTicketDtoAccess string
+
+// PublicSupportTicketDtoStatus Where the ticket stands for you.
+type PublicSupportTicketDtoStatus string
+
+// PublicSupportTicketMessageDto One entry in a ticket's conversation.
+type PublicSupportTicketMessageDto struct {
+	// Author Who wrote it.
+	Author *PublicSupportTicketMessageDtoAuthor `json:"author,omitempty"`
+
+	// AuthorName The author. A multi-word name is shortened to first name and last initial, for example "Thandi K."; a single-word name is returned as it is.
+	AuthorName *string `json:"authorName,omitempty"`
+
+	// BodyHtml The message body as sanitised HTML.
+	BodyHtml *string `json:"bodyHtml,omitempty"`
+
+	// Id The entry's id.
+	Id *string `json:"id,omitempty"`
+
+	// Kind message: someone wrote to the ticket; status-changed: the ticket's status moved.
+	Kind *PublicSupportTicketMessageDtoKind `json:"kind,omitempty"`
+
+	// OccurredAt When it happened.
+	//
+	// Examples: 2022-03-10T16:15:50Z
+	OccurredAt *time.Time `json:"occurredAt,omitempty"`
+
+	// Status For a status-changed entry, the status the ticket moved to.
+	Status *PublicSupportTicketMessageDtoStatus `json:"status,omitempty"`
+}
+
+// PublicSupportTicketMessageDtoAuthor Who wrote it.
+type PublicSupportTicketMessageDtoAuthor string
+
+// PublicSupportTicketMessageDtoKind message: someone wrote to the ticket; status-changed: the ticket's status moved.
+type PublicSupportTicketMessageDtoKind string
+
+// PublicSupportTicketMessageDtoStatus For a status-changed entry, the status the ticket moved to.
+type PublicSupportTicketMessageDtoStatus string
+
+// PublicSupportTicketReplyRequest A reply to post on a support ticket.
+type PublicSupportTicketReplyRequest struct {
+	// AuthorEmail Required for an account or service token, which posts the reply on behalf of the member with this email; refused for a personal token.
+	AuthorEmail *string `json:"authorEmail,omitempty"`
+
+	// Body The reply text.
+	Body string `json:"body"`
+}
+
 // PublicVipDto A virtual IP: one private address in a VPC, optionally with a public overlay address.
 type PublicVipDto struct {
 	// Id Stable identifier; the {vipId} of /v1/vpcs/{id}/vips/{vipId}/firewall-rules.
@@ -1594,7 +1878,7 @@ type PublicVipDto struct {
 	// PublicAddress The public overlay address; null when the VIP has none.
 	PublicAddress *string `json:"publicAddress,omitempty"`
 
-	// ServedBy The servers declared to serve this VIP; empty if none.
+	// ServedBy The VMs declared to serve this VIP; empty if none.
 	ServedBy *[]Member `json:"servedBy,omitempty"`
 
 	// VpcId The VPC's identifier, as /v1/vpcs uses it.
@@ -1615,6 +1899,15 @@ type PublicVipFirewallRulesDto struct {
 
 	// Writable Whether rules on this VIP can be added, described or removed now.
 	Writable *bool `json:"writable,omitempty"`
+}
+
+// PublicVmBackupPolicyDto A backup policy together with the virtual machine it applies to.
+type PublicVmBackupPolicyDto struct {
+	// Policy The VM's backup policy.
+	Policy *PublicBackupPolicyDto `json:"policy,omitempty"`
+
+	// VmId The virtual machine's id, as published by /v1/vms.
+	VmId *string `json:"vmId,omitempty"`
 }
 
 // PublicVmDiskDto One disk attached to a virtual machine.
@@ -1656,6 +1949,9 @@ type PublicVmDto struct {
 
 	// Image Image the VM was provisioned from.
 	Image *string `json:"image,omitempty"`
+
+	// KubernetesClusterId Id of the hosted Kubernetes cluster this VM is a worker node of; absent for an ordinary VM. Actions that change a node or its settings are refused on the VM routes.
+	KubernetesClusterId *string `json:"kubernetesClusterId,omitempty"`
 
 	// Memory Memory configuration.
 	Memory *Memory `json:"memory,omitempty"`
@@ -1853,13 +2149,13 @@ type PublicBillingResourceGetAccrualParams struct {
 
 // PublicBucketKeysResourceCreateParams defines parameters for PublicBucketKeysResourceCreate.
 type PublicBucketKeysResourceCreateParams struct {
-	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
 // PublicBucketsResourceOrderParams defines parameters for PublicBucketsResourceOrder.
 type PublicBucketsResourceOrderParams struct {
-	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
@@ -1867,6 +2163,12 @@ type PublicBucketsResourceOrderParams struct {
 type PublicBucketsResourceUsageParams struct {
 	// Hours The traffic window, 1-720 hours. Defaults to 24.
 	Hours *int32 `form:"hours,omitempty" json:"hours,omitempty"`
+}
+
+// PublicElevationRequestsResourceRequestParams defines parameters for PublicElevationRequestsResourceRequest.
+type PublicElevationRequestsResourceRequestParams struct {
+	// XCloudAfricaElevation A client-held secret: `cae_` followed by at least 43 base64url characters (32 random bytes). Send it again on every call that needs a step-up.
+	XCloudAfricaElevation string `json:"X-CloudAfrica-Elevation"`
 }
 
 // PublicInvoicesResourceListParams defines parameters for PublicInvoicesResourceList.
@@ -1877,7 +2179,7 @@ type PublicInvoicesResourceListParams struct {
 
 // PublicPlacementGroupsResourceCreateParams defines parameters for PublicPlacementGroupsResourceCreate.
 type PublicPlacementGroupsResourceCreateParams struct {
-	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
@@ -1907,14 +2209,44 @@ type PublicPlacementFeasibilityResourceFeasibilityParams struct {
 
 // PublicProjectsResourceCreateParams defines parameters for PublicProjectsResourceCreate.
 type PublicProjectsResourceCreateParams struct {
-	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
 // PublicSshKeysResourceCreateParams defines parameters for PublicSshKeysResourceCreate.
 type PublicSshKeysResourceCreateParams struct {
-	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
 	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// PublicSupportTicketsResourceListParams defines parameters for PublicSupportTicketsResourceList.
+type PublicSupportTicketsResourceListParams struct {
+	Cursor *string   `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Limit  *int32    `form:"limit,omitempty" json:"limit,omitempty"`
+	Q      *string   `form:"q,omitempty" json:"q,omitempty"`
+	Status *[]string `form:"status,omitempty" json:"status,omitempty"`
+}
+
+// PublicSupportTicketsResourceCreateMultipartBody defines parameters for PublicSupportTicketsResourceCreate.
+type PublicSupportTicketsResourceCreateMultipartBody struct {
+	Attachments *[]openapi_types.File `json:"attachments,omitempty"`
+
+	// Request A support ticket to raise.
+	Request *PublicSupportTicketCreateRequest `json:"request,omitempty"`
+}
+
+// PublicSupportTicketsResourceCreateParams defines parameters for PublicSupportTicketsResourceCreate.
+type PublicSupportTicketsResourceCreateParams struct {
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
+	IdempotencyKey string `json:"Idempotency-Key"`
+}
+
+// PublicSupportTicketsResourceReplyMultipartBody defines parameters for PublicSupportTicketsResourceReply.
+type PublicSupportTicketsResourceReplyMultipartBody struct {
+	Attachments *[]openapi_types.File `json:"attachments,omitempty"`
+
+	// Request A reply to post on a support ticket.
+	Request *PublicSupportTicketReplyRequest `json:"request,omitempty"`
 }
 
 // PublicVmsResourceListParams defines parameters for PublicVmsResourceList.
@@ -1928,13 +2260,13 @@ type PublicVmsResourceListParams struct {
 
 // PublicVmsResourceCreateParams defines parameters for PublicVmsResourceCreate.
 type PublicVmsResourceCreateParams struct {
-	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
 // PublicVmDisksResourceAddDiskParams defines parameters for PublicVmDisksResourceAddDisk.
 type PublicVmDisksResourceAddDiskParams struct {
-	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
@@ -1952,31 +2284,31 @@ type PublicVmsResourceShutdownParams struct {
 
 // PublicVmBackupsResourceRestoreToNewVmParams defines parameters for PublicVmBackupsResourceRestoreToNewVm.
 type PublicVmBackupsResourceRestoreToNewVmParams struct {
-	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
 // PublicVmDisksResourceAttachNetworkInterfaceParams defines parameters for PublicVmDisksResourceAttachNetworkInterface.
 type PublicVmDisksResourceAttachNetworkInterfaceParams struct {
-	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
 // PublicVmPrivateIpsResourceAddPrivateIpParams defines parameters for PublicVmPrivateIpsResourceAddPrivateIp.
 type PublicVmPrivateIpsResourceAddPrivateIpParams struct {
-	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
 // PublicVmPublicIpsResourceAttachPublicIpParams defines parameters for PublicVmPublicIpsResourceAttachPublicIp.
 type PublicVmPublicIpsResourceAttachPublicIpParams struct {
-	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
 // PublicVpcsResourceCreateParams defines parameters for PublicVpcsResourceCreate.
 type PublicVpcsResourceCreateParams struct {
-	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write.
+	// IdempotencyKey Client-chosen key, 1-255 printable ASCII characters, unique per logical request. A retry under the same key replays the first outcome instead of repeating the write: 409 while the first call is still in flight, and 422 if the key is reused for a different request.
 	IdempotencyKey string `json:"Idempotency-Key"`
 }
 
@@ -1995,6 +2327,9 @@ type PublicBucketsResourceDeleteJSONRequestBody = PublicDeleteBucketRequest
 // PublicBucketsResourceSetVersioningJSONRequestBody defines body for PublicBucketsResourceSetVersioning for application/json ContentType.
 type PublicBucketsResourceSetVersioningJSONRequestBody = PublicBucketVersioningRequest
 
+// PublicElevationRequestsResourceRequestJSONRequestBody defines body for PublicElevationRequestsResourceRequest for application/json ContentType.
+type PublicElevationRequestsResourceRequestJSONRequestBody = PublicElevationRequestBody
+
 // PublicMembersResourceInviteJSONRequestBody defines body for PublicMembersResourceInvite for application/json ContentType.
 type PublicMembersResourceInviteJSONRequestBody = PublicMemberInviteRequest
 
@@ -2005,7 +2340,7 @@ type PublicMembersResourceChangeRoleJSONRequestBody = PublicMemberRoleRequest
 type PublicPlacementGroupsResourceCreateJSONRequestBody = PublicPlacementGroupCreateRequest
 
 // PublicProjectsResourceCreateJSONRequestBody defines body for PublicProjectsResourceCreate for application/json ContentType.
-type PublicProjectsResourceCreateJSONRequestBody = PublicProjectNameRequest
+type PublicProjectsResourceCreateJSONRequestBody = PublicProjectCreateRequest
 
 // PublicProjectsResourceRenameJSONRequestBody defines body for PublicProjectsResourceRename for application/json ContentType.
 type PublicProjectsResourceRenameJSONRequestBody = PublicProjectNameRequest
@@ -2015,6 +2350,18 @@ type PublicSshKeysResourceCreateJSONRequestBody = PublicCreateSshKeyRequest
 
 // PublicSshKeysResourceRenameJSONRequestBody defines body for PublicSshKeysResourceRename for application/json ContentType.
 type PublicSshKeysResourceRenameJSONRequestBody = PublicRenameSshKeyRequest
+
+// PublicSupportTicketsResourceCreateJSONRequestBody defines body for PublicSupportTicketsResourceCreate for application/json ContentType.
+type PublicSupportTicketsResourceCreateJSONRequestBody = PublicSupportTicketCreateRequest
+
+// PublicSupportTicketsResourceCreateMultipartRequestBody defines body for PublicSupportTicketsResourceCreate for multipart/form-data ContentType.
+type PublicSupportTicketsResourceCreateMultipartRequestBody PublicSupportTicketsResourceCreateMultipartBody
+
+// PublicSupportTicketsResourceReplyJSONRequestBody defines body for PublicSupportTicketsResourceReply for application/json ContentType.
+type PublicSupportTicketsResourceReplyJSONRequestBody = PublicSupportTicketReplyRequest
+
+// PublicSupportTicketsResourceReplyMultipartRequestBody defines body for PublicSupportTicketsResourceReply for multipart/form-data ContentType.
+type PublicSupportTicketsResourceReplyMultipartRequestBody PublicSupportTicketsResourceReplyMultipartBody
 
 // PublicVmsResourceCreateJSONRequestBody defines body for PublicVmsResourceCreate for application/json ContentType.
 type PublicVmsResourceCreateJSONRequestBody = PublicCreateVmRequest
@@ -2049,6 +2396,9 @@ type PublicVmBackupsResourceSetBackupProtectedJSONRequestBody = PublicSetBackupP
 // PublicVmFirewallRulesResourceAddFirewallRuleJSONRequestBody defines body for PublicVmFirewallRulesResourceAddFirewallRule for application/json ContentType.
 type PublicVmFirewallRulesResourceAddFirewallRuleJSONRequestBody = PublicFirewallRuleRequest
 
+// PublicVmFirewallRulesResourceRemoveFirewallRulesJSONRequestBody defines body for PublicVmFirewallRulesResourceRemoveFirewallRules for application/json ContentType.
+type PublicVmFirewallRulesResourceRemoveFirewallRulesJSONRequestBody = PublicFirewallRulesRemoveRequest
+
 // PublicVmFirewallRulesResourceUpdateFirewallRuleJSONRequestBody defines body for PublicVmFirewallRulesResourceUpdateFirewallRule for application/json ContentType.
 type PublicVmFirewallRulesResourceUpdateFirewallRuleJSONRequestBody = PublicFirewallRuleRequest
 
@@ -2066,6 +2416,9 @@ type PublicVpcsResourceRenameJSONRequestBody = PublicVpcRenameRequest
 
 // PublicVipFirewallRulesResourceAddVipFirewallRuleJSONRequestBody defines body for PublicVipFirewallRulesResourceAddVipFirewallRule for application/json ContentType.
 type PublicVipFirewallRulesResourceAddVipFirewallRuleJSONRequestBody = PublicFirewallRuleRequest
+
+// PublicVipFirewallRulesResourceRemoveVipFirewallRulesJSONRequestBody defines body for PublicVipFirewallRulesResourceRemoveVipFirewallRules for application/json ContentType.
+type PublicVipFirewallRulesResourceRemoveVipFirewallRulesJSONRequestBody = PublicFirewallRulesRemoveRequest
 
 // PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionJSONRequestBody defines body for PublicVipFirewallRulesResourceSetVipFirewallRuleDescription for application/json ContentType.
 type PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionJSONRequestBody = PublicFirewallDescriptionRequest
@@ -2167,10 +2520,17 @@ type ClientInterface interface {
 
 	// PublicActivityResourceList List activity
 	//
-	// Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names. Readable by any token of the account; it needs no scope of its own.
+	// Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names, or "Service token" for an account service token. Readable by any token of the account; it needs no scope of its own.
 	//
 	// Corresponds with GET /v1/activity (the `PublicActivityResourceList` operationId).
 	PublicActivityResourceList(ctx context.Context, params *PublicActivityResourceListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicBackupPoliciesResourceList List the account's backup policies
+	//
+	// Each live virtual machine's backup policy, tagged with the VM's id. Only live VMs are listed: a deleted VM's policy is not, though /v1/vms/{id}/backup-policy still answers it.
+	//
+	// Corresponds with GET /v1/backup-policies (the `PublicBackupPoliciesResourceList` operationId).
+	PublicBackupPoliciesResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublicBackupWindowsResourceList The backup window catalogue
 	//
@@ -2181,7 +2541,7 @@ type ClientInterface interface {
 
 	// PublicBillingResourceGetAccrual Get the account's month-to-date accrual
 	//
-	// A reading from the usage ledger, not an invoice. Optionally as-of a past instant; the window is always clamped to the meter's coverage frontier.
+	// A reading from the usage ledger, not an invoice: one total for the whole account across every billed resource type (VMs, backups, buckets, VPCs), never for one type. `total` is in rands. Optionally as-of a past instant; the window is always clamped to the meter's coverage frontier.
 	//
 	// Corresponds with GET /v1/billing/accrual (the `PublicBillingResourceGetAccrual` operationId).
 	PublicBillingResourceGetAccrual(ctx context.Context, params *PublicBillingResourceGetAccrualParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2198,7 +2558,7 @@ type ClientInterface interface {
 
 	// PublicBillingDetailsResourceUpdateWithBody Update the account's billing details
 	//
-	// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
+	// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete. Requires protected:billing — the backend requires a recent second factor for a session and accepts this scope in its place for a token.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2207,7 +2567,7 @@ type ClientInterface interface {
 
 	// PublicBillingDetailsResourceUpdate Update the account's billing details
 	//
-	// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
+	// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete. Requires protected:billing — the backend requires a recent second factor for a session and accepts this scope in its place for a token.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2223,7 +2583,7 @@ type ClientInterface interface {
 
 	// PublicBucketKeysResourceCreateWithBody Create an object storage access key
 	//
-	// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays that 201 WITHOUT the secret or the key's id — a credential is never held for a replay — so a caller that lost both finds the key in the list and reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here.
+	// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays the 201 with the key and without the secret — a credential is never held for a replay — so a caller that lost the response reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here. Requires protected:storage.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2232,7 +2592,7 @@ type ClientInterface interface {
 
 	// PublicBucketKeysResourceCreate Create an object storage access key
 	//
-	// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays that 201 WITHOUT the secret or the key's id — a credential is never held for a replay — so a caller that lost both finds the key in the list and reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here.
+	// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays the 201 with the key and without the secret — a credential is never held for a replay — so a caller that lost the response reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here. Requires protected:storage.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2241,7 +2601,7 @@ type ClientInterface interface {
 
 	// PublicBucketKeysResourceDelete Delete an object storage access key
 	//
-	// Detaches the key from every bucket, then removes it. The account's master key cannot be deleted — that would orphan every bucket it owns. Returns 204.
+	// Detaches the key from every bucket, then removes it. The account's master key cannot be deleted — that would orphan every bucket it owns. Requires protected:storage. Returns 204.
 	//
 	// Corresponds with DELETE /v1/bucket-keys/{keyId} (the `PublicBucketKeysResourceDelete` operationId).
 	PublicBucketKeysResourceDelete(ctx context.Context, keyId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2255,14 +2615,14 @@ type ClientInterface interface {
 
 	// PublicBucketKeysResourceDetach Revoke a key's access to a bucket
 	//
-	// Rewrites the bucket's policy without the key; the key itself stays in the account. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Returns 204.
+	// Rewrites the bucket's policy without the key; the key itself stays in the account. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. Returns 204.
 	//
 	// Corresponds with DELETE /v1/bucket-keys/{keyId}/buckets/{bucketId} (the `PublicBucketKeysResourceDetach` operationId).
 	PublicBucketKeysResourceDetach(ctx context.Context, keyId string, bucketId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublicBucketKeysResourceAttach Grant a key access to a bucket
 	//
-	// Grants the key's recorded permission on the bucket, and rewrites the bucket's policy to name it. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Returns 204.
+	// Grants the key's recorded permission on the bucket, and rewrites the bucket's policy to name it. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. Returns 204.
 	//
 	// Corresponds with PUT /v1/bucket-keys/{keyId}/buckets/{bucketId} (the `PublicBucketKeysResourceAttach` operationId).
 	PublicBucketKeysResourceAttach(ctx context.Context, keyId string, bucketId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2274,7 +2634,7 @@ type ClientInterface interface {
 
 	// PublicBucketsResourceOrderWithBody Order a new object storage bucket
 	//
-	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires write:storage. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2283,7 +2643,7 @@ type ClientInterface interface {
 
 	// PublicBucketsResourceOrder Order a new object storage bucket
 	//
-	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires write:storage. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2297,7 +2657,7 @@ type ClientInterface interface {
 
 	// PublicBucketsResourceDeleteWithBody Delete a bucket and everything in it
 	//
-	// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when bucket deletion is not enabled in this environment: the gateway renders it as its generic upstream-unavailable, so the response does not distinguish that standing condition from a backend outage — both read as an instruction to retry shortly.
+	// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when the control plane is unavailable: the gateway renders it as its generic upstream-unavailable, an instruction to retry shortly.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2306,7 +2666,7 @@ type ClientInterface interface {
 
 	// PublicBucketsResourceDelete Delete a bucket and everything in it
 	//
-	// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when bucket deletion is not enabled in this environment: the gateway renders it as its generic upstream-unavailable, so the response does not distinguish that standing condition from a backend outage — both read as an instruction to retry shortly.
+	// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when the control plane is unavailable: the gateway renders it as its generic upstream-unavailable, an instruction to retry shortly.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2327,7 +2687,7 @@ type ClientInterface interface {
 
 	// PublicBucketsResourceSetVersioningWithBody Change a bucket's versioning state
 	//
-	// Turns versioning on, off or to suspended.Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Reversible, unlike object lock. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
+	// Turns versioning on, off or to suspended. Requires protected:storage for every mode. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2336,7 +2696,7 @@ type ClientInterface interface {
 
 	// PublicBucketsResourceSetVersioning Change a bucket's versioning state
 	//
-	// Turns versioning on, off or to suspended.Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Reversible, unlike object lock. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
+	// Turns versioning on, off or to suspended. Requires protected:storage for every mode. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2383,6 +2743,24 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/cards/{id}/actions/set-default (the `PublicCardsResourceSetDefault` operationId).
 	PublicCardsResourceSetDefault(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PublicElevationRequestsResourceRequestWithBody Request to pair this client
+	//
+	// Registers the secret in the X-CloudAfrica-Elevation header as a pending pairing and returns the page where the token's owner confirms it, with a code to compare. Once confirmed, requests that carry the same header may use the token's protected scopes for the pairing's window. Repeating the call while a request is pending returns the same url and code without an expiry. A client that is already paired gets 200 with paired true and no url: that is an answer, not a failure, so a client can call this first on every start. Only a user API token can pair.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/elevation-requests (the `PublicElevationRequestsResourceRequest` operationId).
+	PublicElevationRequestsResourceRequestWithBody(ctx context.Context, params *PublicElevationRequestsResourceRequestParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicElevationRequestsResourceRequest Request to pair this client
+	//
+	// Registers the secret in the X-CloudAfrica-Elevation header as a pending pairing and returns the page where the token's owner confirms it, with a code to compare. Once confirmed, requests that carry the same header may use the token's protected scopes for the pairing's window. Repeating the call while a request is pending returns the same url and code without an expiry. A client that is already paired gets 200 with paired true and no url: that is an answer, not a failure, so a client can call this first on every start. Only a user API token can pair.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/elevation-requests (the `PublicElevationRequestsResourceRequest` operationId).
+	PublicElevationRequestsResourceRequest(ctx context.Context, params *PublicElevationRequestsResourceRequestParams, body PublicElevationRequestsResourceRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PublicInvoicesResourceList List invoices for the account
 	//
 	// Cursor-paginated, newest first. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page.
@@ -2406,7 +2784,7 @@ type ClientInterface interface {
 
 	// PublicMembersResourceList List the account's team members
 	//
-	// Includes pending invitees, as the portal's Team & Access page does.
+	// Includes pending invitees, as the Users section of the portal's Account page does.
 	//
 	// Corresponds with GET /v1/members (the `PublicMembersResourceList` operationId).
 	PublicMembersResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2436,9 +2814,23 @@ type ClientInterface interface {
 	// Corresponds with DELETE /v1/members/{userId} (the `PublicMembersResourceRemove` operationId).
 	PublicMembersResourceRemove(ctx context.Context, userId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PublicMembersResourceCancelInvitation Cancel a pending invitation
+	//
+	// Withdraws an invitation that has not been accepted yet. Pending invitations only: 409 means the invitation was already accepted. An accepted member is removed with `DELETE /v1/members/{userId}` (protected:team). `userId` is the id `GET /v1/members` returns.
+	//
+	// Corresponds with POST /v1/members/{userId}/actions/cancel-invitation (the `PublicMembersResourceCancelInvitation` operationId).
+	PublicMembersResourceCancelInvitation(ctx context.Context, userId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicMembersResourceResendInvitation Resend a pending invitation
+	//
+	// Sends the invitation again to someone who has not accepted yet. Pending invitations only: 409 means the invitation was already accepted, or the invitee has no identity to send to. An accepted member is removed with `DELETE /v1/members/{userId}` (protected:team). `userId` is the id `GET /v1/members` returns.
+	//
+	// Corresponds with POST /v1/members/{userId}/actions/resend-invitation (the `PublicMembersResourceResendInvitation` operationId).
+	PublicMembersResourceResendInvitation(ctx context.Context, userId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PublicMembersResourceChangeRoleWithBody Change a member's role
 	//
-	// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
+	// `operator` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2447,7 +2839,7 @@ type ClientInterface interface {
 
 	// PublicMembersResourceChangeRole Change a member's role
 	//
-	// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
+	// `operator` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2545,7 +2937,7 @@ type ClientInterface interface {
 
 	// PublicProjectsResourceCreateWithBody Create a project
 	//
-	// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+	// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. The slug is optional: lowercase letters, digits and hyphens, starting with a letter, ending with a letter or digit, at most 32 characters, default is reserved, derived from the name when omitted, and fixed once created. 409 if the account already has a project with this name (ignoring case) or with this slug. Requires an idempotency key: a retry under the same key returns the first call's project rather than creating a second.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2554,7 +2946,7 @@ type ClientInterface interface {
 
 	// PublicProjectsResourceCreate Create a project
 	//
-	// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+	// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. The slug is optional: lowercase letters, digits and hyphens, starting with a letter, ending with a letter or digit, at most 32 characters, default is reserved, derived from the name when omitted, and fixed once created. 409 if the account already has a project with this name (ignoring case) or with this slug. Requires an idempotency key: a retry under the same key returns the first call's project rather than creating a second.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2655,9 +3047,73 @@ type ClientInterface interface {
 	// Corresponds with PATCH /v1/ssh-keys/{id} (the `PublicSshKeysResourceRename` operationId).
 	PublicSshKeysResourceRename(ctx context.Context, id string, body PublicSshKeysResourceRenameJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PublicSupportTicketsResourceList List the account's support tickets
+	//
+	// Cursor-paginated, most recently updated first. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page. Filter with `status` (repeatable: open, waiting-on-you, resolved, closed) and `q` (free text). The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.
+	//
+	// Corresponds with GET /v1/support/tickets (the `PublicSupportTicketsResourceList` operationId).
+	PublicSupportTicketsResourceList(ctx context.Context, params *PublicSupportTicketsResourceListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicSupportTicketsResourceCreateWithBody Raise a support ticket
+	//
+	// Raises a ticket for the account and answers with the ticket summary; the conversation is read by getting the ticket. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not. Requires an idempotency key: a retry under the same key returns the first call's ticket rather than raising a second.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/support/tickets (the `PublicSupportTicketsResourceCreate` operationId).
+	PublicSupportTicketsResourceCreateWithBody(ctx context.Context, params *PublicSupportTicketsResourceCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicSupportTicketsResourceCreate Raise a support ticket
+	//
+	// Raises a ticket for the account and answers with the ticket summary; the conversation is read by getting the ticket. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not. Requires an idempotency key: a retry under the same key returns the first call's ticket rather than raising a second.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/support/tickets (the `PublicSupportTicketsResourceCreate` operationId).
+	PublicSupportTicketsResourceCreate(ctx context.Context, params *PublicSupportTicketsResourceCreateParams, body PublicSupportTicketsResourceCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicSupportTicketsResourceGet Get a support ticket and its conversation
+	//
+	// The ticket, its original description and its visible conversation, oldest first. The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.
+	//
+	// Corresponds with GET /v1/support/tickets/{id} (the `PublicSupportTicketsResourceGet` operationId).
+	PublicSupportTicketsResourceGet(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicSupportTicketsResourceResolve Resolve a support ticket
+	//
+	// Marks the ticket resolved and answers with the ticket summary. A later reply reopens it.
+	//
+	// Corresponds with POST /v1/support/tickets/{id}/actions/resolve (the `PublicSupportTicketsResourceResolve` operationId).
+	PublicSupportTicketsResourceResolve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicSupportTicketsResourceDownload Download a ticket attachment
+	//
+	// The attachment's bytes, always served as an opaque download. 404 if the ticket has no such attachment among those the caller can see. The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.
+	//
+	// Corresponds with GET /v1/support/tickets/{id}/attachments/{attachmentId} (the `PublicSupportTicketsResourceDownload` operationId).
+	PublicSupportTicketsResourceDownload(ctx context.Context, id string, attachmentId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicSupportTicketsResourceReplyWithBody Reply on a support ticket
+	//
+	// Posts a reply on the ticket and answers with the ticket summary. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/support/tickets/{id}/replies (the `PublicSupportTicketsResourceReply` operationId).
+	PublicSupportTicketsResourceReplyWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicSupportTicketsResourceReply Reply on a support ticket
+	//
+	// Posts a reply on the ticket and answers with the ticket summary. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/support/tickets/{id}/replies (the `PublicSupportTicketsResourceReply` operationId).
+	PublicSupportTicketsResourceReply(ctx context.Context, id string, body PublicSupportTicketsResourceReplyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PublicVipsResourceList List the account's virtual IPs
 	//
-	// One entry per VIP, with its private address, its public overlay address if it has one, and the servers declared to serve it. In the order /v1/ip-addresses lists their first row.
+	// One entry per VIP, with its private address, its public overlay address if it has one, and the VMs declared to serve it. In the order /v1/ip-addresses lists their first row.
 	//
 	// Corresponds with GET /v1/vips (the `PublicVipsResourceList` operationId).
 	PublicVipsResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2671,7 +3127,7 @@ type ClientInterface interface {
 
 	// PublicVmsResourceCreateWithBody Create a virtual machine
 	//
-	// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+	// Provisions one VM. Requires write:compute. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2680,7 +3136,7 @@ type ClientInterface interface {
 
 	// PublicVmsResourceCreate Create a virtual machine
 	//
-	// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+	// Provisions one VM. Requires write:compute. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2701,7 +3157,7 @@ type ClientInterface interface {
 
 	// PublicVmDisksResourceAddDiskWithBody Attach a data disk to a virtual machine
 	//
-	// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+	// Billing-affecting: the new volume raises the VM's disk charge. Requires write:compute. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2710,7 +3166,7 @@ type ClientInterface interface {
 
 	// PublicVmDisksResourceAddDisk Attach a data disk to a virtual machine
 	//
-	// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+	// Billing-affecting: the new volume raises the VM's disk charge. Requires write:compute. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2749,16 +3205,16 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/vms/{id}/actions/force-stop (the `PublicVmsResourceForceStop` operationId).
 	PublicVmsResourceForceStop(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PublicVmsResourceReboot Reboot a virtual machine
+	// PublicVmsResourceReboot Restart a virtual machine
 	//
-	// Asks the guest OS to reboot. Asynchronous: returns 202 with the operation to poll.
+	// Shuts the virtual machine down and starts it again. Asynchronous: returns 202 with the operation to poll.
 	//
 	// Corresponds with POST /v1/vms/{id}/actions/reboot (the `PublicVmsResourceReboot` operationId).
 	PublicVmsResourceReboot(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublicVmsResourceRenameWithBody Rename a virtual machine
 	//
-	// Requires protected:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2767,7 +3223,7 @@ type ClientInterface interface {
 
 	// PublicVmsResourceRename Rename a virtual machine
 	//
-	// Requires protected:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2776,7 +3232,7 @@ type ClientInterface interface {
 
 	// PublicVmsResourceResizeWithBody Resize a virtual machine
 	//
-	// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting, and requires protected:compute because the endpoint carries step-up. Asynchronous: returns 202 with the operation to poll at Location.
+	// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2785,7 +3241,7 @@ type ClientInterface interface {
 
 	// PublicVmsResourceResize Resize a virtual machine
 	//
-	// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting, and requires protected:compute because the endpoint carries step-up. Asynchronous: returns 202 with the operation to poll at Location.
+	// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2874,7 +3330,7 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/vms/{id}/backup-policy/rotation-preview (the `PublicVmBackupPolicyResourcePreviewBackupRotation` operationId).
 	PublicVmBackupPolicyResourcePreviewBackupRotation(ctx context.Context, id string, body PublicVmBackupPolicyResourcePreviewBackupRotationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PublicVmBackupsResourceBackups List a virtual machine's backup snapshots
+	// PublicVmBackupsResourceBackups List a virtual machine's backups
 	//
 	// Newest first.
 	//
@@ -2890,7 +3346,7 @@ type ClientInterface interface {
 
 	// PublicVmBackupsResourceRestoreToNewVmWithBody Restore a backup onto a new virtual machine
 	//
-	// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+	// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold write:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2899,7 +3355,7 @@ type ClientInterface interface {
 
 	// PublicVmBackupsResourceRestoreToNewVm Restore a backup onto a new virtual machine
 	//
-	// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+	// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold write:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2959,6 +3415,24 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/vms/{id}/firewall-rules (the `PublicVmFirewallRulesResourceAddFirewallRule` operationId).
 	PublicVmFirewallRulesResourceAddFirewallRule(ctx context.Context, id string, body PublicVmFirewallRulesResourceAddFirewallRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PublicVmFirewallRulesResourceRemoveFirewallRulesWithBody Remove several firewall rules from a virtual machine
+	//
+	// Removes the rules in one operation. Rule ids not found on the VM are ignored. A failed operation may have removed some of the rules, so list them again. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/vms/{id}/firewall-rules/actions/remove (the `PublicVmFirewallRulesResourceRemoveFirewallRules` operationId).
+	PublicVmFirewallRulesResourceRemoveFirewallRulesWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVmFirewallRulesResourceRemoveFirewallRules Remove several firewall rules from a virtual machine
+	//
+	// Removes the rules in one operation. Rule ids not found on the VM are ignored. A failed operation may have removed some of the rules, so list them again. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/vms/{id}/firewall-rules/actions/remove (the `PublicVmFirewallRulesResourceRemoveFirewallRules` operationId).
+	PublicVmFirewallRulesResourceRemoveFirewallRules(ctx context.Context, id string, body PublicVmFirewallRulesResourceRemoveFirewallRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PublicVmFirewallRulesResourceRemoveFirewallRule Remove a firewall rule from a virtual machine
 	//
 	// Asynchronous: returns 202 with the operation to poll at Location.
@@ -2991,7 +3465,7 @@ type ClientInterface interface {
 
 	// PublicVmDisksResourceAttachNetworkInterfaceWithBody Attach a network interface to a virtual machine
 	//
-	// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+	// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown VM or VPC.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3000,7 +3474,7 @@ type ClientInterface interface {
 
 	// PublicVmDisksResourceAttachNetworkInterface Attach a network interface to a virtual machine
 	//
-	// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+	// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown VM or VPC.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3016,14 +3490,14 @@ type ClientInterface interface {
 
 	// PublicVmPrivateIpsResourcePrivateIps List the private IP addresses leased to a virtual machine
 	//
-	// One entry per lease, across all of the server's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.
+	// One entry per lease, across all of the VM's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.
 	//
 	// Corresponds with GET /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourcePrivateIps` operationId).
 	PublicVmPrivateIpsResourcePrivateIps(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublicVmPrivateIpsResourceAddPrivateIpWithBody Add a private IP address to a virtual machine's network interface
 	//
-	// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+	// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires write:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown VM or interface.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3032,7 +3506,7 @@ type ClientInterface interface {
 
 	// PublicVmPrivateIpsResourceAddPrivateIp Add a private IP address to a virtual machine's network interface
 	//
-	// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+	// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires write:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown VM or interface.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3053,14 +3527,14 @@ type ClientInterface interface {
 
 	// PublicVmPublicIpsResourceAttachPublicIp Attach a public IP to a virtual machine
 	//
-	// Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the server's public-IP cap (the PUBLIC_IPS_PER_VM key) or the account's (the PUBLIC_IP key), and with a transitional 409 while THIS SERVER already has an attach in flight — the guard is keyed on the server, so a concurrent attach on another of the account's VMs is not refused.
+	// Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the VM's public-IP cap (the PUBLIC_IPS_PER_VM key) or the account's (the PUBLIC_IP key), and with a transitional 409 while THIS VM already has an attach in flight — the guard is keyed on the VM, so a concurrent attach on another of the account's VMs is not refused.
 	//
 	// Corresponds with POST /v1/vms/{id}/public-ips (the `PublicVmPublicIpsResourceAttachPublicIp` operationId).
 	PublicVmPublicIpsResourceAttachPublicIp(ctx context.Context, id string, params *PublicVmPublicIpsResourceAttachPublicIpParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublicVmPublicIpsResourceDetachPublicIp Detach a public IP from a virtual machine
 	//
-	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location. Refuses with a transitional 409 while THAT ADDRESS already has a release in flight — keyed on the address, not the server.
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location. Refuses with a transitional 409 while THAT ADDRESS already has a release in flight — keyed on the address, not the VM.
 	//
 	// Corresponds with DELETE /v1/vms/{id}/public-ips/{publicIpId} (the `PublicVmPublicIpsResourceDetachPublicIp` operationId).
 	PublicVmPublicIpsResourceDetachPublicIp(ctx context.Context, id string, publicIpId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3091,7 +3565,7 @@ type ClientInterface interface {
 
 	// PublicVpcsResourceCreateWithBody Create a VPC
 	//
-	// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+	// Creates one VPC, owned by this token's account. Requires write:network. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3100,7 +3574,7 @@ type ClientInterface interface {
 
 	// PublicVpcsResourceCreate Create a VPC
 	//
-	// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+	// Creates one VPC, owned by this token's account. Requires write:network. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3109,7 +3583,7 @@ type ClientInterface interface {
 
 	// PublicVpcsResourceDelete Delete a VPC
 	//
-	// Retracts the VPC and returns its range to the pool. Irreversible. Requires protected:network. Synchronous: returns 204. Refuses with 409 while a server still holds a lease on its private network. The backend's typed blocker list is not forwarded, and its body carries no detail for the gateway to read, so the 409 names neither the servers nor how many: the detail is this API's generic conflict sentence.
+	// Retracts the VPC and returns its range to the pool. Irreversible. Requires protected:network. Synchronous: returns 204. Refuses with 409 while a VM still holds a lease on its private network. The backend's typed blocker list is not forwarded, and its body carries no detail for the gateway to read, so the 409 names neither the VMs nor how many: the detail is this API's generic conflict sentence.
 	//
 	// Corresponds with DELETE /v1/vpcs/{id} (the `PublicVpcsResourceDelete` operationId).
 	PublicVpcsResourceDelete(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3121,7 +3595,7 @@ type ClientInterface interface {
 
 	// PublicVpcsResourceRenameWithBody Rename a VPC
 	//
-	// Changes the display name only; the id, range and attached servers are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
+	// Changes the display name only; the id, range and attached VMs are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3130,7 +3604,7 @@ type ClientInterface interface {
 
 	// PublicVpcsResourceRename Rename a VPC
 	//
-	// Changes the display name only; the id, range and attached servers are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
+	// Changes the display name only; the id, range and attached VMs are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3144,14 +3618,14 @@ type ClientInterface interface {
 
 	// PublicVipFirewallRulesResourceVipFirewallRules List firewall rules that apply to a VIP
 	//
-	// The rules addressed to the VIP's public IP that name no server.
+	// The rules addressed to the VIP's public IP that name no VM.
 	//
 	// Corresponds with GET /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceVipFirewallRules` operationId).
 	PublicVipFirewallRulesResourceVipFirewallRules(ctx context.Context, id string, vipId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublicVipFirewallRulesResourceAddVipFirewallRuleWithBody Add a firewall rule to a VIP
 	//
-	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3160,23 +3634,41 @@ type ClientInterface interface {
 
 	// PublicVipFirewallRulesResourceAddVipFirewallRule Add a firewall rule to a VIP
 	//
-	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceAddVipFirewallRule` operationId).
 	PublicVipFirewallRulesResourceAddVipFirewallRule(ctx context.Context, id string, vipId string, body PublicVipFirewallRulesResourceAddVipFirewallRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithBody Remove several firewall rules from a VIP
+	//
+	// Requires write:network. Removes the rules in one operation. Rule ids not found on the VIP are ignored. A failed operation may have removed some of the rules, so list them again. A removed rule may still be listed until the edge applies the removal; sending it again is safe. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/actions/remove (the `PublicVipFirewallRulesResourceRemoveVipFirewallRules` operationId).
+	PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithBody(ctx context.Context, id string, vipId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PublicVipFirewallRulesResourceRemoveVipFirewallRules Remove several firewall rules from a VIP
+	//
+	// Requires write:network. Removes the rules in one operation. Rule ids not found on the VIP are ignored. A failed operation may have removed some of the rules, so list them again. A removed rule may still be listed until the edge applies the removal; sending it again is safe. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/actions/remove (the `PublicVipFirewallRulesResourceRemoveVipFirewallRules` operationId).
+	PublicVipFirewallRulesResourceRemoveVipFirewallRules(ctx context.Context, id string, vipId string, body PublicVipFirewallRulesResourceRemoveVipFirewallRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PublicVipFirewallRulesResourceRemoveVipFirewallRule Remove a firewall rule from a VIP
 	//
-	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Corresponds with DELETE /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId} (the `PublicVipFirewallRulesResourceRemoveVipFirewallRule` operationId).
 	PublicVipFirewallRulesResourceRemoveVipFirewallRule(ctx context.Context, id string, vipId string, ruleId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBody Set the description of a VIP firewall rule
 	//
-	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3185,7 +3677,7 @@ type ClientInterface interface {
 
 	// PublicVipFirewallRulesResourceSetVipFirewallRuleDescription Set the description of a VIP firewall rule
 	//
-	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3246,11 +3738,28 @@ func (c *Gen) PublicLimitsResourceList(ctx context.Context, reqEditors ...Reques
 
 // PublicActivityResourceList List activity
 //
-// Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names. Readable by any token of the account; it needs no scope of its own.
+// Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names, or "Service token" for an account service token. Readable by any token of the account; it needs no scope of its own.
 //
 // Corresponds with GET /v1/activity (the `PublicActivityResourceList` operationId).
 func (c *Gen) PublicActivityResourceList(ctx context.Context, params *PublicActivityResourceListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPublicActivityResourceListRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicBackupPoliciesResourceList List the account's backup policies
+//
+// Each live virtual machine's backup policy, tagged with the VM's id. Only live VMs are listed: a deleted VM's policy is not, though /v1/vms/{id}/backup-policy still answers it.
+//
+// Corresponds with GET /v1/backup-policies (the `PublicBackupPoliciesResourceList` operationId).
+func (c *Gen) PublicBackupPoliciesResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicBackupPoliciesResourceListRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -3280,7 +3789,7 @@ func (c *Gen) PublicBackupWindowsResourceList(ctx context.Context, reqEditors ..
 
 // PublicBillingResourceGetAccrual Get the account's month-to-date accrual
 //
-// A reading from the usage ledger, not an invoice. Optionally as-of a past instant; the window is always clamped to the meter's coverage frontier.
+// A reading from the usage ledger, not an invoice: one total for the whole account across every billed resource type (VMs, backups, buckets, VPCs), never for one type. `total` is in rands. Optionally as-of a past instant; the window is always clamped to the meter's coverage frontier.
 //
 // Corresponds with GET /v1/billing/accrual (the `PublicBillingResourceGetAccrual` operationId).
 func (c *Gen) PublicBillingResourceGetAccrual(ctx context.Context, params *PublicBillingResourceGetAccrualParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3327,7 +3836,7 @@ func (c *Gen) PublicBillingDetailsResourceGet(ctx context.Context, reqEditors ..
 
 // PublicBillingDetailsResourceUpdateWithBody Update the account's billing details
 //
-// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
+// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete. Requires protected:billing — the backend requires a recent second factor for a session and accepts this scope in its place for a token.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3346,7 +3855,7 @@ func (c *Gen) PublicBillingDetailsResourceUpdateWithBody(ctx context.Context, co
 
 // PublicBillingDetailsResourceUpdate Update the account's billing details
 //
-// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
+// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete. Requires protected:billing — the backend requires a recent second factor for a session and accepts this scope in its place for a token.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3382,7 +3891,7 @@ func (c *Gen) PublicBucketKeysResourceList(ctx context.Context, reqEditors ...Re
 
 // PublicBucketKeysResourceCreateWithBody Create an object storage access key
 //
-// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays that 201 WITHOUT the secret or the key's id — a credential is never held for a replay — so a caller that lost both finds the key in the list and reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here.
+// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays the 201 with the key and without the secret — a credential is never held for a replay — so a caller that lost the response reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here. Requires protected:storage.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3401,7 +3910,7 @@ func (c *Gen) PublicBucketKeysResourceCreateWithBody(ctx context.Context, params
 
 // PublicBucketKeysResourceCreate Create an object storage access key
 //
-// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays that 201 WITHOUT the secret or the key's id — a credential is never held for a replay — so a caller that lost both finds the key in the list and reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here.
+// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays the 201 with the key and without the secret — a credential is never held for a replay — so a caller that lost the response reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here. Requires protected:storage.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3420,7 +3929,7 @@ func (c *Gen) PublicBucketKeysResourceCreate(ctx context.Context, params *Public
 
 // PublicBucketKeysResourceDelete Delete an object storage access key
 //
-// Detaches the key from every bucket, then removes it. The account's master key cannot be deleted — that would orphan every bucket it owns. Returns 204.
+// Detaches the key from every bucket, then removes it. The account's master key cannot be deleted — that would orphan every bucket it owns. Requires protected:storage. Returns 204.
 //
 // Corresponds with DELETE /v1/bucket-keys/{keyId} (the `PublicBucketKeysResourceDelete` operationId).
 func (c *Gen) PublicBucketKeysResourceDelete(ctx context.Context, keyId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3454,7 +3963,7 @@ func (c *Gen) PublicBucketKeysResourceRevealSecret(ctx context.Context, keyId st
 
 // PublicBucketKeysResourceDetach Revoke a key's access to a bucket
 //
-// Rewrites the bucket's policy without the key; the key itself stays in the account. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Returns 204.
+// Rewrites the bucket's policy without the key; the key itself stays in the account. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. Returns 204.
 //
 // Corresponds with DELETE /v1/bucket-keys/{keyId}/buckets/{bucketId} (the `PublicBucketKeysResourceDetach` operationId).
 func (c *Gen) PublicBucketKeysResourceDetach(ctx context.Context, keyId string, bucketId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3471,7 +3980,7 @@ func (c *Gen) PublicBucketKeysResourceDetach(ctx context.Context, keyId string, 
 
 // PublicBucketKeysResourceAttach Grant a key access to a bucket
 //
-// Grants the key's recorded permission on the bucket, and rewrites the bucket's policy to name it. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Returns 204.
+// Grants the key's recorded permission on the bucket, and rewrites the bucket's policy to name it. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. Returns 204.
 //
 // Corresponds with PUT /v1/bucket-keys/{keyId}/buckets/{bucketId} (the `PublicBucketKeysResourceAttach` operationId).
 func (c *Gen) PublicBucketKeysResourceAttach(ctx context.Context, keyId string, bucketId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3503,7 +4012,7 @@ func (c *Gen) PublicBucketsResourceList(ctx context.Context, reqEditors ...Reque
 
 // PublicBucketsResourceOrderWithBody Order a new object storage bucket
 //
-// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires write:storage. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3522,7 +4031,7 @@ func (c *Gen) PublicBucketsResourceOrderWithBody(ctx context.Context, params *Pu
 
 // PublicBucketsResourceOrder Order a new object storage bucket
 //
-// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires write:storage. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3556,7 +4065,7 @@ func (c *Gen) PublicBucketsResourceGet(ctx context.Context, id string, reqEditor
 
 // PublicBucketsResourceDeleteWithBody Delete a bucket and everything in it
 //
-// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when bucket deletion is not enabled in this environment: the gateway renders it as its generic upstream-unavailable, so the response does not distinguish that standing condition from a backend outage — both read as an instruction to retry shortly.
+// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when the control plane is unavailable: the gateway renders it as its generic upstream-unavailable, an instruction to retry shortly.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3575,7 +4084,7 @@ func (c *Gen) PublicBucketsResourceDeleteWithBody(ctx context.Context, id string
 
 // PublicBucketsResourceDelete Delete a bucket and everything in it
 //
-// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when bucket deletion is not enabled in this environment: the gateway renders it as its generic upstream-unavailable, so the response does not distinguish that standing condition from a backend outage — both read as an instruction to retry shortly.
+// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when the control plane is unavailable: the gateway renders it as its generic upstream-unavailable, an instruction to retry shortly.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3626,7 +4135,7 @@ func (c *Gen) PublicBucketsResourceVersioning(ctx context.Context, id string, re
 
 // PublicBucketsResourceSetVersioningWithBody Change a bucket's versioning state
 //
-// Turns versioning on, off or to suspended.Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Reversible, unlike object lock. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
+// Turns versioning on, off or to suspended. Requires protected:storage for every mode. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3645,7 +4154,7 @@ func (c *Gen) PublicBucketsResourceSetVersioningWithBody(ctx context.Context, id
 
 // PublicBucketsResourceSetVersioning Change a bucket's versioning state
 //
-// Turns versioning on, off or to suspended.Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Reversible, unlike object lock. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
+// Turns versioning on, off or to suspended. Requires protected:storage for every mode. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3762,6 +4271,44 @@ func (c *Gen) PublicCardsResourceSetDefault(ctx context.Context, id string, reqE
 	return c.Client.Do(req)
 }
 
+// PublicElevationRequestsResourceRequestWithBody Request to pair this client
+//
+// Registers the secret in the X-CloudAfrica-Elevation header as a pending pairing and returns the page where the token's owner confirms it, with a code to compare. Once confirmed, requests that carry the same header may use the token's protected scopes for the pairing's window. Repeating the call while a request is pending returns the same url and code without an expiry. A client that is already paired gets 200 with paired true and no url: that is an answer, not a failure, so a client can call this first on every start. Only a user API token can pair.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/elevation-requests (the `PublicElevationRequestsResourceRequest` operationId).
+func (c *Gen) PublicElevationRequestsResourceRequestWithBody(ctx context.Context, params *PublicElevationRequestsResourceRequestParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicElevationRequestsResourceRequestRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicElevationRequestsResourceRequest Request to pair this client
+//
+// Registers the secret in the X-CloudAfrica-Elevation header as a pending pairing and returns the page where the token's owner confirms it, with a code to compare. Once confirmed, requests that carry the same header may use the token's protected scopes for the pairing's window. Repeating the call while a request is pending returns the same url and code without an expiry. A client that is already paired gets 200 with paired true and no url: that is an answer, not a failure, so a client can call this first on every start. Only a user API token can pair.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/elevation-requests (the `PublicElevationRequestsResourceRequest` operationId).
+func (c *Gen) PublicElevationRequestsResourceRequest(ctx context.Context, params *PublicElevationRequestsResourceRequestParams, body PublicElevationRequestsResourceRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicElevationRequestsResourceRequestRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PublicInvoicesResourceList List invoices for the account
 //
 // Cursor-paginated, newest first. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page.
@@ -3815,7 +4362,7 @@ func (c *Gen) MeIntrospectionResourceMe(ctx context.Context, reqEditors ...Reque
 
 // PublicMembersResourceList List the account's team members
 //
-// Includes pending invitees, as the portal's Team & Access page does.
+// Includes pending invitees, as the Users section of the portal's Account page does.
 //
 // Corresponds with GET /v1/members (the `PublicMembersResourceList` operationId).
 func (c *Gen) PublicMembersResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3885,9 +4432,43 @@ func (c *Gen) PublicMembersResourceRemove(ctx context.Context, userId string, re
 	return c.Client.Do(req)
 }
 
+// PublicMembersResourceCancelInvitation Cancel a pending invitation
+//
+// Withdraws an invitation that has not been accepted yet. Pending invitations only: 409 means the invitation was already accepted. An accepted member is removed with `DELETE /v1/members/{userId}` (protected:team). `userId` is the id `GET /v1/members` returns.
+//
+// Corresponds with POST /v1/members/{userId}/actions/cancel-invitation (the `PublicMembersResourceCancelInvitation` operationId).
+func (c *Gen) PublicMembersResourceCancelInvitation(ctx context.Context, userId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicMembersResourceCancelInvitationRequest(c.Server, userId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicMembersResourceResendInvitation Resend a pending invitation
+//
+// Sends the invitation again to someone who has not accepted yet. Pending invitations only: 409 means the invitation was already accepted, or the invitee has no identity to send to. An accepted member is removed with `DELETE /v1/members/{userId}` (protected:team). `userId` is the id `GET /v1/members` returns.
+//
+// Corresponds with POST /v1/members/{userId}/actions/resend-invitation (the `PublicMembersResourceResendInvitation` operationId).
+func (c *Gen) PublicMembersResourceResendInvitation(ctx context.Context, userId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicMembersResourceResendInvitationRequest(c.Server, userId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PublicMembersResourceChangeRoleWithBody Change a member's role
 //
-// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
+// `operator` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3906,7 +4487,7 @@ func (c *Gen) PublicMembersResourceChangeRoleWithBody(ctx context.Context, userI
 
 // PublicMembersResourceChangeRole Change a member's role
 //
-// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
+// `operator` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -4144,7 +4725,7 @@ func (c *Gen) PublicProjectsResourceList(ctx context.Context, reqEditors ...Requ
 
 // PublicProjectsResourceCreateWithBody Create a project
 //
-// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. The slug is optional: lowercase letters, digits and hyphens, starting with a letter, ending with a letter or digit, at most 32 characters, default is reserved, derived from the name when omitted, and fixed once created. 409 if the account already has a project with this name (ignoring case) or with this slug. Requires an idempotency key: a retry under the same key returns the first call's project rather than creating a second.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4163,7 +4744,7 @@ func (c *Gen) PublicProjectsResourceCreateWithBody(ctx context.Context, params *
 
 // PublicProjectsResourceCreate Create a project
 //
-// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. The slug is optional: lowercase letters, digits and hyphens, starting with a letter, ending with a letter or digit, at most 32 characters, default is reserved, derived from the name when omitted, and fixed once created. 409 if the account already has a project with this name (ignoring case) or with this slug. Requires an idempotency key: a retry under the same key returns the first call's project rather than creating a second.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -4394,9 +4975,153 @@ func (c *Gen) PublicSshKeysResourceRename(ctx context.Context, id string, body P
 	return c.Client.Do(req)
 }
 
+// PublicSupportTicketsResourceList List the account's support tickets
+//
+// Cursor-paginated, most recently updated first. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page. Filter with `status` (repeatable: open, waiting-on-you, resolved, closed) and `q` (free text). The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.
+//
+// Corresponds with GET /v1/support/tickets (the `PublicSupportTicketsResourceList` operationId).
+func (c *Gen) PublicSupportTicketsResourceList(ctx context.Context, params *PublicSupportTicketsResourceListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicSupportTicketsResourceListRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicSupportTicketsResourceCreateWithBody Raise a support ticket
+//
+// Raises a ticket for the account and answers with the ticket summary; the conversation is read by getting the ticket. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not. Requires an idempotency key: a retry under the same key returns the first call's ticket rather than raising a second.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/support/tickets (the `PublicSupportTicketsResourceCreate` operationId).
+func (c *Gen) PublicSupportTicketsResourceCreateWithBody(ctx context.Context, params *PublicSupportTicketsResourceCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicSupportTicketsResourceCreateRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicSupportTicketsResourceCreate Raise a support ticket
+//
+// Raises a ticket for the account and answers with the ticket summary; the conversation is read by getting the ticket. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not. Requires an idempotency key: a retry under the same key returns the first call's ticket rather than raising a second.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/support/tickets (the `PublicSupportTicketsResourceCreate` operationId).
+func (c *Gen) PublicSupportTicketsResourceCreate(ctx context.Context, params *PublicSupportTicketsResourceCreateParams, body PublicSupportTicketsResourceCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicSupportTicketsResourceCreateRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicSupportTicketsResourceGet Get a support ticket and its conversation
+//
+// The ticket, its original description and its visible conversation, oldest first. The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.
+//
+// Corresponds with GET /v1/support/tickets/{id} (the `PublicSupportTicketsResourceGet` operationId).
+func (c *Gen) PublicSupportTicketsResourceGet(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicSupportTicketsResourceGetRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicSupportTicketsResourceResolve Resolve a support ticket
+//
+// Marks the ticket resolved and answers with the ticket summary. A later reply reopens it.
+//
+// Corresponds with POST /v1/support/tickets/{id}/actions/resolve (the `PublicSupportTicketsResourceResolve` operationId).
+func (c *Gen) PublicSupportTicketsResourceResolve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicSupportTicketsResourceResolveRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicSupportTicketsResourceDownload Download a ticket attachment
+//
+// The attachment's bytes, always served as an opaque download. 404 if the ticket has no such attachment among those the caller can see. The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.
+//
+// Corresponds with GET /v1/support/tickets/{id}/attachments/{attachmentId} (the `PublicSupportTicketsResourceDownload` operationId).
+func (c *Gen) PublicSupportTicketsResourceDownload(ctx context.Context, id string, attachmentId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicSupportTicketsResourceDownloadRequest(c.Server, id, attachmentId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicSupportTicketsResourceReplyWithBody Reply on a support ticket
+//
+// Posts a reply on the ticket and answers with the ticket summary. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/support/tickets/{id}/replies (the `PublicSupportTicketsResourceReply` operationId).
+func (c *Gen) PublicSupportTicketsResourceReplyWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicSupportTicketsResourceReplyRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicSupportTicketsResourceReply Reply on a support ticket
+//
+// Posts a reply on the ticket and answers with the ticket summary. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/support/tickets/{id}/replies (the `PublicSupportTicketsResourceReply` operationId).
+func (c *Gen) PublicSupportTicketsResourceReply(ctx context.Context, id string, body PublicSupportTicketsResourceReplyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicSupportTicketsResourceReplyRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PublicVipsResourceList List the account's virtual IPs
 //
-// One entry per VIP, with its private address, its public overlay address if it has one, and the servers declared to serve it. In the order /v1/ip-addresses lists their first row.
+// One entry per VIP, with its private address, its public overlay address if it has one, and the VMs declared to serve it. In the order /v1/ip-addresses lists their first row.
 //
 // Corresponds with GET /v1/vips (the `PublicVipsResourceList` operationId).
 func (c *Gen) PublicVipsResourceList(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -4430,7 +5155,7 @@ func (c *Gen) PublicVmsResourceList(ctx context.Context, params *PublicVmsResour
 
 // PublicVmsResourceCreateWithBody Create a virtual machine
 //
-// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+// Provisions one VM. Requires write:compute. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4449,7 +5174,7 @@ func (c *Gen) PublicVmsResourceCreateWithBody(ctx context.Context, params *Publi
 
 // PublicVmsResourceCreate Create a virtual machine
 //
-// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+// Provisions one VM. Requires write:compute. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -4500,7 +5225,7 @@ func (c *Gen) PublicVmsResourceGet(ctx context.Context, id string, reqEditors ..
 
 // PublicVmDisksResourceAddDiskWithBody Attach a data disk to a virtual machine
 //
-// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+// Billing-affecting: the new volume raises the VM's disk charge. Requires write:compute. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4519,7 +5244,7 @@ func (c *Gen) PublicVmDisksResourceAddDiskWithBody(ctx context.Context, id strin
 
 // PublicVmDisksResourceAddDisk Attach a data disk to a virtual machine
 //
-// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+// Billing-affecting: the new volume raises the VM's disk charge. Requires write:compute. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -4608,9 +5333,9 @@ func (c *Gen) PublicVmsResourceForceStop(ctx context.Context, id string, reqEdit
 	return c.Client.Do(req)
 }
 
-// PublicVmsResourceReboot Reboot a virtual machine
+// PublicVmsResourceReboot Restart a virtual machine
 //
-// Asks the guest OS to reboot. Asynchronous: returns 202 with the operation to poll.
+// Shuts the virtual machine down and starts it again. Asynchronous: returns 202 with the operation to poll.
 //
 // Corresponds with POST /v1/vms/{id}/actions/reboot (the `PublicVmsResourceReboot` operationId).
 func (c *Gen) PublicVmsResourceReboot(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -4627,7 +5352,7 @@ func (c *Gen) PublicVmsResourceReboot(ctx context.Context, id string, reqEditors
 
 // PublicVmsResourceRenameWithBody Rename a virtual machine
 //
-// Requires protected:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4646,7 +5371,7 @@ func (c *Gen) PublicVmsResourceRenameWithBody(ctx context.Context, id string, co
 
 // PublicVmsResourceRename Rename a virtual machine
 //
-// Requires protected:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -4665,7 +5390,7 @@ func (c *Gen) PublicVmsResourceRename(ctx context.Context, id string, body Publi
 
 // PublicVmsResourceResizeWithBody Resize a virtual machine
 //
-// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting, and requires protected:compute because the endpoint carries step-up. Asynchronous: returns 202 with the operation to poll at Location.
+// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4684,7 +5409,7 @@ func (c *Gen) PublicVmsResourceResizeWithBody(ctx context.Context, id string, co
 
 // PublicVmsResourceResize Resize a virtual machine
 //
-// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting, and requires protected:compute because the endpoint carries step-up. Asynchronous: returns 202 with the operation to poll at Location.
+// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -4883,7 +5608,7 @@ func (c *Gen) PublicVmBackupPolicyResourcePreviewBackupRotation(ctx context.Cont
 	return c.Client.Do(req)
 }
 
-// PublicVmBackupsResourceBackups List a virtual machine's backup snapshots
+// PublicVmBackupsResourceBackups List a virtual machine's backups
 //
 // Newest first.
 //
@@ -4919,7 +5644,7 @@ func (c *Gen) PublicVmBackupsResourceForgetBackup(ctx context.Context, id string
 
 // PublicVmBackupsResourceRestoreToNewVmWithBody Restore a backup onto a new virtual machine
 //
-// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold write:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4938,7 +5663,7 @@ func (c *Gen) PublicVmBackupsResourceRestoreToNewVmWithBody(ctx context.Context,
 
 // PublicVmBackupsResourceRestoreToNewVm Restore a backup onto a new virtual machine
 //
-// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold write:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5078,6 +5803,44 @@ func (c *Gen) PublicVmFirewallRulesResourceAddFirewallRule(ctx context.Context, 
 	return c.Client.Do(req)
 }
 
+// PublicVmFirewallRulesResourceRemoveFirewallRulesWithBody Remove several firewall rules from a virtual machine
+//
+// Removes the rules in one operation. Rule ids not found on the VM are ignored. A failed operation may have removed some of the rules, so list them again. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/vms/{id}/firewall-rules/actions/remove (the `PublicVmFirewallRulesResourceRemoveFirewallRules` operationId).
+func (c *Gen) PublicVmFirewallRulesResourceRemoveFirewallRulesWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmFirewallRulesResourceRemoveFirewallRulesRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVmFirewallRulesResourceRemoveFirewallRules Remove several firewall rules from a virtual machine
+//
+// Removes the rules in one operation. Rule ids not found on the VM are ignored. A failed operation may have removed some of the rules, so list them again. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/vms/{id}/firewall-rules/actions/remove (the `PublicVmFirewallRulesResourceRemoveFirewallRules` operationId).
+func (c *Gen) PublicVmFirewallRulesResourceRemoveFirewallRules(ctx context.Context, id string, body PublicVmFirewallRulesResourceRemoveFirewallRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVmFirewallRulesResourceRemoveFirewallRulesRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PublicVmFirewallRulesResourceRemoveFirewallRule Remove a firewall rule from a virtual machine
 //
 // Asynchronous: returns 202 with the operation to poll at Location.
@@ -5150,7 +5913,7 @@ func (c *Gen) PublicVmDisksResourceListNetworkInterfaces(ctx context.Context, id
 
 // PublicVmDisksResourceAttachNetworkInterfaceWithBody Attach a network interface to a virtual machine
 //
-// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown VM or VPC.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5169,7 +5932,7 @@ func (c *Gen) PublicVmDisksResourceAttachNetworkInterfaceWithBody(ctx context.Co
 
 // PublicVmDisksResourceAttachNetworkInterface Attach a network interface to a virtual machine
 //
-// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown VM or VPC.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5205,7 +5968,7 @@ func (c *Gen) PublicVmDisksResourceDetachNetworkInterface(ctx context.Context, i
 
 // PublicVmPrivateIpsResourcePrivateIps List the private IP addresses leased to a virtual machine
 //
-// One entry per lease, across all of the server's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.
+// One entry per lease, across all of the VM's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.
 //
 // Corresponds with GET /v1/vms/{id}/private-ips (the `PublicVmPrivateIpsResourcePrivateIps` operationId).
 func (c *Gen) PublicVmPrivateIpsResourcePrivateIps(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5222,7 +5985,7 @@ func (c *Gen) PublicVmPrivateIpsResourcePrivateIps(ctx context.Context, id strin
 
 // PublicVmPrivateIpsResourceAddPrivateIpWithBody Add a private IP address to a virtual machine's network interface
 //
-// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires write:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown VM or interface.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5241,7 +6004,7 @@ func (c *Gen) PublicVmPrivateIpsResourceAddPrivateIpWithBody(ctx context.Context
 
 // PublicVmPrivateIpsResourceAddPrivateIp Add a private IP address to a virtual machine's network interface
 //
-// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires write:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown VM or interface.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5292,7 +6055,7 @@ func (c *Gen) PublicVmPublicIpsResourcePublicIps(ctx context.Context, id string,
 
 // PublicVmPublicIpsResourceAttachPublicIp Attach a public IP to a virtual machine
 //
-// Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the server's public-IP cap (the PUBLIC_IPS_PER_VM key) or the account's (the PUBLIC_IP key), and with a transitional 409 while THIS SERVER already has an attach in flight — the guard is keyed on the server, so a concurrent attach on another of the account's VMs is not refused.
+// Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the VM's public-IP cap (the PUBLIC_IPS_PER_VM key) or the account's (the PUBLIC_IP key), and with a transitional 409 while THIS VM already has an attach in flight — the guard is keyed on the VM, so a concurrent attach on another of the account's VMs is not refused.
 //
 // Corresponds with POST /v1/vms/{id}/public-ips (the `PublicVmPublicIpsResourceAttachPublicIp` operationId).
 func (c *Gen) PublicVmPublicIpsResourceAttachPublicIp(ctx context.Context, id string, params *PublicVmPublicIpsResourceAttachPublicIpParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5309,7 +6072,7 @@ func (c *Gen) PublicVmPublicIpsResourceAttachPublicIp(ctx context.Context, id st
 
 // PublicVmPublicIpsResourceDetachPublicIp Detach a public IP from a virtual machine
 //
-// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location. Refuses with a transitional 409 while THAT ADDRESS already has a release in flight — keyed on the address, not the server.
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location. Refuses with a transitional 409 while THAT ADDRESS already has a release in flight — keyed on the address, not the VM.
 //
 // Corresponds with DELETE /v1/vms/{id}/public-ips/{publicIpId} (the `PublicVmPublicIpsResourceDetachPublicIp` operationId).
 func (c *Gen) PublicVmPublicIpsResourceDetachPublicIp(ctx context.Context, id string, publicIpId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5390,7 +6153,7 @@ func (c *Gen) PublicVpcsResourceList(ctx context.Context, reqEditors ...RequestE
 
 // PublicVpcsResourceCreateWithBody Create a VPC
 //
-// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+// Creates one VPC, owned by this token's account. Requires write:network. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5409,7 +6172,7 @@ func (c *Gen) PublicVpcsResourceCreateWithBody(ctx context.Context, params *Publ
 
 // PublicVpcsResourceCreate Create a VPC
 //
-// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+// Creates one VPC, owned by this token's account. Requires write:network. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5428,7 +6191,7 @@ func (c *Gen) PublicVpcsResourceCreate(ctx context.Context, params *PublicVpcsRe
 
 // PublicVpcsResourceDelete Delete a VPC
 //
-// Retracts the VPC and returns its range to the pool. Irreversible. Requires protected:network. Synchronous: returns 204. Refuses with 409 while a server still holds a lease on its private network. The backend's typed blocker list is not forwarded, and its body carries no detail for the gateway to read, so the 409 names neither the servers nor how many: the detail is this API's generic conflict sentence.
+// Retracts the VPC and returns its range to the pool. Irreversible. Requires protected:network. Synchronous: returns 204. Refuses with 409 while a VM still holds a lease on its private network. The backend's typed blocker list is not forwarded, and its body carries no detail for the gateway to read, so the 409 names neither the VMs nor how many: the detail is this API's generic conflict sentence.
 //
 // Corresponds with DELETE /v1/vpcs/{id} (the `PublicVpcsResourceDelete` operationId).
 func (c *Gen) PublicVpcsResourceDelete(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5460,7 +6223,7 @@ func (c *Gen) PublicVpcsResourceGet(ctx context.Context, id string, reqEditors .
 
 // PublicVpcsResourceRenameWithBody Rename a VPC
 //
-// Changes the display name only; the id, range and attached servers are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
+// Changes the display name only; the id, range and attached VMs are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5479,7 +6242,7 @@ func (c *Gen) PublicVpcsResourceRenameWithBody(ctx context.Context, id string, c
 
 // PublicVpcsResourceRename Rename a VPC
 //
-// Changes the display name only; the id, range and attached servers are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
+// Changes the display name only; the id, range and attached VMs are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5513,7 +6276,7 @@ func (c *Gen) PublicVpcsResourceFirewallRules(ctx context.Context, id string, re
 
 // PublicVipFirewallRulesResourceVipFirewallRules List firewall rules that apply to a VIP
 //
-// The rules addressed to the VIP's public IP that name no server.
+// The rules addressed to the VIP's public IP that name no VM.
 //
 // Corresponds with GET /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceVipFirewallRules` operationId).
 func (c *Gen) PublicVipFirewallRulesResourceVipFirewallRules(ctx context.Context, id string, vipId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5530,7 +6293,7 @@ func (c *Gen) PublicVipFirewallRulesResourceVipFirewallRules(ctx context.Context
 
 // PublicVipFirewallRulesResourceAddVipFirewallRuleWithBody Add a firewall rule to a VIP
 //
-// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5549,7 +6312,7 @@ func (c *Gen) PublicVipFirewallRulesResourceAddVipFirewallRuleWithBody(ctx conte
 
 // PublicVipFirewallRulesResourceAddVipFirewallRule Add a firewall rule to a VIP
 //
-// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5566,9 +6329,47 @@ func (c *Gen) PublicVipFirewallRulesResourceAddVipFirewallRule(ctx context.Conte
 	return c.Client.Do(req)
 }
 
+// PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithBody Remove several firewall rules from a VIP
+//
+// Requires write:network. Removes the rules in one operation. Rule ids not found on the VIP are ignored. A failed operation may have removed some of the rules, so list them again. A removed rule may still be listed until the edge applies the removal; sending it again is safe. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/actions/remove (the `PublicVipFirewallRulesResourceRemoveVipFirewallRules` operationId).
+func (c *Gen) PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithBody(ctx context.Context, id string, vipId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVipFirewallRulesResourceRemoveVipFirewallRulesRequestWithBody(c.Server, id, vipId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PublicVipFirewallRulesResourceRemoveVipFirewallRules Remove several firewall rules from a VIP
+//
+// Requires write:network. Removes the rules in one operation. Rule ids not found on the VIP are ignored. A failed operation may have removed some of the rules, so list them again. A removed rule may still be listed until the edge applies the removal; sending it again is safe. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/actions/remove (the `PublicVipFirewallRulesResourceRemoveVipFirewallRules` operationId).
+func (c *Gen) PublicVipFirewallRulesResourceRemoveVipFirewallRules(ctx context.Context, id string, vipId string, body PublicVipFirewallRulesResourceRemoveVipFirewallRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPublicVipFirewallRulesResourceRemoveVipFirewallRulesRequest(c.Server, id, vipId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PublicVipFirewallRulesResourceRemoveVipFirewallRule Remove a firewall rule from a VIP
 //
-// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Corresponds with DELETE /v1/vpcs/{id}/vips/{vipId}/firewall-rules/{ruleId} (the `PublicVipFirewallRulesResourceRemoveVipFirewallRule` operationId).
 func (c *Gen) PublicVipFirewallRulesResourceRemoveVipFirewallRule(ctx context.Context, id string, vipId string, ruleId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5585,7 +6386,7 @@ func (c *Gen) PublicVipFirewallRulesResourceRemoveVipFirewallRule(ctx context.Co
 
 // PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBody Set the description of a VIP firewall rule
 //
-// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5604,7 +6405,7 @@ func (c *Gen) PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBod
 
 // PublicVipFirewallRulesResourceSetVipFirewallRuleDescription Set the description of a VIP firewall rule
 //
-// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5794,6 +6595,33 @@ func NewPublicActivityResourceListRequest(server string, params *PublicActivityR
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
 		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicBackupPoliciesResourceListRequest constructs an http.Request for the PublicBackupPoliciesResourceList method
+func NewPublicBackupPoliciesResourceListRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/backup-policies")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -6702,6 +7530,59 @@ func NewPublicCardsResourceSetDefaultRequest(server string, id string) (*http.Re
 	return req, nil
 }
 
+// NewPublicElevationRequestsResourceRequestRequest calls the generic PublicElevationRequestsResourceRequest builder with application/json body
+func NewPublicElevationRequestsResourceRequestRequest(server string, params *PublicElevationRequestsResourceRequestParams, body PublicElevationRequestsResourceRequestJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublicElevationRequestsResourceRequestRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewPublicElevationRequestsResourceRequestRequestWithBody constructs an http.Request for the PublicElevationRequestsResourceRequest method, with any body, and a specified content type
+func NewPublicElevationRequestsResourceRequestRequestWithBody(server string, params *PublicElevationRequestsResourceRequestParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/elevation-requests")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-CloudAfrica-Elevation", params.XCloudAfricaElevation, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("X-CloudAfrica-Elevation", headerParam0)
+
+	}
+
+	return req, nil
+}
+
 // NewPublicInvoicesResourceListRequest constructs an http.Request for the PublicInvoicesResourceList method
 func NewPublicInvoicesResourceListRequest(server string, params *PublicInvoicesResourceListParams) (*http.Request, error) {
 	var err error
@@ -6916,6 +7797,74 @@ func NewPublicMembersResourceRemoveRequest(server string, userId string) (*http.
 	}
 
 	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicMembersResourceCancelInvitationRequest constructs an http.Request for the PublicMembersResourceCancelInvitation method
+func NewPublicMembersResourceCancelInvitationRequest(server string, userId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "userId", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/members/%s/actions/cancel-invitation", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicMembersResourceResendInvitationRequest constructs an http.Request for the PublicMembersResourceResendInvitation method
+func NewPublicMembersResourceResendInvitationRequest(server string, userId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "userId", userId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/members/%s/actions/resend-invitation", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -7854,6 +8803,305 @@ func NewPublicSshKeysResourceRenameRequestWithBody(server string, id string, con
 	}
 
 	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPublicSupportTicketsResourceListRequest constructs an http.Request for the PublicSupportTicketsResourceList method
+func NewPublicSupportTicketsResourceListRequest(server string, params *PublicSupportTicketsResourceListParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/support/tickets")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: "int32"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Q != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "q", *params.Q, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "status", *params.Status, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicSupportTicketsResourceCreateRequest calls the generic PublicSupportTicketsResourceCreate builder with application/json body
+func NewPublicSupportTicketsResourceCreateRequest(server string, params *PublicSupportTicketsResourceCreateParams, body PublicSupportTicketsResourceCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublicSupportTicketsResourceCreateRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewPublicSupportTicketsResourceCreateRequestWithBody constructs an http.Request for the PublicSupportTicketsResourceCreate method, with any body, and a specified content type
+func NewPublicSupportTicketsResourceCreateRequestWithBody(server string, params *PublicSupportTicketsResourceCreateParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/support/tickets")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		var headerParam0 string
+
+		headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Idempotency-Key", params.IdempotencyKey, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+		if err != nil {
+			return nil, err
+		}
+
+		req.Header.Set("Idempotency-Key", headerParam0)
+
+	}
+
+	return req, nil
+}
+
+// NewPublicSupportTicketsResourceGetRequest constructs an http.Request for the PublicSupportTicketsResourceGet method
+func NewPublicSupportTicketsResourceGetRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/support/tickets/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicSupportTicketsResourceResolveRequest constructs an http.Request for the PublicSupportTicketsResourceResolve method
+func NewPublicSupportTicketsResourceResolveRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/support/tickets/%s/actions/resolve", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicSupportTicketsResourceDownloadRequest constructs an http.Request for the PublicSupportTicketsResourceDownload method
+func NewPublicSupportTicketsResourceDownloadRequest(server string, id string, attachmentId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "attachmentId", attachmentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/support/tickets/%s/attachments/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPublicSupportTicketsResourceReplyRequest calls the generic PublicSupportTicketsResourceReply builder with application/json body
+func NewPublicSupportTicketsResourceReplyRequest(server string, id string, body PublicSupportTicketsResourceReplyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublicSupportTicketsResourceReplyRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewPublicSupportTicketsResourceReplyRequestWithBody constructs an http.Request for the PublicSupportTicketsResourceReply method, with any body, and a specified content type
+func NewPublicSupportTicketsResourceReplyRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/support/tickets/%s/replies", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -9075,6 +10323,53 @@ func NewPublicVmFirewallRulesResourceAddFirewallRuleRequestWithBody(server strin
 	return req, nil
 }
 
+// NewPublicVmFirewallRulesResourceRemoveFirewallRulesRequest calls the generic PublicVmFirewallRulesResourceRemoveFirewallRules builder with application/json body
+func NewPublicVmFirewallRulesResourceRemoveFirewallRulesRequest(server string, id string, body PublicVmFirewallRulesResourceRemoveFirewallRulesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublicVmFirewallRulesResourceRemoveFirewallRulesRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewPublicVmFirewallRulesResourceRemoveFirewallRulesRequestWithBody constructs an http.Request for the PublicVmFirewallRulesResourceRemoveFirewallRules method, with any body, and a specified content type
+func NewPublicVmFirewallRulesResourceRemoveFirewallRulesRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vms/%s/firewall-rules/actions/remove", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewPublicVmFirewallRulesResourceRemoveFirewallRuleRequest constructs an http.Request for the PublicVmFirewallRulesResourceRemoveFirewallRule method
 func NewPublicVmFirewallRulesResourceRemoveFirewallRuleRequest(server string, id string, ruleId string) (*http.Request, error) {
 	var err error
@@ -10002,6 +11297,60 @@ func NewPublicVipFirewallRulesResourceAddVipFirewallRuleRequestWithBody(server s
 	return req, nil
 }
 
+// NewPublicVipFirewallRulesResourceRemoveVipFirewallRulesRequest calls the generic PublicVipFirewallRulesResourceRemoveVipFirewallRules builder with application/json body
+func NewPublicVipFirewallRulesResourceRemoveVipFirewallRulesRequest(server string, id string, vipId string, body PublicVipFirewallRulesResourceRemoveVipFirewallRulesJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPublicVipFirewallRulesResourceRemoveVipFirewallRulesRequestWithBody(server, id, vipId, "application/json", bodyReader)
+}
+
+// NewPublicVipFirewallRulesResourceRemoveVipFirewallRulesRequestWithBody constructs an http.Request for the PublicVipFirewallRulesResourceRemoveVipFirewallRules method, with any body, and a specified content type
+func NewPublicVipFirewallRulesResourceRemoveVipFirewallRulesRequestWithBody(server string, id string, vipId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "vipId", vipId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/vpcs/%s/vips/%s/firewall-rules/actions/remove", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewPublicVipFirewallRulesResourceRemoveVipFirewallRuleRequest constructs an http.Request for the PublicVipFirewallRulesResourceRemoveVipFirewallRule method
 func NewPublicVipFirewallRulesResourceRemoveVipFirewallRuleRequest(server string, id string, vipId string, ruleId string) (*http.Request, error) {
 	var err error
@@ -10184,12 +11533,21 @@ type ClientWithResponsesInterface interface {
 
 	// PublicActivityResourceListWithResponse List activity
 	//
-	// Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names. Readable by any token of the account; it needs no scope of its own.
+	// Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names, or "Service token" for an account service token. Readable by any token of the account; it needs no scope of its own.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /v1/activity (the `PublicActivityResourceList` operationId).
 	PublicActivityResourceListWithResponse(ctx context.Context, params *PublicActivityResourceListParams, reqEditors ...RequestEditorFn) (*PublicActivityResourceListResponse, error)
+
+	// PublicBackupPoliciesResourceListWithResponse List the account's backup policies
+	//
+	// Each live virtual machine's backup policy, tagged with the VM's id. Only live VMs are listed: a deleted VM's policy is not, though /v1/vms/{id}/backup-policy still answers it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/backup-policies (the `PublicBackupPoliciesResourceList` operationId).
+	PublicBackupPoliciesResourceListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PublicBackupPoliciesResourceListResponse, error)
 
 	// PublicBackupWindowsResourceListWithResponse The backup window catalogue
 	//
@@ -10202,7 +11560,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBillingResourceGetAccrualWithResponse Get the account's month-to-date accrual
 	//
-	// A reading from the usage ledger, not an invoice. Optionally as-of a past instant; the window is always clamped to the meter's coverage frontier.
+	// A reading from the usage ledger, not an invoice: one total for the whole account across every billed resource type (VMs, backups, buckets, VPCs), never for one type. `total` is in rands. Optionally as-of a past instant; the window is always clamped to the meter's coverage frontier.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -10225,7 +11583,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBillingDetailsResourceUpdateWithBodyWithResponse Update the account's billing details
 	//
-	// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
+	// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete. Requires protected:billing — the backend requires a recent second factor for a session and accepts this scope in its place for a token.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10234,7 +11592,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBillingDetailsResourceUpdateWithResponse Update the account's billing details
 	//
-	// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
+	// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete. Requires protected:billing — the backend requires a recent second factor for a session and accepts this scope in its place for a token.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10252,7 +11610,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketKeysResourceCreateWithBodyWithResponse Create an object storage access key
 	//
-	// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays that 201 WITHOUT the secret or the key's id — a credential is never held for a replay — so a caller that lost both finds the key in the list and reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here.
+	// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays the 201 with the key and without the secret — a credential is never held for a replay — so a caller that lost the response reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here. Requires protected:storage.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10261,7 +11619,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketKeysResourceCreateWithResponse Create an object storage access key
 	//
-	// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays that 201 WITHOUT the secret or the key's id — a credential is never held for a replay — so a caller that lost both finds the key in the list and reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here.
+	// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays the 201 with the key and without the secret — a credential is never held for a replay — so a caller that lost the response reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here. Requires protected:storage.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10270,7 +11628,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketKeysResourceDeleteWithResponse Delete an object storage access key
 	//
-	// Detaches the key from every bucket, then removes it. The account's master key cannot be deleted — that would orphan every bucket it owns. Returns 204.
+	// Detaches the key from every bucket, then removes it. The account's master key cannot be deleted — that would orphan every bucket it owns. Requires protected:storage. Returns 204.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -10288,7 +11646,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketKeysResourceDetachWithResponse Revoke a key's access to a bucket
 	//
-	// Rewrites the bucket's policy without the key; the key itself stays in the account. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Returns 204.
+	// Rewrites the bucket's policy without the key; the key itself stays in the account. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. Returns 204.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -10297,7 +11655,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketKeysResourceAttachWithResponse Grant a key access to a bucket
 	//
-	// Grants the key's recorded permission on the bucket, and rewrites the bucket's policy to name it. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Returns 204.
+	// Grants the key's recorded permission on the bucket, and rewrites the bucket's policy to name it. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. Returns 204.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -10313,7 +11671,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketsResourceOrderWithBodyWithResponse Order a new object storage bucket
 	//
-	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires write:storage. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10322,7 +11680,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketsResourceOrderWithResponse Order a new object storage bucket
 	//
-	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+	// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires write:storage. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10338,7 +11696,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketsResourceDeleteWithBodyWithResponse Delete a bucket and everything in it
 	//
-	// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when bucket deletion is not enabled in this environment: the gateway renders it as its generic upstream-unavailable, so the response does not distinguish that standing condition from a backend outage — both read as an instruction to retry shortly.
+	// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when the control plane is unavailable: the gateway renders it as its generic upstream-unavailable, an instruction to retry shortly.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10347,7 +11705,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketsResourceDeleteWithResponse Delete a bucket and everything in it
 	//
-	// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when bucket deletion is not enabled in this environment: the gateway renders it as its generic upstream-unavailable, so the response does not distinguish that standing condition from a backend outage — both read as an instruction to retry shortly.
+	// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when the control plane is unavailable: the gateway renders it as its generic upstream-unavailable, an instruction to retry shortly.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10372,7 +11730,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketsResourceSetVersioningWithBodyWithResponse Change a bucket's versioning state
 	//
-	// Turns versioning on, off or to suspended.Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Reversible, unlike object lock. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
+	// Turns versioning on, off or to suspended. Requires protected:storage for every mode. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10381,7 +11739,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicBucketsResourceSetVersioningWithResponse Change a bucket's versioning state
 	//
-	// Turns versioning on, off or to suspended.Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Reversible, unlike object lock. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
+	// Turns versioning on, off or to suspended. Requires protected:storage for every mode. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10440,6 +11798,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/cards/{id}/actions/set-default (the `PublicCardsResourceSetDefault` operationId).
 	PublicCardsResourceSetDefaultWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicCardsResourceSetDefaultResponse, error)
 
+	// PublicElevationRequestsResourceRequestWithBodyWithResponse Request to pair this client
+	//
+	// Registers the secret in the X-CloudAfrica-Elevation header as a pending pairing and returns the page where the token's owner confirms it, with a code to compare. Once confirmed, requests that carry the same header may use the token's protected scopes for the pairing's window. Repeating the call while a request is pending returns the same url and code without an expiry. A client that is already paired gets 200 with paired true and no url: that is an answer, not a failure, so a client can call this first on every start. Only a user API token can pair.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/elevation-requests (the `PublicElevationRequestsResourceRequest` operationId).
+	PublicElevationRequestsResourceRequestWithBodyWithResponse(ctx context.Context, params *PublicElevationRequestsResourceRequestParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicElevationRequestsResourceRequestResponse, error)
+
+	// PublicElevationRequestsResourceRequestWithResponse Request to pair this client
+	//
+	// Registers the secret in the X-CloudAfrica-Elevation header as a pending pairing and returns the page where the token's owner confirms it, with a code to compare. Once confirmed, requests that carry the same header may use the token's protected scopes for the pairing's window. Repeating the call while a request is pending returns the same url and code without an expiry. A client that is already paired gets 200 with paired true and no url: that is an answer, not a failure, so a client can call this first on every start. Only a user API token can pair.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/elevation-requests (the `PublicElevationRequestsResourceRequest` operationId).
+	PublicElevationRequestsResourceRequestWithResponse(ctx context.Context, params *PublicElevationRequestsResourceRequestParams, body PublicElevationRequestsResourceRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicElevationRequestsResourceRequestResponse, error)
+
 	// PublicInvoicesResourceListWithResponse List invoices for the account
 	//
 	// Cursor-paginated, newest first. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page.
@@ -10469,7 +11845,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicMembersResourceListWithResponse List the account's team members
 	//
-	// Includes pending invitees, as the portal's Team & Access page does.
+	// Includes pending invitees, as the Users section of the portal's Account page does.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -10503,9 +11879,27 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with DELETE /v1/members/{userId} (the `PublicMembersResourceRemove` operationId).
 	PublicMembersResourceRemoveWithResponse(ctx context.Context, userId string, reqEditors ...RequestEditorFn) (*PublicMembersResourceRemoveResponse, error)
 
+	// PublicMembersResourceCancelInvitationWithResponse Cancel a pending invitation
+	//
+	// Withdraws an invitation that has not been accepted yet. Pending invitations only: 409 means the invitation was already accepted. An accepted member is removed with `DELETE /v1/members/{userId}` (protected:team). `userId` is the id `GET /v1/members` returns.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/members/{userId}/actions/cancel-invitation (the `PublicMembersResourceCancelInvitation` operationId).
+	PublicMembersResourceCancelInvitationWithResponse(ctx context.Context, userId string, reqEditors ...RequestEditorFn) (*PublicMembersResourceCancelInvitationResponse, error)
+
+	// PublicMembersResourceResendInvitationWithResponse Resend a pending invitation
+	//
+	// Sends the invitation again to someone who has not accepted yet. Pending invitations only: 409 means the invitation was already accepted, or the invitee has no identity to send to. An accepted member is removed with `DELETE /v1/members/{userId}` (protected:team). `userId` is the id `GET /v1/members` returns.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/members/{userId}/actions/resend-invitation (the `PublicMembersResourceResendInvitation` operationId).
+	PublicMembersResourceResendInvitationWithResponse(ctx context.Context, userId string, reqEditors ...RequestEditorFn) (*PublicMembersResourceResendInvitationResponse, error)
+
 	// PublicMembersResourceChangeRoleWithBodyWithResponse Change a member's role
 	//
-	// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
+	// `operator` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10514,7 +11908,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicMembersResourceChangeRoleWithResponse Change a member's role
 	//
-	// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
+	// `operator` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10634,7 +12028,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicProjectsResourceCreateWithBodyWithResponse Create a project
 	//
-	// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+	// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. The slug is optional: lowercase letters, digits and hyphens, starting with a letter, ending with a letter or digit, at most 32 characters, default is reserved, derived from the name when omitted, and fixed once created. 409 if the account already has a project with this name (ignoring case) or with this slug. Requires an idempotency key: a retry under the same key returns the first call's project rather than creating a second.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10643,7 +12037,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicProjectsResourceCreateWithResponse Create a project
 	//
-	// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+	// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. The slug is optional: lowercase letters, digits and hyphens, starting with a letter, ending with a letter or digit, at most 32 characters, default is reserved, derived from the name when omitted, and fixed once created. 409 if the account already has a project with this name (ignoring case) or with this slug. Requires an idempotency key: a retry under the same key returns the first call's project rather than creating a second.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10756,9 +12150,81 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /v1/ssh-keys/{id} (the `PublicSshKeysResourceRename` operationId).
 	PublicSshKeysResourceRenameWithResponse(ctx context.Context, id string, body PublicSshKeysResourceRenameJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicSshKeysResourceRenameResponse, error)
 
+	// PublicSupportTicketsResourceListWithResponse List the account's support tickets
+	//
+	// Cursor-paginated, most recently updated first. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page. Filter with `status` (repeatable: open, waiting-on-you, resolved, closed) and `q` (free text). The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/support/tickets (the `PublicSupportTicketsResourceList` operationId).
+	PublicSupportTicketsResourceListWithResponse(ctx context.Context, params *PublicSupportTicketsResourceListParams, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceListResponse, error)
+
+	// PublicSupportTicketsResourceCreateWithBodyWithResponse Raise a support ticket
+	//
+	// Raises a ticket for the account and answers with the ticket summary; the conversation is read by getting the ticket. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not. Requires an idempotency key: a retry under the same key returns the first call's ticket rather than raising a second.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/support/tickets (the `PublicSupportTicketsResourceCreate` operationId).
+	PublicSupportTicketsResourceCreateWithBodyWithResponse(ctx context.Context, params *PublicSupportTicketsResourceCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceCreateResponse, error)
+
+	// PublicSupportTicketsResourceCreateWithResponse Raise a support ticket
+	//
+	// Raises a ticket for the account and answers with the ticket summary; the conversation is read by getting the ticket. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not. Requires an idempotency key: a retry under the same key returns the first call's ticket rather than raising a second.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/support/tickets (the `PublicSupportTicketsResourceCreate` operationId).
+	PublicSupportTicketsResourceCreateWithResponse(ctx context.Context, params *PublicSupportTicketsResourceCreateParams, body PublicSupportTicketsResourceCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceCreateResponse, error)
+
+	// PublicSupportTicketsResourceGetWithResponse Get a support ticket and its conversation
+	//
+	// The ticket, its original description and its visible conversation, oldest first. The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/support/tickets/{id} (the `PublicSupportTicketsResourceGet` operationId).
+	PublicSupportTicketsResourceGetWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceGetResponse, error)
+
+	// PublicSupportTicketsResourceResolveWithResponse Resolve a support ticket
+	//
+	// Marks the ticket resolved and answers with the ticket summary. A later reply reopens it.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/support/tickets/{id}/actions/resolve (the `PublicSupportTicketsResourceResolve` operationId).
+	PublicSupportTicketsResourceResolveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceResolveResponse, error)
+
+	// PublicSupportTicketsResourceDownloadWithResponse Download a ticket attachment
+	//
+	// The attachment's bytes, always served as an opaque download. 404 if the ticket has no such attachment among those the caller can see. The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/support/tickets/{id}/attachments/{attachmentId} (the `PublicSupportTicketsResourceDownload` operationId).
+	PublicSupportTicketsResourceDownloadWithResponse(ctx context.Context, id string, attachmentId string, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceDownloadResponse, error)
+
+	// PublicSupportTicketsResourceReplyWithBodyWithResponse Reply on a support ticket
+	//
+	// Posts a reply on the ticket and answers with the ticket summary. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/support/tickets/{id}/replies (the `PublicSupportTicketsResourceReply` operationId).
+	PublicSupportTicketsResourceReplyWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceReplyResponse, error)
+
+	// PublicSupportTicketsResourceReplyWithResponse Reply on a support ticket
+	//
+	// Posts a reply on the ticket and answers with the ticket summary. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/support/tickets/{id}/replies (the `PublicSupportTicketsResourceReply` operationId).
+	PublicSupportTicketsResourceReplyWithResponse(ctx context.Context, id string, body PublicSupportTicketsResourceReplyJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceReplyResponse, error)
+
 	// PublicVipsResourceListWithResponse List the account's virtual IPs
 	//
-	// One entry per VIP, with its private address, its public overlay address if it has one, and the servers declared to serve it. In the order /v1/ip-addresses lists their first row.
+	// One entry per VIP, with its private address, its public overlay address if it has one, and the VMs declared to serve it. In the order /v1/ip-addresses lists their first row.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -10776,7 +12242,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmsResourceCreateWithBodyWithResponse Create a virtual machine
 	//
-	// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+	// Provisions one VM. Requires write:compute. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10785,7 +12251,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmsResourceCreateWithResponse Create a virtual machine
 	//
-	// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+	// Provisions one VM. Requires write:compute. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10810,7 +12276,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmDisksResourceAddDiskWithBodyWithResponse Attach a data disk to a virtual machine
 	//
-	// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+	// Billing-affecting: the new volume raises the VM's disk charge. Requires write:compute. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10819,7 +12285,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmDisksResourceAddDiskWithResponse Attach a data disk to a virtual machine
 	//
-	// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+	// Billing-affecting: the new volume raises the VM's disk charge. Requires write:compute. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10862,9 +12328,9 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/vms/{id}/actions/force-stop (the `PublicVmsResourceForceStop` operationId).
 	PublicVmsResourceForceStopWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicVmsResourceForceStopResponse, error)
 
-	// PublicVmsResourceRebootWithResponse Reboot a virtual machine
+	// PublicVmsResourceRebootWithResponse Restart a virtual machine
 	//
-	// Asks the guest OS to reboot. Asynchronous: returns 202 with the operation to poll.
+	// Shuts the virtual machine down and starts it again. Asynchronous: returns 202 with the operation to poll.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -10873,7 +12339,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmsResourceRenameWithBodyWithResponse Rename a virtual machine
 	//
-	// Requires protected:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10882,7 +12348,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmsResourceRenameWithResponse Rename a virtual machine
 	//
-	// Requires protected:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10891,7 +12357,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmsResourceResizeWithBodyWithResponse Resize a virtual machine
 	//
-	// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting, and requires protected:compute because the endpoint carries step-up. Asynchronous: returns 202 with the operation to poll at Location.
+	// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10900,7 +12366,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmsResourceResizeWithResponse Resize a virtual machine
 	//
-	// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting, and requires protected:compute because the endpoint carries step-up. Asynchronous: returns 202 with the operation to poll at Location.
+	// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10997,7 +12463,7 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/vms/{id}/backup-policy/rotation-preview (the `PublicVmBackupPolicyResourcePreviewBackupRotation` operationId).
 	PublicVmBackupPolicyResourcePreviewBackupRotationWithResponse(ctx context.Context, id string, body PublicVmBackupPolicyResourcePreviewBackupRotationJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVmBackupPolicyResourcePreviewBackupRotationResponse, error)
 
-	// PublicVmBackupsResourceBackupsWithResponse List a virtual machine's backup snapshots
+	// PublicVmBackupsResourceBackupsWithResponse List a virtual machine's backups
 	//
 	// Newest first.
 	//
@@ -11017,7 +12483,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmBackupsResourceRestoreToNewVmWithBodyWithResponse Restore a backup onto a new virtual machine
 	//
-	// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+	// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold write:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11026,7 +12492,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmBackupsResourceRestoreToNewVmWithResponse Restore a backup onto a new virtual machine
 	//
-	// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+	// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold write:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11092,6 +12558,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /v1/vms/{id}/firewall-rules (the `PublicVmFirewallRulesResourceAddFirewallRule` operationId).
 	PublicVmFirewallRulesResourceAddFirewallRuleWithResponse(ctx context.Context, id string, body PublicVmFirewallRulesResourceAddFirewallRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVmFirewallRulesResourceAddFirewallRuleResponse, error)
 
+	// PublicVmFirewallRulesResourceRemoveFirewallRulesWithBodyWithResponse Remove several firewall rules from a virtual machine
+	//
+	// Removes the rules in one operation. Rule ids not found on the VM are ignored. A failed operation may have removed some of the rules, so list them again. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vms/{id}/firewall-rules/actions/remove (the `PublicVmFirewallRulesResourceRemoveFirewallRules` operationId).
+	PublicVmFirewallRulesResourceRemoveFirewallRulesWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVmFirewallRulesResourceRemoveFirewallRulesResponse, error)
+
+	// PublicVmFirewallRulesResourceRemoveFirewallRulesWithResponse Remove several firewall rules from a virtual machine
+	//
+	// Removes the rules in one operation. Rule ids not found on the VM are ignored. A failed operation may have removed some of the rules, so list them again. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vms/{id}/firewall-rules/actions/remove (the `PublicVmFirewallRulesResourceRemoveFirewallRules` operationId).
+	PublicVmFirewallRulesResourceRemoveFirewallRulesWithResponse(ctx context.Context, id string, body PublicVmFirewallRulesResourceRemoveFirewallRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVmFirewallRulesResourceRemoveFirewallRulesResponse, error)
+
 	// PublicVmFirewallRulesResourceRemoveFirewallRuleWithResponse Remove a firewall rule from a virtual machine
 	//
 	// Asynchronous: returns 202 with the operation to poll at Location.
@@ -11128,7 +12612,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmDisksResourceAttachNetworkInterfaceWithBodyWithResponse Attach a network interface to a virtual machine
 	//
-	// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+	// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown VM or VPC.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11137,7 +12621,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmDisksResourceAttachNetworkInterfaceWithResponse Attach a network interface to a virtual machine
 	//
-	// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+	// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown VM or VPC.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11155,7 +12639,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmPrivateIpsResourcePrivateIpsWithResponse List the private IP addresses leased to a virtual machine
 	//
-	// One entry per lease, across all of the server's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.
+	// One entry per lease, across all of the VM's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -11164,7 +12648,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmPrivateIpsResourceAddPrivateIpWithBodyWithResponse Add a private IP address to a virtual machine's network interface
 	//
-	// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+	// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires write:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown VM or interface.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11173,7 +12657,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmPrivateIpsResourceAddPrivateIpWithResponse Add a private IP address to a virtual machine's network interface
 	//
-	// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+	// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires write:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown VM or interface.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11198,7 +12682,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmPublicIpsResourceAttachPublicIpWithResponse Attach a public IP to a virtual machine
 	//
-	// Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the server's public-IP cap (the PUBLIC_IPS_PER_VM key) or the account's (the PUBLIC_IP key), and with a transitional 409 while THIS SERVER already has an attach in flight — the guard is keyed on the server, so a concurrent attach on another of the account's VMs is not refused.
+	// Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the VM's public-IP cap (the PUBLIC_IPS_PER_VM key) or the account's (the PUBLIC_IP key), and with a transitional 409 while THIS VM already has an attach in flight — the guard is keyed on the VM, so a concurrent attach on another of the account's VMs is not refused.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -11207,7 +12691,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVmPublicIpsResourceDetachPublicIpWithResponse Detach a public IP from a virtual machine
 	//
-	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location. Refuses with a transitional 409 while THAT ADDRESS already has a release in flight — keyed on the address, not the server.
+	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location. Refuses with a transitional 409 while THAT ADDRESS already has a release in flight — keyed on the address, not the VM.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -11248,7 +12732,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVpcsResourceCreateWithBodyWithResponse Create a VPC
 	//
-	// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+	// Creates one VPC, owned by this token's account. Requires write:network. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11257,7 +12741,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVpcsResourceCreateWithResponse Create a VPC
 	//
-	// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+	// Creates one VPC, owned by this token's account. Requires write:network. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11266,7 +12750,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVpcsResourceDeleteWithResponse Delete a VPC
 	//
-	// Retracts the VPC and returns its range to the pool. Irreversible. Requires protected:network. Synchronous: returns 204. Refuses with 409 while a server still holds a lease on its private network. The backend's typed blocker list is not forwarded, and its body carries no detail for the gateway to read, so the 409 names neither the servers nor how many: the detail is this API's generic conflict sentence.
+	// Retracts the VPC and returns its range to the pool. Irreversible. Requires protected:network. Synchronous: returns 204. Refuses with 409 while a VM still holds a lease on its private network. The backend's typed blocker list is not forwarded, and its body carries no detail for the gateway to read, so the 409 names neither the VMs nor how many: the detail is this API's generic conflict sentence.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -11282,7 +12766,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVpcsResourceRenameWithBodyWithResponse Rename a VPC
 	//
-	// Changes the display name only; the id, range and attached servers are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
+	// Changes the display name only; the id, range and attached VMs are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11291,7 +12775,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVpcsResourceRenameWithResponse Rename a VPC
 	//
-	// Changes the display name only; the id, range and attached servers are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
+	// Changes the display name only; the id, range and attached VMs are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11307,7 +12791,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVipFirewallRulesResourceVipFirewallRulesWithResponse List firewall rules that apply to a VIP
 	//
-	// The rules addressed to the VIP's public IP that name no server.
+	// The rules addressed to the VIP's public IP that name no VM.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -11316,7 +12800,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVipFirewallRulesResourceAddVipFirewallRuleWithBodyWithResponse Add a firewall rule to a VIP
 	//
-	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11325,16 +12809,34 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVipFirewallRulesResourceAddVipFirewallRuleWithResponse Add a firewall rule to a VIP
 	//
-	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules (the `PublicVipFirewallRulesResourceAddVipFirewallRule` operationId).
 	PublicVipFirewallRulesResourceAddVipFirewallRuleWithResponse(ctx context.Context, id string, vipId string, body PublicVipFirewallRulesResourceAddVipFirewallRuleJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceAddVipFirewallRuleResponse, error)
 
+	// PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithBodyWithResponse Remove several firewall rules from a VIP
+	//
+	// Requires write:network. Removes the rules in one operation. Rule ids not found on the VIP are ignored. A failed operation may have removed some of the rules, so list them again. A removed rule may still be listed until the edge applies the removal; sending it again is safe. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/actions/remove (the `PublicVipFirewallRulesResourceRemoveVipFirewallRules` operationId).
+	PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithBodyWithResponse(ctx context.Context, id string, vipId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse, error)
+
+	// PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithResponse Remove several firewall rules from a VIP
+	//
+	// Requires write:network. Removes the rules in one operation. Rule ids not found on the VIP are ignored. A failed operation may have removed some of the rules, so list them again. A removed rule may still be listed until the edge applies the removal; sending it again is safe. Asynchronous: returns 202 with the operation to poll at Location.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/actions/remove (the `PublicVipFirewallRulesResourceRemoveVipFirewallRules` operationId).
+	PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithResponse(ctx context.Context, id string, vipId string, body PublicVipFirewallRulesResourceRemoveVipFirewallRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse, error)
+
 	// PublicVipFirewallRulesResourceRemoveVipFirewallRuleWithResponse Remove a firewall rule from a VIP
 	//
-	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -11343,7 +12845,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBodyWithResponse Set the description of a VIP firewall rule
 	//
-	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11352,7 +12854,7 @@ type ClientWithResponsesInterface interface {
 
 	// PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithResponse Set the description of a VIP firewall rule
 	//
-	// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+	// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11602,6 +13104,68 @@ func (r PublicActivityResourceListResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PublicActivityResourceListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicBackupPoliciesResourceListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CursorPagePublicVmBackupPolicyDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicBackupPoliciesResourceListResponse) GetJSON200() *CursorPagePublicVmBackupPolicyDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicBackupPoliciesResourceListResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicBackupPoliciesResourceListResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicBackupPoliciesResourceListResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicBackupPoliciesResourceListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicBackupPoliciesResourceListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicBackupPoliciesResourceListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicBackupPoliciesResourceListResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -13204,6 +14768,8 @@ type PublicCardsResourceSetDefaultResponse struct {
 	ApplicationproblemJSON403 *ProblemDetail
 	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
 	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
 	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
 	ApplicationproblemJSON429 *ProblemDetail
 }
@@ -13221,6 +14787,11 @@ func (r PublicCardsResourceSetDefaultResponse) GetApplicationproblemJSON403() *P
 // GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
 func (r PublicCardsResourceSetDefaultResponse) GetApplicationproblemJSON404() *ProblemDetail {
 	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicCardsResourceSetDefaultResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
 }
 
 // GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
@@ -13251,6 +14822,82 @@ func (r PublicCardsResourceSetDefaultResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PublicCardsResourceSetDefaultResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicElevationRequestsResourceRequestResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicElevationRequestDto
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// ApplicationproblemJSON503 the response for an HTTP 503 `application/problem+json` response
+	ApplicationproblemJSON503 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicElevationRequestsResourceRequestResponse) GetJSON200() *PublicElevationRequestDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicElevationRequestsResourceRequestResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicElevationRequestsResourceRequestResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicElevationRequestsResourceRequestResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicElevationRequestsResourceRequestResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSON503 returns the response for an HTTP 503 `application/problem+json` response
+func (r PublicElevationRequestsResourceRequestResponse) GetApplicationproblemJSON503() *ProblemDetail {
+	return r.ApplicationproblemJSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicElevationRequestsResourceRequestResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicElevationRequestsResourceRequestResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicElevationRequestsResourceRequestResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicElevationRequestsResourceRequestResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -13630,6 +15277,151 @@ func (r PublicMembersResourceRemoveResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PublicMembersResourceRemoveResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicMembersResourceCancelInvitationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicMembersResourceCancelInvitationResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicMembersResourceCancelInvitationResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicMembersResourceCancelInvitationResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicMembersResourceCancelInvitationResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicMembersResourceCancelInvitationResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicMembersResourceCancelInvitationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicMembersResourceCancelInvitationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicMembersResourceCancelInvitationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicMembersResourceCancelInvitationResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicMembersResourceResendInvitationResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// ApplicationproblemJSON503 the response for an HTTP 503 `application/problem+json` response
+	ApplicationproblemJSON503 *ProblemDetail
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicMembersResourceResendInvitationResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicMembersResourceResendInvitationResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicMembersResourceResendInvitationResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicMembersResourceResendInvitationResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicMembersResourceResendInvitationResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSON503 returns the response for an HTTP 503 `application/problem+json` response
+func (r PublicMembersResourceResendInvitationResponse) GetApplicationproblemJSON503() *ProblemDetail {
+	return r.ApplicationproblemJSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicMembersResourceResendInvitationResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicMembersResourceResendInvitationResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicMembersResourceResendInvitationResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicMembersResourceResendInvitationResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -15245,6 +17037,483 @@ func (r PublicSshKeysResourceRenameResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PublicSshKeysResourceRenameResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicSupportTicketsResourceListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CursorPagePublicSupportTicketDto
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicSupportTicketsResourceListResponse) GetJSON200() *CursorPagePublicSupportTicketDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicSupportTicketsResourceListResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicSupportTicketsResourceListResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicSupportTicketsResourceListResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicSupportTicketsResourceListResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicSupportTicketsResourceListResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicSupportTicketsResourceListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicSupportTicketsResourceListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicSupportTicketsResourceListResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicSupportTicketsResourceCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON201 the response for an HTTP 201 `application/json` response
+	JSON201 *PublicSupportTicketDto
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// ApplicationproblemJSON503 the response for an HTTP 503 `application/problem+json` response
+	ApplicationproblemJSON503 *ProblemDetail
+}
+
+// GetJSON201 returns the response for an HTTP 201 `application/json` response
+func (r PublicSupportTicketsResourceCreateResponse) GetJSON201() *PublicSupportTicketDto {
+	return r.JSON201
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicSupportTicketsResourceCreateResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicSupportTicketsResourceCreateResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicSupportTicketsResourceCreateResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicSupportTicketsResourceCreateResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r PublicSupportTicketsResourceCreateResponse) GetApplicationproblemJSON422() *ProblemDetail {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicSupportTicketsResourceCreateResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSON503 returns the response for an HTTP 503 `application/problem+json` response
+func (r PublicSupportTicketsResourceCreateResponse) GetApplicationproblemJSON503() *ProblemDetail {
+	return r.ApplicationproblemJSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicSupportTicketsResourceCreateResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicSupportTicketsResourceCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicSupportTicketsResourceCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicSupportTicketsResourceCreateResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicSupportTicketsResourceGetResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicSupportTicketDetailDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicSupportTicketsResourceGetResponse) GetJSON200() *PublicSupportTicketDetailDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicSupportTicketsResourceGetResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicSupportTicketsResourceGetResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicSupportTicketsResourceGetResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicSupportTicketsResourceGetResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicSupportTicketsResourceGetResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicSupportTicketsResourceGetResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicSupportTicketsResourceGetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicSupportTicketsResourceGetResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicSupportTicketsResourceResolveResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicSupportTicketDto
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// ApplicationproblemJSON503 the response for an HTTP 503 `application/problem+json` response
+	ApplicationproblemJSON503 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicSupportTicketsResourceResolveResponse) GetJSON200() *PublicSupportTicketDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicSupportTicketsResourceResolveResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicSupportTicketsResourceResolveResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicSupportTicketsResourceResolveResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicSupportTicketsResourceResolveResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicSupportTicketsResourceResolveResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSON503 returns the response for an HTTP 503 `application/problem+json` response
+func (r PublicSupportTicketsResourceResolveResponse) GetApplicationproblemJSON503() *ProblemDetail {
+	return r.ApplicationproblemJSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicSupportTicketsResourceResolveResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicSupportTicketsResourceResolveResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicSupportTicketsResourceResolveResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicSupportTicketsResourceResolveResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicSupportTicketsResourceDownloadResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// ApplicationproblemJSON503 the response for an HTTP 503 `application/problem+json` response
+	ApplicationproblemJSON503 *ProblemDetail
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicSupportTicketsResourceDownloadResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicSupportTicketsResourceDownloadResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicSupportTicketsResourceDownloadResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicSupportTicketsResourceDownloadResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSON503 returns the response for an HTTP 503 `application/problem+json` response
+func (r PublicSupportTicketsResourceDownloadResponse) GetApplicationproblemJSON503() *ProblemDetail {
+	return r.ApplicationproblemJSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicSupportTicketsResourceDownloadResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicSupportTicketsResourceDownloadResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicSupportTicketsResourceDownloadResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicSupportTicketsResourceDownloadResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PublicSupportTicketsResourceReplyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *PublicSupportTicketDto
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
+	ApplicationproblemJSON422 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// ApplicationproblemJSON503 the response for an HTTP 503 `application/problem+json` response
+	ApplicationproblemJSON503 *ProblemDetail
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PublicSupportTicketsResourceReplyResponse) GetJSON200() *PublicSupportTicketDto {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicSupportTicketsResourceReplyResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicSupportTicketsResourceReplyResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicSupportTicketsResourceReplyResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicSupportTicketsResourceReplyResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicSupportTicketsResourceReplyResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
+func (r PublicSupportTicketsResourceReplyResponse) GetApplicationproblemJSON422() *ProblemDetail {
+	return r.ApplicationproblemJSON422
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicSupportTicketsResourceReplyResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetApplicationproblemJSON503 returns the response for an HTTP 503 `application/problem+json` response
+func (r PublicSupportTicketsResourceReplyResponse) GetApplicationproblemJSON503() *ProblemDetail {
+	return r.ApplicationproblemJSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicSupportTicketsResourceReplyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicSupportTicketsResourceReplyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicSupportTicketsResourceReplyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicSupportTicketsResourceReplyResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -17189,6 +19458,8 @@ type PublicVmFirewallRulesResourceAddFirewallRuleResponse struct {
 	ApplicationproblemJSON403 *ProblemDetail
 	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
 	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
 	// ApplicationproblemJSON422 the response for an HTTP 422 `application/problem+json` response
 	ApplicationproblemJSON422 *ProblemDetail
 	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
@@ -17220,6 +19491,11 @@ func (r PublicVmFirewallRulesResourceAddFirewallRuleResponse) GetApplicationprob
 // GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
 func (r PublicVmFirewallRulesResourceAddFirewallRuleResponse) GetApplicationproblemJSON404() *ProblemDetail {
 	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVmFirewallRulesResourceAddFirewallRuleResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
 }
 
 // GetApplicationproblemJSON422 returns the response for an HTTP 422 `application/problem+json` response
@@ -17261,6 +19537,96 @@ func (r PublicVmFirewallRulesResourceAddFirewallRuleResponse) ContentType() stri
 	return ""
 }
 
+// PublicVmFirewallRulesResourceRemoveFirewallRulesResponse202Headers the declared response headers of an HTTP 202 response for PublicVmFirewallRulesResourceRemoveFirewallRules
+type PublicVmFirewallRulesResourceRemoveFirewallRulesResponse202Headers struct {
+	Location *string
+}
+
+type PublicVmFirewallRulesResourceRemoveFirewallRulesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *OperationAccepted
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *PublicVmFirewallRulesResourceRemoveFirewallRulesResponse202Headers
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PublicVmFirewallRulesResourceRemoveFirewallRulesResponse) GetJSON202() *OperationAccepted {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicVmFirewallRulesResourceRemoveFirewallRulesResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVmFirewallRulesResourceRemoveFirewallRulesResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVmFirewallRulesResourceRemoveFirewallRulesResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVmFirewallRulesResourceRemoveFirewallRulesResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVmFirewallRulesResourceRemoveFirewallRulesResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVmFirewallRulesResourceRemoveFirewallRulesResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVmFirewallRulesResourceRemoveFirewallRulesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVmFirewallRulesResourceRemoveFirewallRulesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVmFirewallRulesResourceRemoveFirewallRulesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVmFirewallRulesResourceRemoveFirewallRulesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // PublicVmFirewallRulesResourceRemoveFirewallRuleResponse202Headers the declared response headers of an HTTP 202 response for PublicVmFirewallRulesResourceRemoveFirewallRule
 type PublicVmFirewallRulesResourceRemoveFirewallRuleResponse202Headers struct {
 	Location *string
@@ -17273,10 +19639,14 @@ type PublicVmFirewallRulesResourceRemoveFirewallRuleResponse struct {
 	JSON202 *OperationAccepted
 	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
 	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
 	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
 	ApplicationproblemJSON403 *ProblemDetail
 	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
 	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
 	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
 	ApplicationproblemJSON429 *ProblemDetail
 	// Headers202 the parsed response headers for an HTTP 202 response
@@ -17293,6 +19663,11 @@ func (r PublicVmFirewallRulesResourceRemoveFirewallRuleResponse) GetApplicationp
 	return r.ApplicationproblemJSON400
 }
 
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVmFirewallRulesResourceRemoveFirewallRuleResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
 // GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
 func (r PublicVmFirewallRulesResourceRemoveFirewallRuleResponse) GetApplicationproblemJSON403() *ProblemDetail {
 	return r.ApplicationproblemJSON403
@@ -17301,6 +19676,11 @@ func (r PublicVmFirewallRulesResourceRemoveFirewallRuleResponse) GetApplicationp
 // GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
 func (r PublicVmFirewallRulesResourceRemoveFirewallRuleResponse) GetApplicationproblemJSON404() *ProblemDetail {
 	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVmFirewallRulesResourceRemoveFirewallRuleResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
 }
 
 // GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
@@ -17355,6 +19735,8 @@ type PublicVmFirewallRulesResourceUpdateFirewallRuleResponse struct {
 	ApplicationproblemJSON403 *ProblemDetail
 	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
 	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
 	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
 	ApplicationproblemJSON429 *ProblemDetail
 	// Headers202 the parsed response headers for an HTTP 202 response
@@ -17384,6 +19766,11 @@ func (r PublicVmFirewallRulesResourceUpdateFirewallRuleResponse) GetApplicationp
 // GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
 func (r PublicVmFirewallRulesResourceUpdateFirewallRuleResponse) GetApplicationproblemJSON404() *ProblemDetail {
 	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVmFirewallRulesResourceUpdateFirewallRuleResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
 }
 
 // GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
@@ -18954,6 +21341,96 @@ func (r PublicVipFirewallRulesResourceAddVipFirewallRuleResponse) ContentType() 
 	return ""
 }
 
+// PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse202Headers the declared response headers of an HTTP 202 response for PublicVipFirewallRulesResourceRemoveVipFirewallRules
+type PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse202Headers struct {
+	Location *string
+}
+
+type PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON202 the response for an HTTP 202 `application/json` response
+	JSON202 *OperationAccepted
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *ProblemDetail
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *ProblemDetail
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *ProblemDetail
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *ProblemDetail
+	// ApplicationproblemJSON409 the response for an HTTP 409 `application/problem+json` response
+	ApplicationproblemJSON409 *ProblemDetail
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *ProblemDetail
+	// Headers202 the parsed response headers for an HTTP 202 response
+	Headers202 *PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse202Headers
+}
+
+// GetJSON202 returns the response for an HTTP 202 `application/json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse) GetJSON202() *OperationAccepted {
+	return r.JSON202
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse) GetApplicationproblemJSON400() *ProblemDetail {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse) GetApplicationproblemJSON401() *ProblemDetail {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse) GetApplicationproblemJSON403() *ProblemDetail {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse) GetApplicationproblemJSON404() *ProblemDetail {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON409 returns the response for an HTTP 409 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse) GetApplicationproblemJSON409() *ProblemDetail {
+	return r.ApplicationproblemJSON409
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse) GetApplicationproblemJSON429() *ProblemDetail {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse202Headers the declared response headers of an HTTP 202 response for PublicVipFirewallRulesResourceRemoveVipFirewallRule
 type PublicVipFirewallRulesResourceRemoveVipFirewallRuleResponse202Headers struct {
 	Location *string
@@ -19181,7 +21658,7 @@ func (c *ClientWithResponses) PublicLimitsResourceListWithResponse(ctx context.C
 
 // PublicActivityResourceListWithResponse List activity
 //
-// Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names. Readable by any token of the account; it needs no scope of its own.
+// Two modes on one route. The account feed takes `types`, `before` and `size` and returns the account's activity newest first; pass the previous response's nextCursor as `before` for the next page. The subject history takes `subjectType` and `subjectId` (and `size`) and returns that one subject's activity. Mixing the two is 400. `size` is 1 to 50 and defaults to 50. Rows are limited to what the token's scopes could read directly, and rows show teammates' short display names, or "Service token" for an account service token. Readable by any token of the account; it needs no scope of its own.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -19192,6 +21669,21 @@ func (c *ClientWithResponses) PublicActivityResourceListWithResponse(ctx context
 		return nil, err
 	}
 	return ParsePublicActivityResourceListResponse(rsp)
+}
+
+// PublicBackupPoliciesResourceListWithResponse List the account's backup policies
+//
+// Each live virtual machine's backup policy, tagged with the VM's id. Only live VMs are listed: a deleted VM's policy is not, though /v1/vms/{id}/backup-policy still answers it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/backup-policies (the `PublicBackupPoliciesResourceList` operationId).
+func (c *ClientWithResponses) PublicBackupPoliciesResourceListWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PublicBackupPoliciesResourceListResponse, error) {
+	rsp, err := c.PublicBackupPoliciesResourceList(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicBackupPoliciesResourceListResponse(rsp)
 }
 
 // PublicBackupWindowsResourceListWithResponse The backup window catalogue
@@ -19211,7 +21703,7 @@ func (c *ClientWithResponses) PublicBackupWindowsResourceListWithResponse(ctx co
 
 // PublicBillingResourceGetAccrualWithResponse Get the account's month-to-date accrual
 //
-// A reading from the usage ledger, not an invoice. Optionally as-of a past instant; the window is always clamped to the meter's coverage frontier.
+// A reading from the usage ledger, not an invoice: one total for the whole account across every billed resource type (VMs, backups, buckets, VPCs), never for one type. `total` is in rands. Optionally as-of a past instant; the window is always clamped to the meter's coverage frontier.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -19252,7 +21744,7 @@ func (c *ClientWithResponses) PublicBillingDetailsResourceGetWithResponse(ctx co
 
 // PublicBillingDetailsResourceUpdateWithBodyWithResponse Update the account's billing details
 //
-// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
+// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete. Requires protected:billing — the backend requires a recent second factor for a session and accepts this scope in its place for a token.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19267,7 +21759,7 @@ func (c *ClientWithResponses) PublicBillingDetailsResourceUpdateWithBodyWithResp
 
 // PublicBillingDetailsResourceUpdateWithResponse Update the account's billing details
 //
-// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete.
+// Partial: an omitted or null field is left unchanged. An account with no billing record yet stores the edit and pushes it to billing; the address must then be complete. Requires protected:billing — the backend requires a recent second factor for a session and accepts this scope in its place for a token.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19297,7 +21789,7 @@ func (c *ClientWithResponses) PublicBucketKeysResourceListWithResponse(ctx conte
 
 // PublicBucketKeysResourceCreateWithBodyWithResponse Create an object storage access key
 //
-// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays that 201 WITHOUT the secret or the key's id — a credential is never held for a replay — so a caller that lost both finds the key in the list and reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here.
+// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays the 201 with the key and without the secret — a credential is never held for a replay — so a caller that lost the response reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here. Requires protected:storage.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19312,7 +21804,7 @@ func (c *ClientWithResponses) PublicBucketKeysResourceCreateWithBodyWithResponse
 
 // PublicBucketKeysResourceCreateWithResponse Create an object storage access key
 //
-// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays that 201 WITHOUT the secret or the key's id — a credential is never held for a replay — so a caller that lost both finds the key in the list and reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here.
+// Creates one key, optionally attached to a bucket in the same call. Must carry an Idempotency-Key header — a blind retry without one mints a second live credential. The secret is in this response and in the list nowhere: a caller who discards it retrieves it through the reveal action. Returns 201 with the key and its secret. A retry carrying the same Idempotency-Key replays the 201 with the key and without the secret — a credential is never held for a replay — so a caller that lost the response reads the secret with the reveal action, which needs protected:storage. Refuses with 422 limit-reached (the BIGSTORAGE_KEY key) at the account's key cap, 400 for a name another key already holds, and 404 for a bucketResourceId that resolves to no bucket here. Requires protected:storage.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19327,7 +21819,7 @@ func (c *ClientWithResponses) PublicBucketKeysResourceCreateWithResponse(ctx con
 
 // PublicBucketKeysResourceDeleteWithResponse Delete an object storage access key
 //
-// Detaches the key from every bucket, then removes it. The account's master key cannot be deleted — that would orphan every bucket it owns. Returns 204.
+// Detaches the key from every bucket, then removes it. The account's master key cannot be deleted — that would orphan every bucket it owns. Requires protected:storage. Returns 204.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -19357,7 +21849,7 @@ func (c *ClientWithResponses) PublicBucketKeysResourceRevealSecretWithResponse(c
 
 // PublicBucketKeysResourceDetachWithResponse Revoke a key's access to a bucket
 //
-// Rewrites the bucket's policy without the key; the key itself stays in the account. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Returns 204.
+// Rewrites the bucket's policy without the key; the key itself stays in the account. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. Returns 204.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -19372,7 +21864,7 @@ func (c *ClientWithResponses) PublicBucketKeysResourceDetachWithResponse(ctx con
 
 // PublicBucketKeysResourceAttachWithResponse Grant a key access to a bucket
 //
-// Grants the key's recorded permission on the bucket, and rewrites the bucket's policy to name it. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Returns 204.
+// Grants the key's recorded permission on the bucket, and rewrites the bucket's policy to name it. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. Returns 204.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -19400,7 +21892,7 @@ func (c *ClientWithResponses) PublicBucketsResourceListWithResponse(ctx context.
 
 // PublicBucketsResourceOrderWithBodyWithResponse Order a new object storage bucket
 //
-// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires write:storage. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19415,7 +21907,7 @@ func (c *ClientWithResponses) PublicBucketsResourceOrderWithBodyWithResponse(ctx
 
 // PublicBucketsResourceOrderWithResponse Order a new object storage bucket
 //
-// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires protected:storage: the endpoint enforces step-up because a bucket is billed while it exists. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
+// Orders one bucket; the bucket's name is generated by the platform and appears in the list once it exists. Requires write:storage. Must carry an Idempotency-Key header: a retry under the same key is answered with the first order's stored response rather than starting a second, and 409 while that first order is still in flight. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's bucket cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19443,7 +21935,7 @@ func (c *ClientWithResponses) PublicBucketsResourceGetWithResponse(ctx context.C
 
 // PublicBucketsResourceDeleteWithBodyWithResponse Delete a bucket and everything in it
 //
-// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when bucket deletion is not enabled in this environment: the gateway renders it as its generic upstream-unavailable, so the response does not distinguish that standing condition from a backend outage — both read as an instruction to retry shortly.
+// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when the control plane is unavailable: the gateway renders it as its generic upstream-unavailable, an instruction to retry shortly.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19458,7 +21950,7 @@ func (c *ClientWithResponses) PublicBucketsResourceDeleteWithBodyWithResponse(ct
 
 // PublicBucketsResourceDeleteWithResponse Delete a bucket and everything in it
 //
-// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when bucket deletion is not enabled in this environment: the gateway renders it as its generic upstream-unavailable, so the response does not distinguish that standing condition from a backend outage — both read as an instruction to retry shortly.
+// Irreversible: the objects go with the bucket, and the name is never reusable afterwards. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Requires protected:storage. The body must carry confirmBucketName, the bucket's name spelled exactly as the list returns it — the comparison is exact, matching the backend's own. Asynchronous: returns 202 with the operation to poll at Location, and 409 when a delete for this bucket is already in flight. 503 when the control plane is unavailable: the gateway renders it as its generic upstream-unavailable, an instruction to retry shortly.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19501,7 +21993,7 @@ func (c *ClientWithResponses) PublicBucketsResourceVersioningWithResponse(ctx co
 
 // PublicBucketsResourceSetVersioningWithBodyWithResponse Change a bucket's versioning state
 //
-// Turns versioning on, off or to suspended.Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Reversible, unlike object lock. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
+// Turns versioning on, off or to suspended. Requires protected:storage for every mode. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19516,7 +22008,7 @@ func (c *ClientWithResponses) PublicBucketsResourceSetVersioningWithBodyWithResp
 
 // PublicBucketsResourceSetVersioningWithResponse Change a bucket's versioning state
 //
-// Turns versioning on, off or to suspended.Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. Reversible, unlike object lock. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
+// Turns versioning on, off or to suspended. Requires protected:storage for every mode. Needs read:storage as well as this route's own scope: the bucket is named by id, and the gateway resolves it through the account's gated bucket list, which is itself a read:storage route. `unknown` — the state the read route reports when Croit cannot determine it — is refused, not forwarded.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19617,6 +22109,36 @@ func (c *ClientWithResponses) PublicCardsResourceSetDefaultWithResponse(ctx cont
 	return ParsePublicCardsResourceSetDefaultResponse(rsp)
 }
 
+// PublicElevationRequestsResourceRequestWithBodyWithResponse Request to pair this client
+//
+// Registers the secret in the X-CloudAfrica-Elevation header as a pending pairing and returns the page where the token's owner confirms it, with a code to compare. Once confirmed, requests that carry the same header may use the token's protected scopes for the pairing's window. Repeating the call while a request is pending returns the same url and code without an expiry. A client that is already paired gets 200 with paired true and no url: that is an answer, not a failure, so a client can call this first on every start. Only a user API token can pair.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/elevation-requests (the `PublicElevationRequestsResourceRequest` operationId).
+func (c *ClientWithResponses) PublicElevationRequestsResourceRequestWithBodyWithResponse(ctx context.Context, params *PublicElevationRequestsResourceRequestParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicElevationRequestsResourceRequestResponse, error) {
+	rsp, err := c.PublicElevationRequestsResourceRequestWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicElevationRequestsResourceRequestResponse(rsp)
+}
+
+// PublicElevationRequestsResourceRequestWithResponse Request to pair this client
+//
+// Registers the secret in the X-CloudAfrica-Elevation header as a pending pairing and returns the page where the token's owner confirms it, with a code to compare. Once confirmed, requests that carry the same header may use the token's protected scopes for the pairing's window. Repeating the call while a request is pending returns the same url and code without an expiry. A client that is already paired gets 200 with paired true and no url: that is an answer, not a failure, so a client can call this first on every start. Only a user API token can pair.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/elevation-requests (the `PublicElevationRequestsResourceRequest` operationId).
+func (c *ClientWithResponses) PublicElevationRequestsResourceRequestWithResponse(ctx context.Context, params *PublicElevationRequestsResourceRequestParams, body PublicElevationRequestsResourceRequestJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicElevationRequestsResourceRequestResponse, error) {
+	rsp, err := c.PublicElevationRequestsResourceRequest(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicElevationRequestsResourceRequestResponse(rsp)
+}
+
 // PublicInvoicesResourceListWithResponse List invoices for the account
 //
 // Cursor-paginated, newest first. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page.
@@ -19664,7 +22186,7 @@ func (c *ClientWithResponses) MeIntrospectionResourceMeWithResponse(ctx context.
 
 // PublicMembersResourceListWithResponse List the account's team members
 //
-// Includes pending invitees, as the portal's Team & Access page does.
+// Includes pending invitees, as the Users section of the portal's Account page does.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -19722,9 +22244,39 @@ func (c *ClientWithResponses) PublicMembersResourceRemoveWithResponse(ctx contex
 	return ParsePublicMembersResourceRemoveResponse(rsp)
 }
 
+// PublicMembersResourceCancelInvitationWithResponse Cancel a pending invitation
+//
+// Withdraws an invitation that has not been accepted yet. Pending invitations only: 409 means the invitation was already accepted. An accepted member is removed with `DELETE /v1/members/{userId}` (protected:team). `userId` is the id `GET /v1/members` returns.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/members/{userId}/actions/cancel-invitation (the `PublicMembersResourceCancelInvitation` operationId).
+func (c *ClientWithResponses) PublicMembersResourceCancelInvitationWithResponse(ctx context.Context, userId string, reqEditors ...RequestEditorFn) (*PublicMembersResourceCancelInvitationResponse, error) {
+	rsp, err := c.PublicMembersResourceCancelInvitation(ctx, userId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicMembersResourceCancelInvitationResponse(rsp)
+}
+
+// PublicMembersResourceResendInvitationWithResponse Resend a pending invitation
+//
+// Sends the invitation again to someone who has not accepted yet. Pending invitations only: 409 means the invitation was already accepted, or the invitee has no identity to send to. An accepted member is removed with `DELETE /v1/members/{userId}` (protected:team). `userId` is the id `GET /v1/members` returns.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/members/{userId}/actions/resend-invitation (the `PublicMembersResourceResendInvitation` operationId).
+func (c *ClientWithResponses) PublicMembersResourceResendInvitationWithResponse(ctx context.Context, userId string, reqEditors ...RequestEditorFn) (*PublicMembersResourceResendInvitationResponse, error) {
+	rsp, err := c.PublicMembersResourceResendInvitation(ctx, userId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicMembersResourceResendInvitationResponse(rsp)
+}
+
 // PublicMembersResourceChangeRoleWithBodyWithResponse Change a member's role
 //
-// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
+// `operator` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19739,7 +22291,7 @@ func (c *ClientWithResponses) PublicMembersResourceChangeRoleWithBodyWithRespons
 
 // PublicMembersResourceChangeRoleWithResponse Change a member's role
 //
-// `member` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
+// `operator` or `admin`. Valid for a pending invitee too, whose role is set before they ever sign in. `owner` is refused, and an owner's role cannot be changed here either: ownership is transferred, not granted. Requires protected:team — the backend requires a recent second factor for a session and the matching scope for a token.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19943,7 +22495,7 @@ func (c *ClientWithResponses) PublicProjectsResourceListWithResponse(ctx context
 
 // PublicProjectsResourceCreateWithBodyWithResponse Create a project
 //
-// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. The slug is optional: lowercase letters, digits and hyphens, starting with a letter, ending with a letter or digit, at most 32 characters, default is reserved, derived from the name when omitted, and fixed once created. 409 if the account already has a project with this name (ignoring case) or with this slug. Requires an idempotency key: a retry under the same key returns the first call's project rather than creating a second.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19958,7 +22510,7 @@ func (c *ClientWithResponses) PublicProjectsResourceCreateWithBodyWithResponse(c
 
 // PublicProjectsResourceCreateWithResponse Create a project
 //
-// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. 409 if the account already has a project with this name, ignoring case. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request.
+// Creates an empty project in the token's account. Only an account admin's personal token can create a project: every account-service token is refused with 403. The slug is optional: lowercase letters, digits and hyphens, starting with a letter, ending with a letter or digit, at most 32 characters, default is reserved, derived from the name when omitted, and fixed once created. 409 if the account already has a project with this name (ignoring case) or with this slug. Requires an idempotency key: a retry under the same key returns the first call's project rather than creating a second.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20149,9 +22701,129 @@ func (c *ClientWithResponses) PublicSshKeysResourceRenameWithResponse(ctx contex
 	return ParsePublicSshKeysResourceRenameResponse(rsp)
 }
 
+// PublicSupportTicketsResourceListWithResponse List the account's support tickets
+//
+// Cursor-paginated, most recently updated first. Pass `?cursor=…` from the previous response's nextCursor to fetch the next page. Filter with `status` (repeatable: open, waiting-on-you, resolved, closed) and `q` (free text). The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/support/tickets (the `PublicSupportTicketsResourceList` operationId).
+func (c *ClientWithResponses) PublicSupportTicketsResourceListWithResponse(ctx context.Context, params *PublicSupportTicketsResourceListParams, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceListResponse, error) {
+	rsp, err := c.PublicSupportTicketsResourceList(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicSupportTicketsResourceListResponse(rsp)
+}
+
+// PublicSupportTicketsResourceCreateWithBodyWithResponse Raise a support ticket
+//
+// Raises a ticket for the account and answers with the ticket summary; the conversation is read by getting the ticket. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not. Requires an idempotency key: a retry under the same key returns the first call's ticket rather than raising a second.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/support/tickets (the `PublicSupportTicketsResourceCreate` operationId).
+func (c *ClientWithResponses) PublicSupportTicketsResourceCreateWithBodyWithResponse(ctx context.Context, params *PublicSupportTicketsResourceCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceCreateResponse, error) {
+	rsp, err := c.PublicSupportTicketsResourceCreateWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicSupportTicketsResourceCreateResponse(rsp)
+}
+
+// PublicSupportTicketsResourceCreateWithResponse Raise a support ticket
+//
+// Raises a ticket for the account and answers with the ticket summary; the conversation is read by getting the ticket. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not. Requires an idempotency key: a retry under the same key returns the first call's ticket rather than raising a second.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/support/tickets (the `PublicSupportTicketsResourceCreate` operationId).
+func (c *ClientWithResponses) PublicSupportTicketsResourceCreateWithResponse(ctx context.Context, params *PublicSupportTicketsResourceCreateParams, body PublicSupportTicketsResourceCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceCreateResponse, error) {
+	rsp, err := c.PublicSupportTicketsResourceCreate(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicSupportTicketsResourceCreateResponse(rsp)
+}
+
+// PublicSupportTicketsResourceGetWithResponse Get a support ticket and its conversation
+//
+// The ticket, its original description and its visible conversation, oldest first. The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/support/tickets/{id} (the `PublicSupportTicketsResourceGet` operationId).
+func (c *ClientWithResponses) PublicSupportTicketsResourceGetWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceGetResponse, error) {
+	rsp, err := c.PublicSupportTicketsResourceGet(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicSupportTicketsResourceGetResponse(rsp)
+}
+
+// PublicSupportTicketsResourceResolveWithResponse Resolve a support ticket
+//
+// Marks the ticket resolved and answers with the ticket summary. A later reply reopens it.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/support/tickets/{id}/actions/resolve (the `PublicSupportTicketsResourceResolve` operationId).
+func (c *ClientWithResponses) PublicSupportTicketsResourceResolveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceResolveResponse, error) {
+	rsp, err := c.PublicSupportTicketsResourceResolve(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicSupportTicketsResourceResolveResponse(rsp)
+}
+
+// PublicSupportTicketsResourceDownloadWithResponse Download a ticket attachment
+//
+// The attachment's bytes, always served as an opaque download. 404 if the ticket has no such attachment among those the caller can see. The tickets returned are those raised through the portal or the API for this account, plus, for a personal token, the token owner's own requests. Internal notes are never returned, and HTML bodies are sanitised.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/support/tickets/{id}/attachments/{attachmentId} (the `PublicSupportTicketsResourceDownload` operationId).
+func (c *ClientWithResponses) PublicSupportTicketsResourceDownloadWithResponse(ctx context.Context, id string, attachmentId string, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceDownloadResponse, error) {
+	rsp, err := c.PublicSupportTicketsResourceDownload(ctx, id, attachmentId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicSupportTicketsResourceDownloadResponse(rsp)
+}
+
+// PublicSupportTicketsResourceReplyWithBodyWithResponse Reply on a support ticket
+//
+// Posts a reply on the ticket and answers with the ticket summary. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/support/tickets/{id}/replies (the `PublicSupportTicketsResourceReply` operationId).
+func (c *ClientWithResponses) PublicSupportTicketsResourceReplyWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceReplyResponse, error) {
+	rsp, err := c.PublicSupportTicketsResourceReplyWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicSupportTicketsResourceReplyResponse(rsp)
+}
+
+// PublicSupportTicketsResourceReplyWithResponse Reply on a support ticket
+//
+// Posts a reply on the ticket and answers with the ticket summary. An account or service token must name the member it acts for (requesterEmail on create, authorEmail on reply); a personal token must not.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/support/tickets/{id}/replies (the `PublicSupportTicketsResourceReply` operationId).
+func (c *ClientWithResponses) PublicSupportTicketsResourceReplyWithResponse(ctx context.Context, id string, body PublicSupportTicketsResourceReplyJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicSupportTicketsResourceReplyResponse, error) {
+	rsp, err := c.PublicSupportTicketsResourceReply(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicSupportTicketsResourceReplyResponse(rsp)
+}
+
 // PublicVipsResourceListWithResponse List the account's virtual IPs
 //
-// One entry per VIP, with its private address, its public overlay address if it has one, and the servers declared to serve it. In the order /v1/ip-addresses lists their first row.
+// One entry per VIP, with its private address, its public overlay address if it has one, and the VMs declared to serve it. In the order /v1/ip-addresses lists their first row.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -20181,7 +22853,7 @@ func (c *ClientWithResponses) PublicVmsResourceListWithResponse(ctx context.Cont
 
 // PublicVmsResourceCreateWithBodyWithResponse Create a virtual machine
 //
-// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+// Provisions one VM. Requires write:compute. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20196,7 +22868,7 @@ func (c *ClientWithResponses) PublicVmsResourceCreateWithBodyWithResponse(ctx co
 
 // PublicVmsResourceCreateWithResponse Create a virtual machine
 //
-// Provisions one VM. Requires protected:compute: the endpoint enforces step-up because a VM is the largest billing commitment a caller can start. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
+// Provisions one VM. Requires write:compute. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the account's VM cap — a provisioning rejection, so its body carries the reason and a sentence but no limit figures. With `publicIp` set it also refuses synchronously with 409 while the account's public-IP admission lock is held by another request.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20239,7 +22911,7 @@ func (c *ClientWithResponses) PublicVmsResourceGetWithResponse(ctx context.Conte
 
 // PublicVmDisksResourceAddDiskWithBodyWithResponse Attach a data disk to a virtual machine
 //
-// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+// Billing-affecting: the new volume raises the VM's disk charge. Requires write:compute. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20254,7 +22926,7 @@ func (c *ClientWithResponses) PublicVmDisksResourceAddDiskWithBodyWithResponse(c
 
 // PublicVmDisksResourceAddDiskWithResponse Attach a data disk to a virtual machine
 //
-// Billing-affecting: the new volume raises the VM's disk charge. Requires protected:compute: the endpoint enforces step-up. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
+// Billing-affecting: the new volume raises the VM's disk charge. Requires write:compute. Must carry an Idempotency-Key header: a retry under the same key replays the first call's stored response rather than starting a second, 409 while that first call is still in flight, and 422 if the key is reused for a different request. That matters most here: a blind retry without one adds a SECOND billable volume. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20327,9 +22999,9 @@ func (c *ClientWithResponses) PublicVmsResourceForceStopWithResponse(ctx context
 	return ParsePublicVmsResourceForceStopResponse(rsp)
 }
 
-// PublicVmsResourceRebootWithResponse Reboot a virtual machine
+// PublicVmsResourceRebootWithResponse Restart a virtual machine
 //
-// Asks the guest OS to reboot. Asynchronous: returns 202 with the operation to poll.
+// Shuts the virtual machine down and starts it again. Asynchronous: returns 202 with the operation to poll.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -20344,7 +23016,7 @@ func (c *ClientWithResponses) PublicVmsResourceRebootWithResponse(ctx context.Co
 
 // PublicVmsResourceRenameWithBodyWithResponse Rename a virtual machine
 //
-// Requires protected:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20359,7 +23031,7 @@ func (c *ClientWithResponses) PublicVmsResourceRenameWithBodyWithResponse(ctx co
 
 // PublicVmsResourceRenameWithResponse Rename a virtual machine
 //
-// Requires protected:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:compute. The new name is a DNS name. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20374,7 +23046,7 @@ func (c *ClientWithResponses) PublicVmsResourceRenameWithResponse(ctx context.Co
 
 // PublicVmsResourceResizeWithBodyWithResponse Resize a virtual machine
 //
-// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting, and requires protected:compute because the endpoint carries step-up. Asynchronous: returns 202 with the operation to poll at Location.
+// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20389,7 +23061,7 @@ func (c *ClientWithResponses) PublicVmsResourceResizeWithBodyWithResponse(ctx co
 
 // PublicVmsResourceResizeWithResponse Resize a virtual machine
 //
-// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting, and requires protected:compute because the endpoint carries step-up. Asynchronous: returns 202 with the operation to poll at Location.
+// Only the fields you send change. A disk is named by the id the disk list returns, and disks only grow. Billing-affecting. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20552,7 +23224,7 @@ func (c *ClientWithResponses) PublicVmBackupPolicyResourcePreviewBackupRotationW
 	return ParsePublicVmBackupPolicyResourcePreviewBackupRotationResponse(rsp)
 }
 
-// PublicVmBackupsResourceBackupsWithResponse List a virtual machine's backup snapshots
+// PublicVmBackupsResourceBackupsWithResponse List a virtual machine's backups
 //
 // Newest first.
 //
@@ -20584,7 +23256,7 @@ func (c *ClientWithResponses) PublicVmBackupsResourceForgetBackupWithResponse(ct
 
 // PublicVmBackupsResourceRestoreToNewVmWithBodyWithResponse Restore a backup onto a new virtual machine
 //
-// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold write:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20599,7 +23271,7 @@ func (c *ClientWithResponses) PublicVmBackupsResourceRestoreToNewVmWithBodyWithR
 
 // PublicVmBackupsResourceRestoreToNewVmWithResponse Restore a backup onto a new virtual machine
 //
-// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold protected:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
+// Creates a new, billable VM from the named backup and leaves the source VM untouched. Requires protected:backup, and the token must also hold write:compute, plus protected:network when `publicIp` is set; a token without them is refused with 403. `termsAccepted` must be true. Choose `datacenterSlug` from GET …/restore-sites. A VM with no `vpcResourceId` is public-only and needs `publicIp`. `startedAt` is the whole-second value the backup list returns; a timestamp that matches no backup is 404, and one that matches more than one is 409. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20713,6 +23385,36 @@ func (c *ClientWithResponses) PublicVmFirewallRulesResourceAddFirewallRuleWithRe
 	return ParsePublicVmFirewallRulesResourceAddFirewallRuleResponse(rsp)
 }
 
+// PublicVmFirewallRulesResourceRemoveFirewallRulesWithBodyWithResponse Remove several firewall rules from a virtual machine
+//
+// Removes the rules in one operation. Rule ids not found on the VM are ignored. A failed operation may have removed some of the rules, so list them again. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vms/{id}/firewall-rules/actions/remove (the `PublicVmFirewallRulesResourceRemoveFirewallRules` operationId).
+func (c *ClientWithResponses) PublicVmFirewallRulesResourceRemoveFirewallRulesWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVmFirewallRulesResourceRemoveFirewallRulesResponse, error) {
+	rsp, err := c.PublicVmFirewallRulesResourceRemoveFirewallRulesWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmFirewallRulesResourceRemoveFirewallRulesResponse(rsp)
+}
+
+// PublicVmFirewallRulesResourceRemoveFirewallRulesWithResponse Remove several firewall rules from a virtual machine
+//
+// Removes the rules in one operation. Rule ids not found on the VM are ignored. A failed operation may have removed some of the rules, so list them again. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vms/{id}/firewall-rules/actions/remove (the `PublicVmFirewallRulesResourceRemoveFirewallRules` operationId).
+func (c *ClientWithResponses) PublicVmFirewallRulesResourceRemoveFirewallRulesWithResponse(ctx context.Context, id string, body PublicVmFirewallRulesResourceRemoveFirewallRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVmFirewallRulesResourceRemoveFirewallRulesResponse, error) {
+	rsp, err := c.PublicVmFirewallRulesResourceRemoveFirewallRules(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVmFirewallRulesResourceRemoveFirewallRulesResponse(rsp)
+}
+
 // PublicVmFirewallRulesResourceRemoveFirewallRuleWithResponse Remove a firewall rule from a virtual machine
 //
 // Asynchronous: returns 202 with the operation to poll at Location.
@@ -20773,7 +23475,7 @@ func (c *ClientWithResponses) PublicVmDisksResourceListNetworkInterfacesWithResp
 
 // PublicVmDisksResourceAttachNetworkInterfaceWithBodyWithResponse Attach a network interface to a virtual machine
 //
-// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown VM or VPC.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20788,7 +23490,7 @@ func (c *ClientWithResponses) PublicVmDisksResourceAttachNetworkInterfaceWithBod
 
 // PublicVmDisksResourceAttachNetworkInterfaceWithResponse Attach a network interface to a virtual machine
 //
-// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown server or VPC.
+// Adds an interface in one of the account's VPCs; the platform picks its address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. 202 does not mean the interface is up inside the guest: it is hot-plugged, and the guest's OS must configure it. Refuses with 404 for an unknown VM or VPC.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20818,7 +23520,7 @@ func (c *ClientWithResponses) PublicVmDisksResourceDetachNetworkInterfaceWithRes
 
 // PublicVmPrivateIpsResourcePrivateIpsWithResponse List the private IP addresses leased to a virtual machine
 //
-// One entry per lease, across all of the server's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.
+// One entry per lease, across all of the VM's network interfaces. The id is the leaseId that DELETE /v1/vms/{id}/private-ips/{leaseId} takes; only a secondary address added to an interface can be released, never the address the interface was provisioned with.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -20833,7 +23535,7 @@ func (c *ClientWithResponses) PublicVmPrivateIpsResourcePrivateIpsWithResponse(c
 
 // PublicVmPrivateIpsResourceAddPrivateIpWithBodyWithResponse Add a private IP address to a virtual machine's network interface
 //
-// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires write:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown VM or interface.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20848,7 +23550,7 @@ func (c *ClientWithResponses) PublicVmPrivateIpsResourceAddPrivateIpWithBodyWith
 
 // PublicVmPrivateIpsResourceAddPrivateIpWithResponse Add a private IP address to a virtual machine's network interface
 //
-// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown server or interface.
+// Leases the next free address from the interface's VPC; the caller picks the interface, never the address. Requires write:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 404 for an unknown VM or interface.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20891,7 +23593,7 @@ func (c *ClientWithResponses) PublicVmPublicIpsResourcePublicIpsWithResponse(ctx
 
 // PublicVmPublicIpsResourceAttachPublicIpWithResponse Attach a public IP to a virtual machine
 //
-// Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the server's public-IP cap (the PUBLIC_IPS_PER_VM key) or the account's (the PUBLIC_IP key), and with a transitional 409 while THIS SERVER already has an attach in flight — the guard is keyed on the server, so a concurrent attach on another of the account's VMs is not refused.
+// Requires protected:network. Must carry an Idempotency-Key header. Asynchronous: returns 202 with the operation to poll at Location. Refuses with 422 limit-reached at the VM's public-IP cap (the PUBLIC_IPS_PER_VM key) or the account's (the PUBLIC_IP key), and with a transitional 409 while THIS VM already has an attach in flight — the guard is keyed on the VM, so a concurrent attach on another of the account's VMs is not refused.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -20906,7 +23608,7 @@ func (c *ClientWithResponses) PublicVmPublicIpsResourceAttachPublicIpWithRespons
 
 // PublicVmPublicIpsResourceDetachPublicIpWithResponse Detach a public IP from a virtual machine
 //
-// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location. Refuses with a transitional 409 while THAT ADDRESS already has a release in flight — keyed on the address, not the server.
+// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location. Refuses with a transitional 409 while THAT ADDRESS already has a release in flight — keyed on the address, not the VM.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -20977,7 +23679,7 @@ func (c *ClientWithResponses) PublicVpcsResourceListWithResponse(ctx context.Con
 
 // PublicVpcsResourceCreateWithBodyWithResponse Create a VPC
 //
-// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+// Creates one VPC, owned by this token's account. Requires write:network. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -20992,7 +23694,7 @@ func (c *ClientWithResponses) PublicVpcsResourceCreateWithBodyWithResponse(ctx c
 
 // PublicVpcsResourceCreateWithResponse Create a VPC
 //
-// Creates one VPC, owned by this token's account. Requires protected:network: the endpoint enforces step-up because a VPC is billed while it exists. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
+// Creates one VPC, owned by this token's account. Requires write:network. Must carry an Idempotency-Key header, which the backend dedupes on, so a retried create returns the first VPC rather than a second. Synchronous: returns 201 with the VPC. A no-capacity answer is 409.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -21007,7 +23709,7 @@ func (c *ClientWithResponses) PublicVpcsResourceCreateWithResponse(ctx context.C
 
 // PublicVpcsResourceDeleteWithResponse Delete a VPC
 //
-// Retracts the VPC and returns its range to the pool. Irreversible. Requires protected:network. Synchronous: returns 204. Refuses with 409 while a server still holds a lease on its private network. The backend's typed blocker list is not forwarded, and its body carries no detail for the gateway to read, so the 409 names neither the servers nor how many: the detail is this API's generic conflict sentence.
+// Retracts the VPC and returns its range to the pool. Irreversible. Requires protected:network. Synchronous: returns 204. Refuses with 409 while a VM still holds a lease on its private network. The backend's typed blocker list is not forwarded, and its body carries no detail for the gateway to read, so the 409 names neither the VMs nor how many: the detail is this API's generic conflict sentence.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -21035,7 +23737,7 @@ func (c *ClientWithResponses) PublicVpcsResourceGetWithResponse(ctx context.Cont
 
 // PublicVpcsResourceRenameWithBodyWithResponse Rename a VPC
 //
-// Changes the display name only; the id, range and attached servers are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
+// Changes the display name only; the id, range and attached VMs are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -21050,7 +23752,7 @@ func (c *ClientWithResponses) PublicVpcsResourceRenameWithBodyWithResponse(ctx c
 
 // PublicVpcsResourceRenameWithResponse Rename a VPC
 //
-// Changes the display name only; the id, range and attached servers are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
+// Changes the display name only; the id, range and attached VMs are untouched. Answered from the backend's own post-write read, so the new name renders without waiting on a projection that can lag a sync cycle.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -21078,7 +23780,7 @@ func (c *ClientWithResponses) PublicVpcsResourceFirewallRulesWithResponse(ctx co
 
 // PublicVipFirewallRulesResourceVipFirewallRulesWithResponse List firewall rules that apply to a VIP
 //
-// The rules addressed to the VIP's public IP that name no server.
+// The rules addressed to the VIP's public IP that name no VM.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -21093,7 +23795,7 @@ func (c *ClientWithResponses) PublicVipFirewallRulesResourceVipFirewallRulesWith
 
 // PublicVipFirewallRulesResourceAddVipFirewallRuleWithBodyWithResponse Add a firewall rule to a VIP
 //
-// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -21108,7 +23810,7 @@ func (c *ClientWithResponses) PublicVipFirewallRulesResourceAddVipFirewallRuleWi
 
 // PublicVipFirewallRulesResourceAddVipFirewallRuleWithResponse Add a firewall rule to a VIP
 //
-// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -21121,9 +23823,39 @@ func (c *ClientWithResponses) PublicVipFirewallRulesResourceAddVipFirewallRuleWi
 	return ParsePublicVipFirewallRulesResourceAddVipFirewallRuleResponse(rsp)
 }
 
+// PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithBodyWithResponse Remove several firewall rules from a VIP
+//
+// Requires write:network. Removes the rules in one operation. Rule ids not found on the VIP are ignored. A failed operation may have removed some of the rules, so list them again. A removed rule may still be listed until the edge applies the removal; sending it again is safe. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/actions/remove (the `PublicVipFirewallRulesResourceRemoveVipFirewallRules` operationId).
+func (c *ClientWithResponses) PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithBodyWithResponse(ctx context.Context, id string, vipId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse, error) {
+	rsp, err := c.PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithBody(ctx, id, vipId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse(rsp)
+}
+
+// PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithResponse Remove several firewall rules from a VIP
+//
+// Requires write:network. Removes the rules in one operation. Rule ids not found on the VIP are ignored. A failed operation may have removed some of the rules, so list them again. A removed rule may still be listed until the edge applies the removal; sending it again is safe. Asynchronous: returns 202 with the operation to poll at Location.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/vpcs/{id}/vips/{vipId}/firewall-rules/actions/remove (the `PublicVipFirewallRulesResourceRemoveVipFirewallRules` operationId).
+func (c *ClientWithResponses) PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithResponse(ctx context.Context, id string, vipId string, body PublicVipFirewallRulesResourceRemoveVipFirewallRulesJSONRequestBody, reqEditors ...RequestEditorFn) (*PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse, error) {
+	rsp, err := c.PublicVipFirewallRulesResourceRemoveVipFirewallRules(ctx, id, vipId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse(rsp)
+}
+
 // PublicVipFirewallRulesResourceRemoveVipFirewallRuleWithResponse Remove a firewall rule from a VIP
 //
-// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -21138,7 +23870,7 @@ func (c *ClientWithResponses) PublicVipFirewallRulesResourceRemoveVipFirewallRul
 
 // PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithBodyWithResponse Set the description of a VIP firewall rule
 //
-// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -21153,7 +23885,7 @@ func (c *ClientWithResponses) PublicVipFirewallRulesResourceSetVipFirewallRuleDe
 
 // PublicVipFirewallRulesResourceSetVipFirewallRuleDescriptionWithResponse Set the description of a VIP firewall rule
 //
-// Requires protected:network. Asynchronous: returns 202 with the operation to poll at Location.
+// Requires write:network. Asynchronous: returns 202 with the operation to poll at Location.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -21341,6 +24073,53 @@ func ParsePublicActivityResourceListResponse(rsp *http.Response) (*PublicActivit
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicBackupPoliciesResourceListResponse parses an HTTP response from a PublicBackupPoliciesResourceListWithResponse call
+func ParsePublicBackupPoliciesResourceListResponse(rsp *http.Response) (*PublicBackupPoliciesResourceListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicBackupPoliciesResourceListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CursorPagePublicVmBackupPolicyDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ProblemDetail
@@ -22664,12 +25443,80 @@ func ParsePublicCardsResourceSetDefaultResponse(rsp *http.Response) (*PublicCard
 		}
 		response.ApplicationproblemJSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ProblemDetail
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicElevationRequestsResourceRequestResponse parses an HTTP response from a PublicElevationRequestsResourceRequestWithResponse call
+func ParsePublicElevationRequestsResourceRequestResponse(rsp *http.Response) (*PublicElevationRequestsResourceRequestResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicElevationRequestsResourceRequestResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicElevationRequestDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON503 = &dest
 
 	}
 
@@ -22962,6 +25809,127 @@ func ParsePublicMembersResourceRemoveResponse(rsp *http.Response) (*PublicMember
 			return nil, err
 		}
 		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicMembersResourceCancelInvitationResponse parses an HTTP response from a PublicMembersResourceCancelInvitationWithResponse call
+func ParsePublicMembersResourceCancelInvitationResponse(rsp *http.Response) (*PublicMembersResourceCancelInvitationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicMembersResourceCancelInvitationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicMembersResourceResendInvitationResponse parses an HTTP response from a PublicMembersResourceResendInvitationWithResponse call
+func ParsePublicMembersResourceResendInvitationResponse(rsp *http.Response) (*PublicMembersResourceResendInvitationResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicMembersResourceResendInvitationResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON503 = &dest
 
 	}
 
@@ -24247,6 +27215,393 @@ func ParsePublicSshKeysResourceRenameResponse(rsp *http.Response) (*PublicSshKey
 			return nil, err
 		}
 		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicSupportTicketsResourceListResponse parses an HTTP response from a PublicSupportTicketsResourceListWithResponse call
+func ParsePublicSupportTicketsResourceListResponse(rsp *http.Response) (*PublicSupportTicketsResourceListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicSupportTicketsResourceListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CursorPagePublicSupportTicketDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicSupportTicketsResourceCreateResponse parses an HTTP response from a PublicSupportTicketsResourceCreateWithResponse call
+func ParsePublicSupportTicketsResourceCreateResponse(rsp *http.Response) (*PublicSupportTicketsResourceCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicSupportTicketsResourceCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest PublicSupportTicketDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicSupportTicketsResourceGetResponse parses an HTTP response from a PublicSupportTicketsResourceGetWithResponse call
+func ParsePublicSupportTicketsResourceGetResponse(rsp *http.Response) (*PublicSupportTicketsResourceGetResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicSupportTicketsResourceGetResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicSupportTicketDetailDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicSupportTicketsResourceResolveResponse parses an HTTP response from a PublicSupportTicketsResourceResolveWithResponse call
+func ParsePublicSupportTicketsResourceResolveResponse(rsp *http.Response) (*PublicSupportTicketsResourceResolveResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicSupportTicketsResourceResolveResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicSupportTicketDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicSupportTicketsResourceDownloadResponse parses an HTTP response from a PublicSupportTicketsResourceDownloadWithResponse call
+func ParsePublicSupportTicketsResourceDownloadResponse(rsp *http.Response) (*PublicSupportTicketsResourceDownloadResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicSupportTicketsResourceDownloadResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePublicSupportTicketsResourceReplyResponse parses an HTTP response from a PublicSupportTicketsResourceReplyWithResponse call
+func ParsePublicSupportTicketsResourceReplyResponse(rsp *http.Response) (*PublicSupportTicketsResourceReplyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicSupportTicketsResourceReplyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PublicSupportTicketDto
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON503 = &dest
 
 	}
 
@@ -25919,6 +29274,13 @@ func ParsePublicVmFirewallRulesResourceAddFirewallRuleResponse(rsp *http.Respons
 		}
 		response.ApplicationproblemJSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest ProblemDetail
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -25938,6 +29300,87 @@ func ParsePublicVmFirewallRulesResourceAddFirewallRuleResponse(rsp *http.Respons
 	switch {
 	case rsp.StatusCode == 202:
 		var headers PublicVmFirewallRulesResourceAddFirewallRuleResponse202Headers
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		response.Headers202 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePublicVmFirewallRulesResourceRemoveFirewallRulesResponse parses an HTTP response from a PublicVmFirewallRulesResourceRemoveFirewallRulesWithResponse call
+func ParsePublicVmFirewallRulesResourceRemoveFirewallRulesResponse(rsp *http.Response) (*PublicVmFirewallRulesResourceRemoveFirewallRulesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVmFirewallRulesResourceRemoveFirewallRulesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest OperationAccepted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers PublicVmFirewallRulesResourceRemoveFirewallRulesResponse202Headers
 		if values := rsp.Header.Values("Location"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
@@ -25979,6 +29422,13 @@ func ParsePublicVmFirewallRulesResourceRemoveFirewallRuleResponse(rsp *http.Resp
 		}
 		response.ApplicationproblemJSON400 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
 		var dest ProblemDetail
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -25992,6 +29442,13 @@ func ParsePublicVmFirewallRulesResourceRemoveFirewallRuleResponse(rsp *http.Resp
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ProblemDetail
@@ -26066,6 +29523,13 @@ func ParsePublicVmFirewallRulesResourceUpdateFirewallRuleResponse(rsp *http.Resp
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest ProblemDetail
@@ -27364,6 +30828,87 @@ func ParsePublicVipFirewallRulesResourceAddVipFirewallRuleResponse(rsp *http.Res
 	switch {
 	case rsp.StatusCode == 202:
 		var headers PublicVipFirewallRulesResourceAddVipFirewallRuleResponse202Headers
+		if values := rsp.Header.Values("Location"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
+				return nil, err
+			}
+			headers.Location = &value
+		}
+		response.Headers202 = &headers
+	}
+
+	return response, nil
+}
+
+// ParsePublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse parses an HTTP response from a PublicVipFirewallRulesResourceRemoveVipFirewallRulesWithResponse call
+func ParsePublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse(rsp *http.Response) (*PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest OperationAccepted
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest ProblemDetail
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 202:
+		var headers PublicVipFirewallRulesResourceRemoveVipFirewallRulesResponse202Headers
 		if values := rsp.Header.Values("Location"); len(values) > 0 {
 			var value string
 			if err := runtime.BindStyledParameterWithOptions("simple", "Location", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: "uri-reference"}); err != nil {
