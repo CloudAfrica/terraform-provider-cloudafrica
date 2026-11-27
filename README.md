@@ -2,13 +2,13 @@
 
 Terraform provider for the CloudAfrica Nebula platform, built on the [Terraform Plugin Framework](https://github.com/hashicorp/terraform-plugin-framework).
 
-> **Status:** freshly scaffolded from HashiCorp's `terraform-provider-scaffolding-framework` template. The `example` resource, data source, ephemeral resource, function and action are template placeholders still to be replaced with real Nebula resources.
+> **Status (2026-11-27):** in development, with no release yet. The provider has one resource, `cloudafrica_vpc`, and two data sources, `cloudafrica_vpc` and `cloudafrica_vpcs`. It was scaffolded from HashiCorp's `terraform-provider-scaffolding-framework` template.
 
 
 ## Requirements
 
 - [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.0
-- [Go](https://golang.org/doc/install) >= 1.24
+- [Go](https://golang.org/doc/install) >= 1.25.8
 
 ## Building the Provider
 
@@ -36,7 +36,7 @@ Then commit the changes to `go.mod` and `go.sum`.
 
 ## Using the Provider
 
-Fill this in for each provider
+Set the API `endpoint` (without `/v1`) and an API `token` in the provider block, or through the `CLOUDAFRICA_ENDPOINT` and `CLOUDAFRICA_TOKEN` environment variables. See [docs](docs/index.md) and [examples](examples).
 
 ## Developing the Provider
 
@@ -48,7 +48,7 @@ To generate or update documentation, run `make generate`.
 
 In order to run the full suite of Acceptance tests, run `make testacc`.
 
-*Note:* Acceptance tests create real resources, and often cost money to run.
+*Note:* Acceptance tests run against an in-memory fake API by default. If `CLOUDAFRICA_ENDPOINT` is set, they run against that endpoint with `CLOUDAFRICA_TOKEN`: they then create real resources, which may cost money, and tests that need the fake are skipped.
 
 ```shell
 make testacc
