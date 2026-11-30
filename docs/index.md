@@ -47,7 +47,7 @@ Give the token the scopes for what your configuration does.
 | Read VPCs, public IPs and firewall rules | `read:network` |
 | Create and rename a VPC; create, change and delete firewall rules | `write:network` |
 | Delete a VPC | `protected:network` |
-| Attach or release a public IP of an existing VM | `protected:network` |
+| Attach or release a public IP of an existing VM | `protected:network`, and `read:network` to release it |
 | Read VMs, disks, OS images and datacenters | `read:compute` |
 | Create a VM (with or without a public IP), rename, resize, add a disk, change its placement group | `write:compute` |
 | Delete a VM (destroy, or a rebuild) | `protected:compute`, and `write:compute` to stop a running VM |

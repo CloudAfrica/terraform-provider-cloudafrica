@@ -54,33 +54,9 @@ A personal token needs a paired secret in `elevation` (`CLOUDAFRICA_ELEVATION`) 
 CLOUDAFRICA_ELEVATION=$(ca auth elevate) && export CLOUDAFRICA_ELEVATION
 ```
 
-## Token scopes
+## Token scopes and CI
 
-Give the token the scopes for what your configuration does.
-
-| What the provider does | Scope |
-|---|---|
-| Read VPCs, public IPs and firewall rules | `read:network` |
-| Create and rename a VPC; create, change and delete firewall rules | `write:network` |
-| Delete a VPC | `protected:network` |
-| Attach or release a public IP of an existing VM | `protected:network` |
-| Read VMs, disks, OS images and datacenters | `read:compute` |
-| Create a VM (with or without a public IP), rename, resize, add a disk, change its placement group | `write:compute` |
-| Delete a VM (destroy, or a rebuild) | `protected:compute`, and `write:compute` to stop a running VM |
-| Read SSH keys (`cloudafrica_ssh_key`, `cloudafrica_ssh_keys`) | `read:ssh-keys` |
-
-## Unattended use (CI)
-
-| | Personal token | Service-account token |
-|---|---|---|
-| Long-lived | yes, up to "Never" expiry | yes, up to "Never" expiry |
-| `write:` actions | no pairing | no pairing; changing resources needs Admin access |
-| Create a VM | needs Admin access | needs Admin access |
-| `protected:` actions | a person pairs the token, for the elevation window (1 hour by default) | no pairing; deleting needs Admin access |
-| Create or delete a VPC | yes (deleting is protected) | no |
-| SSH key data sources | yes | no (put the key ids in the configuration) |
-
-A fully unattended pipeline, destroy included, uses a service-account token. It manages VMs and firewall rules, reads the VPC through a data source and takes `ssh_key_ids` as literal ids. A configuration that creates a VPC needs a personal token, and a person to pair that token before the VPC is destroyed.
+See the provider documentation for the [token scopes](docs/index.md#token-scopes) each action needs, and for what a personal or service-account token can do in an [unattended pipeline](docs/index.md#unattended-use-ci).
 
 ## Develop
 
@@ -95,7 +71,7 @@ To build and install the provider into `$GOPATH/bin`, run `go install`. To regen
 | Variable | Value |
 |---|---|
 | `CLOUDAFRICA_ENDPOINT`, `CLOUDAFRICA_TOKEN` | the API and token under test |
-| `CLOUDAFRICA_TEST_OS_IMAGE_ID` | an OS image id |
+| `CLOUDAFRICA_TEST_OS_IMAGE_ID` | the id of an OS image that takes SSH keys (not Windows) |
 | `CLOUDAFRICA_TEST_DATACENTER` | a datacenter slug |
 | `CLOUDAFRICA_TEST_VPC_ID` | an existing VPC |
 | `CLOUDAFRICA_TEST_SSH_KEY_ID` | an SSH key of the account |
