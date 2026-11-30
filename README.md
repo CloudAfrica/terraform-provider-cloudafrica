@@ -2,7 +2,7 @@
 
 Terraform provider for the CloudAfrica Nebula platform, built on the [Terraform Plugin Framework](https://github.com/hashicorp/terraform-plugin-framework).
 
-> **Status (2026-11-27):** in development, with no release yet. The provider has one resource, `cloudafrica_vpc`, and two data sources, `cloudafrica_vpc` and `cloudafrica_vpcs`. It was scaffolded from HashiCorp's `terraform-provider-scaffolding-framework` template.
+> **Status (2026-11-30):** in development, with no release yet. The provider has one resource, `cloudafrica_vpc`, and the data sources `cloudafrica_datacenters`, `cloudafrica_ssh_key`, `cloudafrica_ssh_keys`, `cloudafrica_vpc` and `cloudafrica_vpcs`. It was scaffolded from HashiCorp's `terraform-provider-scaffolding-framework` template.
 
 
 ## Requirements

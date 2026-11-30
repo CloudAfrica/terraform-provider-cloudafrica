@@ -164,7 +164,13 @@ func (p *CloudAfricaProvider) Resources(ctx context.Context) []func() resource.R
 }
 
 func (p *CloudAfricaProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{NewVPCDataSource, NewVPCsDataSource}
+	return []func() datasource.DataSource{
+		NewDatacentersDataSource,
+		NewSSHKeyDataSource,
+		NewSSHKeysDataSource,
+		NewVPCDataSource,
+		NewVPCsDataSource,
+	}
 }
 
 func New(version string) func() provider.Provider {

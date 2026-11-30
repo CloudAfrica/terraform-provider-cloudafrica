@@ -18,7 +18,10 @@ type Server struct {
 	mu  sync.Mutex
 	mux *http.ServeMux
 
-	vpcs vpcStore
+	vpcs    vpcStore
+	sshKeys sshKeyStore
+	// maxPageSize, when positive, caps the page size of every paginated list.
+	maxPageSize int
 	// pairing, when set, is the only elevation secret protected routes accept.
 	pairing string
 }
@@ -26,6 +29,8 @@ type Server struct {
 func New() *Server {
 	s := &Server{mux: http.NewServeMux(), vpcs: newVPCStore()}
 	s.registerVPCRoutes()
+	s.registerSSHKeyRoutes()
+	s.registerDatacenterRoutes()
 	return s
 }
 
@@ -36,6 +41,13 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mux.ServeHTTP(w, r)
+}
+
+// SetMaxPageSize serves at most n items per page, whatever limit is asked for.
+func (s *Server) SetMaxPageSize(n int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.maxPageSize = n
 }
 
 // RequirePairing makes protected actions answer not-paired unless the request

@@ -2,7 +2,6 @@ package provider
 
 import (
 	"context"
-	"fmt"
 
 	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework-validators/datasourcevalidator"
@@ -112,23 +111,9 @@ func (d *vpcDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 			d.client.addAPIError(&resp.Diagnostics, "Listing VPCs", err)
 			return
 		}
-		name := cfg.Name.ValueString()
-		var matches []cloudafrica.PublicVpcDto
-		for _, v := range vpcs {
-			if v.Name != nil && *v.Name == name {
-				matches = append(matches, v)
-			}
-		}
-		switch len(matches) {
-		case 0:
-			resp.Diagnostics.AddAttributeError(path.Root("name"), fmt.Sprintf("No VPC named %q", name),
-				"No VPC with exactly this name exists in your account.")
-			return
-		case 1:
-			dto = &matches[0]
-		default:
-			resp.Diagnostics.AddAttributeError(path.Root("name"), fmt.Sprintf("More than one VPC named %q", name),
-				fmt.Sprintf("%d VPCs have this name. Look the VPC up by `id` instead.", len(matches)))
+		dto = oneByName(&resp.Diagnostics, "VPC", cfg.Name.ValueString(), vpcs,
+			func(v cloudafrica.PublicVpcDto) *string { return v.Name })
+		if dto == nil {
 			return
 		}
 	}
