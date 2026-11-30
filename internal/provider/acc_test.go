@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -32,7 +33,7 @@ type accEnv struct {
 	fake     *fakeapi.Server
 }
 
-func newAccEnv(t *testing.T) accEnv {
+func newAccEnv(t testing.TB) accEnv {
 	t.Helper()
 	env, err := resolveAccEnv(t)
 	if err != nil {
@@ -44,7 +45,7 @@ func newAccEnv(t *testing.T) accEnv {
 }
 
 // resolveAccEnv picks the environment and refuses one tests must not run against.
-func resolveAccEnv(t *testing.T) (accEnv, error) {
+func resolveAccEnv(t testing.TB) (accEnv, error) {
 	t.Helper()
 	var env accEnv
 	if endpoint := os.Getenv(envEndpoint); endpoint != "" {
@@ -66,9 +67,27 @@ func TestNewAccEnvPinsTheEndpoint(t *testing.T) {
 	}
 }
 
-func TestResolveAccEnvRefusesProduction(t *testing.T) {
+// fatalRecorder records a Fatal instead of failing the test that owns it.
+type fatalRecorder struct {
+	testing.TB
+	failed bool
+}
+
+func (r *fatalRecorder) Fatal(...any) {
+	r.failed = true
+	runtime.Goexit()
+}
+
+func TestNewAccEnvRefusesProduction(t *testing.T) {
 	t.Setenv(envEndpoint, defaultEndpoint)
-	if _, err := resolveAccEnv(t); err == nil {
+	r := &fatalRecorder{TB: t}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		newAccEnv(r)
+	}()
+	<-done
+	if !r.failed {
 		t.Error("production accepted")
 	}
 }

@@ -101,16 +101,23 @@ func TestListVPCsRefusesAResponseWithoutAList(t *testing.T) {
 }
 
 func TestAllPagesRefusesARepeatedCursor(t *testing.T) {
-	calls := 0
-	got, err := allPages(func(*string, int) (*[]int, *string, error) {
-		calls++
-		if calls > 2 {
-			t.Fatal("kept reading after the cursor repeated")
-		}
-		next := "c1"
-		return &[]int{calls}, &next, nil
-	})
-	if err == nil || got != nil {
-		t.Errorf("got %v, err %v; want an error and no list", got, err)
+	for name, cursors := range map[string][]string{
+		"immediately": {"c1"},
+		"in a cycle":  {"c1", "c2"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			calls := 0
+			got, err := allPages(func(*string, int) (*[]int, *string, error) {
+				if calls > len(cursors) {
+					t.Fatal("kept reading after the cursor repeated")
+				}
+				next := cursors[calls%len(cursors)]
+				calls++
+				return &[]int{calls}, &next, nil
+			})
+			if err == nil || got != nil {
+				t.Errorf("got %v, err %v; want an error and no list", got, err)
+			}
+		})
 	}
 }

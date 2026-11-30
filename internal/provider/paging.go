@@ -17,6 +17,7 @@ const maxPageSize = 200
 func allPages[T any](fetch func(cursor *string, limit int) (*[]T, *string, error)) ([]T, error) {
 	var all []T
 	var cursor *string
+	seen := map[string]bool{}
 	for {
 		data, next, err := fetch(cursor, maxPageSize)
 		if err != nil {
@@ -29,9 +30,10 @@ func allPages[T any](fetch func(cursor *string, limit int) (*[]T, *string, error
 		if next == nil || *next == "" {
 			return all, nil
 		}
-		if cursor != nil && *next == *cursor {
+		if seen[*next] {
 			return nil, fmt.Errorf("the API repeated the list cursor %q", *next)
 		}
+		seen[*next] = true
 		cursor = next
 	}
 }
