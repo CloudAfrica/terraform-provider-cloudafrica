@@ -24,6 +24,7 @@ func TestAccDatacentersDataSource_lists(t *testing.T) {
 			resource.TestCheckResourceAttr("data.cloudafrica_datacenters.all", "datacenters.0.slug", "jb1"),
 			resource.TestCheckResourceAttr("data.cloudafrica_datacenters.all", "datacenters.0.label", "Johannesburg 1"),
 			resource.TestCheckResourceAttr("data.cloudafrica_datacenters.all", "datacenters.1.slug", "ct1"),
+			resource.TestCheckResourceAttr("data.cloudafrica_datacenters.all", "datacenters.1.label", "Cape Town 1"),
 		)
 	}
 	resource.Test(t, resource.TestCase{

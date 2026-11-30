@@ -31,7 +31,7 @@ func (s *Server) listSSHKeys(w http.ResponseWriter, r *http.Request) {
 	defer s.mu.Unlock()
 	if s.sshKeys.refused {
 		problem(w, http.StatusForbidden, "insufficient-scope", "Insufficient scope",
-			"This token lacks the scope read:ssh-keys.")
+			"This token is missing the required scope: read:ssh-keys")
 		return
 	}
 	data := append([]sshKey{}, s.sshKeys.keys...)
