@@ -32,6 +32,7 @@ type testVM struct {
 	vcpu, ram, boot  int
 	extra            []int
 	image, dc, vpc   string
+	sshKey           string
 	attributes       string
 	omitAcceptsTerms bool
 }
@@ -43,6 +44,8 @@ func newTestVM() testVM {
 		image: cmp.Or(os.Getenv("CLOUDAFRICA_TEST_OS_IMAGE_ID"), "img-1"),
 		dc:    cmp.Or(os.Getenv("CLOUDAFRICA_TEST_DATACENTER"), "jb1"),
 		vpc:   cmp.Or(os.Getenv("CLOUDAFRICA_TEST_VPC_ID"), "vpc-1"),
+		// Most images refuse a create without a key.
+		sshKey: os.Getenv("CLOUDAFRICA_TEST_SSH_KEY_ID"),
 	}
 }
 
@@ -61,6 +64,9 @@ func (v testVM) block() string {
 			disks[i] = "{ size_gib = " + strconv.Itoa(size) + " }"
 		}
 		fmt.Fprintf(&b, "  extra_disks   = [%s]\n", strings.Join(disks, ", "))
+	}
+	if v.sshKey != "" && !strings.Contains(v.attributes, "ssh_key_ids") {
+		fmt.Fprintf(&b, "  ssh_key_ids   = [%q]\n", v.sshKey)
 	}
 	b.WriteString(v.attributes)
 	b.WriteString("}\n")
@@ -190,7 +196,7 @@ func TestAccVM_createUpdateInPlaceAndImport(t *testing.T) {
 			ImportState:       true,
 			ImportStateVerify: true,
 			// The API does not return these.
-			ImportStateVerifyIgnore: []string{"os_image_id", "datacenter", "accept_terms"},
+			ImportStateVerifyIgnore: []string{"os_image_id", "datacenter", "accept_terms", "ssh_key_ids"},
 		},
 	))
 }
@@ -386,7 +392,7 @@ func TestAccVM_planRefusals(t *testing.T) {
 		refuse(`Cannot\s+change\s+datacenter\s+after\s+creation`, func(v *testVM) { v.dc = "ct1" }),
 		refuse(`Cannot\s+change\s+vpc_id\s+after\s+creation`, func(v *testVM) { v.vpc = "vpc-2" }),
 		refuse(`Cannot\s+change\s+ssh_key_ids\s+after\s+creation`, func(v *testVM) {
-			v.attributes = "  ssh_key_ids = [\"key-1\"]\n"
+			v.attributes = "  ssh_key_ids = [\"another-key\"]\n"
 		}),
 	))
 }
@@ -410,7 +416,7 @@ func TestAccVM_unchangedOddSizeIsAccepted(t *testing.T) {
 func TestAccVM_sshKeysAreCreateOnly(t *testing.T) {
 	env := newAccEnv(t)
 	env.requireFake(t)
-	vm := newTestVM().with(func(v *testVM) { v.attributes = "  ssh_key_ids = [\"key-1\", \"key-2\"]\n" })
+	vm := newTestVM().with(func(v *testVM) { v.sshKey, v.attributes = "", "  ssh_key_ids = [\"key-1\", \"key-2\"]\n" })
 	resource.Test(t, vmCase(env,
 		resource.TestStep{
 			Config: vm.config(env),
