@@ -8,7 +8,6 @@ import (
 
 	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
-	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -85,17 +84,4 @@ func listVPCs(ctx context.Context, c *cloudafrica.Client) ([]cloudafrica.PublicV
 		}
 		return r.JSON200.Data, r.JSON200.NextCursor, nil
 	})
-}
-
-// clientFromProviderData extracts the configured client, or reports why it is
-// missing. A nil value is normal before the provider is configured.
-func clientFromProviderData(data any, diags *diag.Diagnostics) *cloudafrica.Client {
-	if data == nil {
-		return nil
-	}
-	c, ok := data.(*cloudafrica.Client)
-	if !ok {
-		diags.AddError("Unexpected provider data type", "Expected *cloudafrica.Client; this is a bug in the provider.")
-	}
-	return c
 }

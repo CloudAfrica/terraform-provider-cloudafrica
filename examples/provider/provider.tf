@@ -1,6 +1,8 @@
 # The token can also come from the CLOUDAFRICA_TOKEN environment variable.
 # endpoint (or CLOUDAFRICA_ENDPOINT) is only needed to use an API other than
 # https://api.cloudafrica.net.
+# With a personal token, protected actions such as deleting a VPC also need a
+# paired secret: CLOUDAFRICA_ELEVATION=$(ca auth elevate) && export CLOUDAFRICA_ELEVATION
 provider "cloudafrica" {
   token = var.cloudafrica_token
 }

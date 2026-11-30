@@ -22,7 +22,7 @@ var (
 func NewVPCResource() resource.Resource { return &vpcResource{} }
 
 type vpcResource struct {
-	client *cloudafrica.Client
+	client *providerData
 }
 
 func (r *vpcResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -74,7 +74,7 @@ func (r *vpcResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 }
 
 func (r *vpcResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
-	r.client = clientFromProviderData(req.ProviderData, &resp.Diagnostics)
+	r.client = dataFromProvider(req.ProviderData, &resp.Diagnostics)
 }
 
 func (r *vpcResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -94,7 +94,7 @@ func (r *vpcResource) Create(ctx context.Context, req resource.CreateRequest, re
 		err = cloudafrica.CheckResponse(res.HTTPResponse, res.Body)
 	}
 	if err != nil {
-		addAPIError(&resp.Diagnostics, "Creating VPC", err)
+		r.client.addAPIError(&resp.Diagnostics, "Creating VPC", err)
 		return
 	}
 	if res.JSON201 == nil {
@@ -113,13 +113,13 @@ func (r *vpcResource) Read(ctx context.Context, req resource.ReadRequest, resp *
 		return
 	}
 
-	dto, err := getVPC(ctx, r.client, state.ID.ValueString())
+	dto, err := getVPC(ctx, r.client.Client, state.ID.ValueString())
 	if cloudafrica.IsNotFound(err) {
 		resp.State.RemoveResource(ctx)
 		return
 	}
 	if err != nil {
-		addAPIError(&resp.Diagnostics, "Reading VPC", err)
+		r.client.addAPIError(&resp.Diagnostics, "Reading VPC", err)
 		return
 	}
 
@@ -138,9 +138,9 @@ func (r *vpcResource) Update(ctx context.Context, req resource.UpdateRequest, re
 	id := state.ID.ValueString()
 	if plan.Name.Equal(state.Name) {
 		// Nothing the API can change: refresh computed attributes only.
-		dto, err := getVPC(ctx, r.client, id)
+		dto, err := getVPC(ctx, r.client.Client, id)
 		if err != nil {
-			addAPIError(&resp.Diagnostics, "Reading VPC", err)
+			r.client.addAPIError(&resp.Diagnostics, "Reading VPC", err)
 			return
 		}
 		plan.setFromAPI(dto)
@@ -154,7 +154,7 @@ func (r *vpcResource) Update(ctx context.Context, req resource.UpdateRequest, re
 		err = cloudafrica.CheckResponse(res.HTTPResponse, res.Body)
 	}
 	if err != nil {
-		addAPIError(&resp.Diagnostics, "Renaming VPC", err)
+		r.client.addAPIError(&resp.Diagnostics, "Renaming VPC", err)
 		return
 	}
 	if res.JSON200 == nil {
@@ -182,17 +182,17 @@ func (r *vpcResource) Delete(ctx context.Context, req resource.DeleteRequest, re
 		return
 	}
 	if !cloudafrica.IsNotFound(err) {
-		addAPIError(&resp.Diagnostics, "Deleting VPC", err)
+		r.client.addAPIError(&resp.Diagnostics, "Deleting VPC", err)
 		return
 	}
 
 	// A 404 on delete does not prove the VPC is gone, so ask again.
-	_, err = getVPC(ctx, r.client, id)
+	_, err = getVPC(ctx, r.client.Client, id)
 	switch {
 	case cloudafrica.IsNotFound(err):
 		return
 	case err != nil:
-		addAPIError(&resp.Diagnostics, "Deleting VPC", err)
+		r.client.addAPIError(&resp.Diagnostics, "Deleting VPC", err)
 	default:
 		resp.Diagnostics.AddError("Deleting VPC: could not delete",
 			"The platform could not delete VPC "+id+" right now, although it still exists. Try again.")

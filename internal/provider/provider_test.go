@@ -20,6 +20,11 @@ import (
 // nil pointer is null and unknown marks the value unknown.
 func configure(t *testing.T, endpoint, token *string, unknown ...string) *provider.ConfigureResponse {
 	t.Helper()
+	return configureElevated(t, endpoint, token, nil, unknown...)
+}
+
+func configureElevated(t *testing.T, endpoint, token, elevation *string, unknown ...string) *provider.ConfigureResponse {
+	t.Helper()
 	p := New("test")()
 	var sr provider.SchemaResponse
 	p.Schema(context.Background(), provider.SchemaRequest{}, &sr)
@@ -36,8 +41,10 @@ func configure(t *testing.T, endpoint, token *string, unknown ...string) *provid
 		return tftypes.NewValue(tftypes.String, *s)
 	}
 	raw := tftypes.NewValue(tftypes.Object{AttributeTypes: map[string]tftypes.Type{
-		"endpoint": tftypes.String, "token": tftypes.String,
-	}}, map[string]tftypes.Value{"endpoint": val("endpoint", endpoint), "token": val("token", token)})
+		"endpoint": tftypes.String, "token": tftypes.String, "elevation": tftypes.String,
+	}}, map[string]tftypes.Value{
+		"endpoint": val("endpoint", endpoint), "token": val("token", token), "elevation": val("elevation", elevation),
+	})
 
 	var resp provider.ConfigureResponse
 	p.Configure(context.Background(), provider.ConfigureRequest{
@@ -63,10 +70,10 @@ func TestConfigureFromAttributes(t *testing.T) {
 	if resp.Diagnostics.HasError() {
 		t.Fatal(errorSummaries(resp))
 	}
-	if _, ok := resp.ResourceData.(*cloudafrica.Client); !ok {
+	if _, ok := resp.ResourceData.(*providerData); !ok {
 		t.Errorf("ResourceData = %T", resp.ResourceData)
 	}
-	if _, ok := resp.DataSourceData.(*cloudafrica.Client); !ok {
+	if _, ok := resp.DataSourceData.(*providerData); !ok {
 		t.Errorf("DataSourceData = %T", resp.DataSourceData)
 	}
 }
@@ -79,17 +86,22 @@ func TestConfigureFallsBackToEnvironment(t *testing.T) {
 	}
 }
 
-// configuredClient is the client a successful configure handed to resources.
-func configuredClient(t *testing.T, resp *provider.ConfigureResponse) *cloudafrica.Client {
+// configured is what a successful configure handed to resources.
+func configured(t *testing.T, resp *provider.ConfigureResponse) *providerData {
 	t.Helper()
 	if resp.Diagnostics.HasError() {
 		t.Fatal(errorSummaries(resp))
 	}
-	c, ok := resp.ResourceData.(*cloudafrica.Client)
+	d, ok := resp.ResourceData.(*providerData)
 	if !ok {
 		t.Fatalf("ResourceData = %T", resp.ResourceData)
 	}
-	return c
+	return d
+}
+
+func configuredClient(t *testing.T, resp *provider.ConfigureResponse) *cloudafrica.Client {
+	t.Helper()
+	return configured(t, resp).Client
 }
 
 // configuredServer is the base URL the configured client sends requests to.
@@ -162,6 +174,36 @@ func TestConfigureRefusesUnknownValues(t *testing.T) {
 	got := errorSummaries(configure(t, nil, nil, "endpoint", "token"))
 	if !strings.Contains(got, "Unknown CloudAfrica API endpoint") || !strings.Contains(got, "Unknown CloudAfrica API token") {
 		t.Errorf("errors = %q", got)
+	}
+}
+
+func TestConfigureRequiresTLSOffLoopback(t *testing.T) {
+	t.Setenv(envElevation, "")
+	for endpoint, allowed := range map[string]bool{
+		"https://api.example.test":      true,
+		"http://127.0.0.1:8080":         true,
+		"http://[::1]:8080":             true,
+		"http://localhost:8080":         true,
+		"http://LocalHost:8080":         false,
+		"http://api.example.test":       false,
+		" http://api.example.test ":     false,
+		"http://10.0.0.1":               false,
+		"http://localhost.example.test": false,
+		"http://127.0.0.1.example.test": false,
+	} {
+		t.Run(endpoint, func(t *testing.T) {
+			resp := configure(t, ptr(endpoint), ptr("cak_x"))
+			want := "Insecure CloudAfrica API endpoint"
+			if allowed {
+				want = ""
+			}
+			if got := errorSummaries(resp); got != want {
+				t.Errorf("errors = %q, want %q", got, want)
+			}
+			if configured := resp.ResourceData != nil; configured != allowed {
+				t.Errorf("client configured = %v", configured)
+			}
+		})
 	}
 }
 

@@ -55,6 +55,8 @@ func resolveAccEnv(t testing.TB) (accEnv, error) {
 		srv := httptest.NewServer(fake)
 		t.Cleanup(srv.Close)
 		env = accEnv{endpoint: srv.URL, token: "cak_test", fake: fake}
+		// The fake decides about pairing: the caller's own secret stays out.
+		t.Setenv(envElevation, "")
 	}
 	return env, checkAccEndpoint(env.endpoint)
 }

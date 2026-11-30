@@ -15,6 +15,8 @@ Manage CloudAfrica infrastructure through the CloudAfrica public API.
 # The token can also come from the CLOUDAFRICA_TOKEN environment variable.
 # endpoint (or CLOUDAFRICA_ENDPOINT) is only needed to use an API other than
 # https://api.cloudafrica.net.
+# With a personal token, protected actions such as deleting a VPC also need a
+# paired secret: CLOUDAFRICA_ELEVATION=$(ca auth elevate) && export CLOUDAFRICA_ELEVATION
 provider "cloudafrica" {
   token = var.cloudafrica_token
 }
@@ -30,5 +32,6 @@ variable "cloudafrica_token" {
 
 ### Optional
 
-- `endpoint` (String) Base URL of the CloudAfrica API, without `/v1`. May also be set with the `CLOUDAFRICA_ENDPOINT` environment variable. Defaults to `https://api.cloudafrica.net`.
+- `elevation` (String, Sensitive) Pairing secret (`cae_…`) printed by `ca auth elevate`. A personal API token needs it, paired and within the elevation window, for protected actions such as deleting a VPC. A service-account token needs no pairing, but cannot create or delete a VPC. May also be set with the `CLOUDAFRICA_ELEVATION` environment variable.
+- `endpoint` (String) Base URL of the CloudAfrica API, without `/v1`. It must use `https`, except for `localhost` or a loopback IP address. May also be set with the `CLOUDAFRICA_ENDPOINT` environment variable. Defaults to `https://api.cloudafrica.net`.
 - `token` (String, Sensitive) API token (`cak_…`), created in the customer portal. May also be set with the `CLOUDAFRICA_TOKEN` environment variable.

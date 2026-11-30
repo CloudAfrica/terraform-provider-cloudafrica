@@ -3,7 +3,6 @@ package provider
 import (
 	"context"
 
-	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 )
@@ -16,7 +15,7 @@ var (
 func NewVPCsDataSource() datasource.DataSource { return &vpcsDataSource{} }
 
 type vpcsDataSource struct {
-	client *cloudafrica.Client
+	client *providerData
 }
 
 type vpcsModel struct {
@@ -41,13 +40,13 @@ func (d *vpcsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, r
 }
 
 func (d *vpcsDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
-	d.client = clientFromProviderData(req.ProviderData, &resp.Diagnostics)
+	d.client = dataFromProvider(req.ProviderData, &resp.Diagnostics)
 }
 
 func (d *vpcsDataSource) Read(ctx context.Context, _ datasource.ReadRequest, resp *datasource.ReadResponse) {
-	vpcs, err := listVPCs(ctx, d.client)
+	vpcs, err := listVPCs(ctx, d.client.Client)
 	if err != nil {
-		addAPIError(&resp.Diagnostics, "Listing VPCs", err)
+		d.client.addAPIError(&resp.Diagnostics, "Listing VPCs", err)
 		return
 	}
 

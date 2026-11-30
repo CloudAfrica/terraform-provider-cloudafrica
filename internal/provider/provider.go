@@ -5,7 +5,12 @@ package provider
 
 import (
 	"context"
+	"net"
+	"net/http"
+	"net/url"
 	"os"
+	"strconv"
+	"strings"
 
 	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
@@ -35,8 +40,9 @@ type CloudAfricaProvider struct {
 
 // CloudAfricaProviderModel describes the provider data model.
 type CloudAfricaProviderModel struct {
-	Endpoint types.String `tfsdk:"endpoint"`
-	Token    types.String `tfsdk:"token"`
+	Endpoint  types.String `tfsdk:"endpoint"`
+	Token     types.String `tfsdk:"token"`
+	Elevation types.String `tfsdk:"elevation"`
 }
 
 func (p *CloudAfricaProvider) Metadata(ctx context.Context, req provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -50,6 +56,7 @@ func (p *CloudAfricaProvider) Schema(ctx context.Context, req provider.SchemaReq
 		Attributes: map[string]schema.Attribute{
 			"endpoint": schema.StringAttribute{
 				MarkdownDescription: "Base URL of the CloudAfrica API, without `/v1`. " +
+					"It must use `https`, except for `localhost` or a loopback IP address. " +
 					"May also be set with the `" + envEndpoint + "` environment variable. " +
 					"Defaults to `" + defaultEndpoint + "`.",
 				Optional: true,
@@ -57,6 +64,14 @@ func (p *CloudAfricaProvider) Schema(ctx context.Context, req provider.SchemaReq
 			"token": schema.StringAttribute{
 				MarkdownDescription: "API token (`cak_…`), created in the customer portal. " +
 					"May also be set with the `" + envToken + "` environment variable.",
+				Optional:  true,
+				Sensitive: true,
+			},
+			"elevation": schema.StringAttribute{
+				MarkdownDescription: "Pairing secret (`cae_…`) printed by `ca auth elevate`. A personal API token " +
+					"needs it, paired and within the elevation window, for protected actions such as deleting a VPC. " +
+					"A service-account token needs no pairing, but cannot create or delete a VPC. " +
+					"May also be set with the `" + envElevation + "` environment variable.",
 				Optional:  true,
 				Sensitive: true,
 			},
@@ -73,6 +88,7 @@ func (p *CloudAfricaProvider) Configure(ctx context.Context, req provider.Config
 
 	endpoint := configOrEnv(data.Endpoint, envEndpoint)
 	token := configOrEnv(data.Token, envToken)
+	elevation := configOrEnv(data.Elevation, envElevation)
 	if endpoint == "" {
 		endpoint = defaultEndpoint
 	}
@@ -87,18 +103,50 @@ func (p *CloudAfricaProvider) Configure(ctx context.Context, req provider.Config
 		resp.Diagnostics.AddAttributeError(path.Root("token"), "Missing CloudAfrica API token",
 			"Set token in the provider block or the "+envToken+" environment variable.")
 	}
+	if plainHTTPToRemote(endpoint) {
+		resp.Diagnostics.AddAttributeError(path.Root("endpoint"), "Insecure CloudAfrica API endpoint",
+			"Credentials are only sent over https, or over http to localhost or a loopback IP address. "+
+				"Change endpoint or the "+envEndpoint+" environment variable.")
+	}
+	// The value is a secret: no diagnostic may repeat it.
+	if data.Elevation.IsUnknown() {
+		resp.Diagnostics.AddAttributeError(path.Root("elevation"), "Unknown CloudAfrica elevation secret",
+			"The elevation secret must be known when the provider is configured; it cannot depend on a value computed during apply.")
+	} else if elevation != "" && !wellFormedElevation(elevation) {
+		resp.Diagnostics.AddAttributeError(path.Root("elevation"), "Invalid CloudAfrica elevation secret",
+			"elevation, or the "+envElevation+" environment variable, must be "+elevationPrefix+
+				" followed by at least "+strconv.Itoa(elevationMinRandom)+
+				" base64url characters, as `ca auth elevate` prints it.")
+	}
 	if resp.Diagnostics.HasError() {
 		return
 	}
 
-	c, err := cloudafrica.New(endpoint, cloudafrica.StaticToken(token),
-		cloudafrica.WithUserAgent("terraform-provider-cloudafrica/"+p.version))
+	opts := []cloudafrica.Option{cloudafrica.WithUserAgent("terraform-provider-cloudafrica/" + p.version)}
+	if elevation != "" {
+		opts = append(opts, cloudafrica.WithTransport(elevationTransport{base: http.DefaultTransport, secret: elevation}))
+	}
+	c, err := cloudafrica.New(endpoint, cloudafrica.StaticToken(token), opts...)
 	if err != nil {
 		resp.Diagnostics.AddError("Invalid CloudAfrica provider configuration", err.Error())
 		return
 	}
-	resp.DataSourceData = c
-	resp.ResourceData = c
+	pd := &providerData{Client: c, elevated: elevation != ""}
+	resp.DataSourceData = pd
+	resp.ResourceData = pd
+}
+
+// plainHTTPToRemote reports whether requests to endpoint would carry
+// credentials over a network unencrypted. "localhost" is matched exactly: the
+// default transport may send any other spelling through an HTTP proxy.
+func plainHTTPToRemote(endpoint string) bool {
+	u, err := url.Parse(strings.TrimSpace(endpoint))
+	if err != nil || u.Scheme != "http" {
+		return false
+	}
+	host := u.Hostname()
+	ip := net.ParseIP(host)
+	return host != "localhost" && (ip == nil || !ip.IsLoopback())
 }
 
 // configOrEnv prefers a configured value and falls back to the environment.
