@@ -6,6 +6,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -400,6 +401,168 @@ func TestAccFirewallRule_lostAnswerThenDuplicateIsRefused(t *testing.T) {
 			PreConfig:   func() { env.fake.FinishOperations("complete") },
 			Config:      withRule,
 			ExpectError: regexp.MustCompile(`already\s+has\s+that\s+firewall\s+rule`),
+		},
+		resource.TestStep{Config: vm.config(env)},
+	))
+}
+
+func TestAccFirewallRule_refusedEditAndDeleteKeepTheRule(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	ssh := env.config(vm.block() + ruleBlock(sshRule))
+	https := env.config(vm.block() + ruleBlock(strings.ReplaceAll(sshRule, "= 22", "= 443")))
+	var ruleID string
+	resource.Test(t, vmCase(env,
+		resource.TestStep{
+			Config: ssh,
+			Check: resource.TestCheckResourceAttrWith(ruleAddr, "id", func(v string) error {
+				ruleID = v
+				return nil
+			}),
+		},
+		resource.TestStep{
+			PreConfig: func() {
+				env.fake.ScriptOperation(fakeapi.OpFirewallEdit,
+					fakeapi.Outcome{State: "failed", Message: "agent unreachable"})
+			},
+			Config:      https,
+			ExpectError: regexp.MustCompile(`agent\s+unreachable`),
+		},
+		resource.TestStep{
+			RefreshState:       true,
+			Check:              resource.TestCheckResourceAttr(ruleAddr, "from_port", "22"),
+			ExpectNonEmptyPlan: true,
+		},
+		resource.TestStep{
+			PreConfig: func() {
+				env.fake.ScriptOperation(fakeapi.OpFirewallDelete,
+					fakeapi.Outcome{State: "failed", Message: "agent unreachable"})
+			},
+			Config:      vm.config(env),
+			ExpectError: regexp.MustCompile(`agent\s+unreachable`),
+		},
+		resource.TestStep{
+			PreConfig:   func() { env.fake.LoseNextAnswer("DELETE", "/"+ruleID, 409, false) },
+			Config:      vm.config(env),
+			ExpectError: regexp.MustCompile(`Scripted\s+gateway\s+failure`),
+		},
+		resource.TestStep{
+			Config: vm.config(env),
+			Check: func(s *terraform.State) error {
+				if got := env.fake.FirewallRules("vm-1"); len(got) != 0 {
+					return fmt.Errorf("rules left: %+v", got)
+				}
+				return wantWrites(env, "DELETE", "/"+ruleID, 2)(s)
+			},
+		},
+	))
+}
+
+// Each attribute drifts on its own, so that none can ride on another's refresh.
+func TestAccFirewallRule_driftIsPutBack(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	config := env.config(newTestVM().block() + ruleBlock(sshRule+"  description = \"ssh\"\n"))
+	var ruleID string
+	var want fakeapi.FirewallRule
+	only := func() fakeapi.FirewallRule {
+		rules := env.fake.FirewallRules("vm-1")
+		if len(rules) != 1 {
+			t.Fatalf("rules = %+v", rules)
+		}
+		return rules[0]
+	}
+	steps := []resource.TestStep{{
+		Config: config,
+		Check: resource.TestCheckResourceAttrWith(ruleAddr, "id", func(v string) error {
+			ruleID, want = v, only()
+			return nil
+		}),
+	}}
+	for _, drift := range []func(*fakeapi.FirewallRule){
+		func(r *fakeapi.FirewallRule) { r.Source = "198.51.100.1" },
+		func(r *fakeapi.FirewallRule) { r.Protocol = "udp" },
+		func(r *fakeapi.FirewallRule) { port := 21; r.FromPort = &port },
+		func(r *fakeapi.FirewallRule) { port := 23; r.ToPort = &port },
+		func(r *fakeapi.FirewallRule) { r.Description = "changed" },
+	} {
+		steps = append(steps, resource.TestStep{
+			PreConfig: func() { env.fake.ChangeFirewallRule("vm-1", ruleID, drift) },
+			Config:    config,
+			ConfigPlanChecks: resource.ConfigPlanChecks{
+				PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(ruleAddr, plancheck.ResourceActionUpdate)},
+			},
+			Check: func(*terraform.State) error {
+				if got := only(); !reflect.DeepEqual(got, want) {
+					return fmt.Errorf("rule = %+v, want %+v", got, want)
+				}
+				return nil
+			},
+		})
+	}
+	resource.Test(t, vmCase(env, steps...))
+}
+
+func TestAccFirewallRule_writeWithNoAnswerCannotBeConfirmed(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	ssh := env.config(vm.block() + ruleBlock(sshRule))
+	https := env.config(vm.block() + ruleBlock(strings.ReplaceAll(sshRule, "= 22", "= 443")))
+	var ruleID string
+	var stop func()
+	lost := func(method, config string) resource.TestStep {
+		return resource.TestStep{
+			PreConfig:   func() { stop = env.fake.DropRequests(method, "/"+ruleID) },
+			Config:      config,
+			ExpectError: regexp.MustCompile(`could\s+not\s+confirm`),
+		}
+	}
+	restored := func(config string) resource.TestStep {
+		return resource.TestStep{PreConfig: func() { stop() }, Config: config}
+	}
+	resource.Test(t, vmCase(env,
+		resource.TestStep{
+			Config: ssh,
+			Check: resource.TestCheckResourceAttrWith(ruleAddr, "id", func(v string) error {
+				ruleID = v
+				return nil
+			}),
+		},
+		lost("PUT", https), restored(https),
+		lost("DELETE", vm.config(env)), restored(vm.config(env)),
+	))
+}
+
+func TestAccFirewallRule_readBackFailureKeepsTheRule(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	config := env.config(vm.block() + ruleBlock(sshRule))
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			Config:           config,
+			ConfigPlanChecks: between(func() { env.fake.LoseNextAnswer("GET", "/firewall-rules", 500, false) }),
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttrSet(ruleAddr, "id"),
+				wantWrites(env, "POST", "/firewall-rules", 1),
+			),
+		},
+		resource.TestStep{Config: config, PlanOnly: true},
+	))
+}
+
+func TestAccFirewallRule_addThatNamesNoRule(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	env.fake.ScriptOperation(fakeapi.OpFirewallAdd, fakeapi.Outcome{NoCreatedResource: true})
+	vm := newTestVM()
+	resource.Test(t, vmCase(env,
+		resource.TestStep{
+			Config:      env.config(vm.block() + ruleBlock(sshRule)),
+			ExpectError: regexp.MustCompile(`the\s+new\s+rule\s+was\s+not\s+named`),
 		},
 		resource.TestStep{Config: vm.config(env)},
 	))

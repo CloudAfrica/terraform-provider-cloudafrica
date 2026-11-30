@@ -71,16 +71,18 @@ func (e *writeError) describe() string {
 }
 
 // unknownOutcome is true for an error that leaves open whether the API started
-// the write: no answer, or a server error.
+// the write: no answer, a server error, or an earlier send of the same request
+// that is still being processed.
 func unknownOutcome(err error) bool {
 	var ae *cloudafrica.APIError
-	return !errors.As(err, &ae) || ae.Status >= http.StatusInternalServerError
+	return !errors.As(err, &ae) || ae.Status >= http.StatusInternalServerError ||
+		ae.Slug() == "idempotency-in-progress"
 }
 
 // refused is true when err is a write the API did not start, with an error
 // that matches.
 func refused(err *writeError, matches func(error) bool) bool {
-	return err != nil && err.opID == "" && matches(err.err)
+	return err != nil && err.opID == "" && !unknownOutcome(err.err) && matches(err.err)
 }
 
 // await follows the write whose response these are to the end of its operation.

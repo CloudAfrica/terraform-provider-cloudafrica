@@ -36,7 +36,7 @@ resource "cloudafrica_vm_firewall_rule" "https" {
 
 - `protocol` (String) `tcp`, `udp` or `icmp`.
 - `source` (String) Where traffic may come from: an IPv4 address, a CIDR network, or `any`.
-- `vm_id` (String) VM the rule applies to. A rule cannot be moved to another VM; when the VM itself is rebuilt, the rule is recreated.
+- `vm_id` (String) VM the rule applies to. Changing it to the id of another existing VM is an error. The rule is replaced when the id is not known until apply, for example when the VM is rebuilt or when `vm_id` now refers to a VM that does not exist yet.
 
 ### Optional
 

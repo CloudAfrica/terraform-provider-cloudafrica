@@ -281,3 +281,50 @@ func TestAccVPC_createWithALostAnswer(t *testing.T) {
 		}},
 	})
 }
+
+func TestAccVPC_refusedCreate(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	config := vpcConfig(env, randomName(), "")
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				PreConfig:   func() { env.fake.LoseNextAnswer("POST", "/v1/vpcs", 422, false) },
+				Config:      config,
+				ExpectError: regexp.MustCompile(`Creating\s+VPC:\s+unprocessable\s+entity`),
+			},
+			{Config: config},
+		},
+	})
+}
+
+func TestAccVPC_writeWithNoAnswerCannotBeConfirmed(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	before, after := vpcConfig(env, randomName(), ""), vpcConfig(env, randomName(), "")
+	var id string
+	var stop func()
+	lost := func(method string) func() {
+		return func() { stop = env.fake.DropRequests(method, "/v1/vpcs/"+id) }
+	}
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: before, Check: captureID(&id)},
+			{
+				PreConfig:   lost("PATCH"),
+				Config:      after,
+				ExpectError: regexp.MustCompile(`Renaming\s+VPC:\s+could\s+not\s+confirm`),
+			},
+			{PreConfig: func() { stop() }, Config: after},
+			{
+				PreConfig:   lost("DELETE"),
+				Config:      after,
+				Destroy:     true,
+				ExpectError: regexp.MustCompile(`Deleting\s+VPC:\s+could\s+not\s+confirm`),
+			},
+			{PreConfig: func() { stop() }, Config: after},
+		},
+	})
+}

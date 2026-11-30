@@ -32,6 +32,8 @@ type Server struct {
 	pairing string
 	// lost, when set, is the next request answered by a failing gateway.
 	lost *lostAnswer
+	// dropped, when set, picks the requests whose connection is closed.
+	dropped *requestMatch
 }
 
 func New() *Server {
@@ -59,6 +61,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		problem(w, http.StatusUnauthorized, "unauthorized", "Unauthorized", "A bearer token is required.")
 		return
 	}
+	if s.drops(r) {
+		panic(http.ErrAbortHandler)
+	}
 	if lost, ok := s.takeLost(r); ok {
 		if lost.apply {
 			s.mux.ServeHTTP(httptest.NewRecorder(), r)
@@ -69,11 +74,20 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	s.mux.ServeHTTP(w, r)
 }
 
+// requestMatch picks requests by method and the end of their path.
+type requestMatch struct {
+	method, suffix string
+}
+
+func (m requestMatch) matches(r *http.Request) bool {
+	return r.Method == m.method && strings.HasSuffix(r.URL.Path, m.suffix)
+}
+
 // lostAnswer is a scripted failure in front of the API.
 type lostAnswer struct {
-	method, suffix string
-	status         int
-	apply          bool
+	requestMatch
+	status int
+	apply  bool
 }
 
 // LoseNextAnswer answers the next request with this method and path ending with
@@ -82,18 +96,37 @@ type lostAnswer struct {
 func (s *Server) LoseNextAnswer(method, suffix string, status int, apply bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.lost = &lostAnswer{method, suffix, status, apply}
+	s.lost = &lostAnswer{requestMatch{method, suffix}, status, apply}
 }
 
 func (s *Server) takeLost(r *http.Request) (lostAnswer, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	l := s.lost
-	if l == nil || r.Method != l.method || !strings.HasSuffix(r.URL.Path, l.suffix) {
+	if l == nil || !l.matches(r) {
 		return lostAnswer{}, false
 	}
 	s.lost = nil
 	return *l, true
+}
+
+// DropRequests closes the connection of every request with this method and path
+// ending, without an answer and before the API sees it, until stop is called.
+func (s *Server) DropRequests(method, suffix string) (stop func()) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.dropped = &requestMatch{method, suffix}
+	return func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.dropped = nil
+	}
+}
+
+func (s *Server) drops(r *http.Request) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.dropped != nil && s.dropped.matches(r)
 }
 
 // SetMaxPageSize serves at most n items per page, whatever limit is asked for.

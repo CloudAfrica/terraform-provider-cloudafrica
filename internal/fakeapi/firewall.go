@@ -161,6 +161,15 @@ func (s *Server) RemoveFirewallRule(vmID, ruleID string) {
 	s.rules[vmID] = slices.DeleteFunc(s.rules[vmID], func(f FirewallRule) bool { return f.ID == ruleID })
 }
 
+// ChangeFirewallRule edits a rule out of band.
+func (s *Server) ChangeFirewallRule(vmID, ruleID string, change func(*FirewallRule)) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if i := s.ruleIndex(vmID, ruleID); i >= 0 {
+		change(&s.rules[vmID][i])
+	}
+}
+
 // FailNextRuleDeleteWith404 makes the next DELETE of ruleID answer 404 although
 // the rule still exists.
 func (s *Server) FailNextRuleDeleteWith404(ruleID string) {

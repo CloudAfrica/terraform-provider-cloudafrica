@@ -59,7 +59,9 @@ func (r *vmResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp 
 		MarkdownDescription: "A virtual machine.\n\n" +
 			"Destroying a VM needs a token with the `protected:compute` scope, paired if it is a personal token. " +
 			"A running VM is force-stopped before it is deleted, which also needs `write:compute`.\n\n" +
-			"Changing `vcpu` or `ram_mib` of a running VM restarts it.",
+			"Changing `vcpu` or `ram_mib` of a running VM restarts it.\n\n" +
+			"After an import, the first apply records the configured `os_image_id`, `datacenter`, `ssh_key_ids` " +
+			"and `accept_terms` in state without checking them against the VM or changing it.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Unique identifier of the VM.",
@@ -256,7 +258,7 @@ func (r *vmResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequ
 		return
 	}
 
-	checkCreateOnly(plan, *state, resp)
+	checkCreateOnly(ctx, plan, *state, resp)
 	checkDisks(plan, *state, resp)
 
 	pending := restartPending(ctx, req.Private, &resp.Diagnostics)
@@ -271,12 +273,19 @@ func (r *vmResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequ
 	}
 }
 
-func checkCreateOnly(plan, state vmModel, resp *resource.ModifyPlanResponse) {
+func checkCreateOnly(ctx context.Context, plan, state vmModel, resp *resource.ModifyPlanResponse) {
 	// State has no accept_terms only between an import and the first apply,
 	// when the values the API does not report are still to be filled in.
 	imported := state.AcceptTerms.IsNull()
 	check := func(name string, planned, current attr.Value) {
-		if planned.IsUnknown() || planned.Equal(current) || (imported && current.IsNull()) {
+		if planned.Equal(current) || (imported && current.IsNull()) {
+			return
+		}
+		// A set can be known while an id in it is not. Apply plans again.
+		if v, err := planned.ToTerraformValue(ctx); err != nil {
+			resp.Diagnostics.AddAttributeError(path.Root(name), "Reading the planned value", err.Error())
+			return
+		} else if !v.IsFullyKnown() {
 			return
 		}
 		createOnlyError(&resp.Diagnostics, path.Root(name), vmType, current)

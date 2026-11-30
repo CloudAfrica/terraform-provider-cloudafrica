@@ -159,7 +159,7 @@ func (r *vpcResource) Update(ctx context.Context, req resource.UpdateRequest, re
 		err = cloudafrica.CheckResponse(res.HTTPResponse, res.Body)
 	}
 	if err != nil {
-		r.client.addAPIError(&resp.Diagnostics, "Renaming VPC", err)
+		r.client.addWriteError(&resp.Diagnostics, "Renaming VPC", &writeError{err: err})
 		return
 	}
 	if res.JSON200 == nil {
@@ -187,7 +187,7 @@ func (r *vpcResource) Delete(ctx context.Context, req resource.DeleteRequest, re
 		return
 	}
 	if !cloudafrica.IsNotFound(err) {
-		r.client.addAPIError(&resp.Diagnostics, "Deleting VPC", err)
+		r.client.addWriteError(&resp.Diagnostics, "Deleting VPC", &writeError{err: err})
 		return
 	}
 

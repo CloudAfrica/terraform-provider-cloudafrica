@@ -55,8 +55,9 @@ type firewallRuleModel struct {
 	PublicIPID  types.String `tfsdk:"public_ip_id"`
 }
 
-// ruleVMID is the plan modifier of vm_id. A rule cannot move to another VM. An
-// id not yet known means the VM is being rebuilt, and its rules go with it.
+// ruleVMID is the plan modifier of vm_id. A rule cannot move to another VM, so
+// a change to a known id is an error. An id not known until apply replaces the
+// rule: the VM is being rebuilt, or vm_id now names a VM not yet created.
 type ruleVMID struct{ createOnlyString }
 
 func (m ruleVMID) PlanModifyString(ctx context.Context, req planmodifier.StringRequest,
@@ -98,8 +99,9 @@ func (r *firewallRuleResource) Schema(_ context.Context, _ resource.SchemaReques
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 			},
 			"vm_id": schema.StringAttribute{
-				MarkdownDescription: "VM the rule applies to. A rule cannot be moved to another VM; when the VM " +
-					"itself is rebuilt, the rule is recreated.",
+				MarkdownDescription: "VM the rule applies to. Changing it to the id of another existing VM is an " +
+					"error. The rule is replaced when the id is not known until apply, for example when the VM is " +
+					"rebuilt or when `vm_id` now refers to a VM that does not exist yet.",
 				Required:      true,
 				PlanModifiers: []planmodifier.String{ruleVMID{createOnlyString{resourceType: ruleType}}},
 			},
@@ -335,7 +337,7 @@ func (r *firewallRuleResource) Update(ctx context.Context, req resource.UpdateRe
 
 	res, err := r.client.API.UpdateVmFirewallRuleWithResponse(ctx, vmID, plan.ID.ValueString(), plan.request())
 	if err != nil {
-		r.client.addAPIError(&resp.Diagnostics, action, err)
+		r.client.addWriteError(&resp.Diagnostics, action, &writeError{err: err})
 		return
 	}
 	if _, werr := r.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202); werr != nil {
@@ -363,7 +365,7 @@ func (r *firewallRuleResource) Delete(ctx context.Context, req resource.DeleteRe
 
 	res, err := r.client.API.DeleteVmFirewallRuleWithResponse(ctx, vmID, ruleID)
 	if err != nil {
-		r.client.addAPIError(&resp.Diagnostics, action, err)
+		r.client.addWriteError(&resp.Diagnostics, action, &writeError{err: err})
 		return
 	}
 	_, werr := r.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202)

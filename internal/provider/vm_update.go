@@ -4,6 +4,7 @@
 package provider
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -101,7 +102,7 @@ func (u *vmUpdate) rename(ctx context.Context) bool {
 	res, err := u.client.API.RenameVmWithResponse(ctx, u.id,
 		cloudafrica.PublicRenameRequest{Name: u.plan.Name.ValueString()})
 	if err != nil {
-		return u.fail(action, err)
+		return u.failWrite(action, &writeError{err: err})
 	}
 	if _, werr := u.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202); werr != nil {
 		return u.failWrite(action, werr)
@@ -125,12 +126,15 @@ func (u *vmUpdate) move(ctx context.Context) bool {
 		if cloudafrica.IsNotFound(err) {
 			// Fine if the VM has left the group already.
 			vm, readErr := getVM(ctx, u.client.Client, u.id)
-			if readErr == nil && deref(vm.PlacementGroupId) != old {
+			if readErr != nil {
+				return u.fail(action+": checking whether the VM already left the group", readErr)
+			}
+			if deref(vm.PlacementGroupId) != old {
 				err = nil
 			}
 		}
 		if err != nil {
-			return u.fail(action, err)
+			return u.failWrite(action, &writeError{err: err})
 		}
 		u.cur.PlacementGroupID = types.StringNull()
 		u.save(ctx)
@@ -141,7 +145,7 @@ func (u *vmUpdate) move(ctx context.Context) bool {
 			err = cloudafrica.CheckResponse(res.HTTPResponse, res.Body)
 		}
 		if err != nil {
-			return u.fail("Adding VM to the placement group", err)
+			return u.failWrite("Adding VM to the placement group", &writeError{err: err})
 		}
 		u.cur.PlacementGroupID = u.plan.PlacementGroupID
 		u.save(ctx)
@@ -157,7 +161,7 @@ func (u *vmUpdate) changePublicIP(ctx context.Context) bool {
 		const action = "Attaching a public IP"
 		res, err := u.client.API.AttachVmPublicIpWithResponse(ctx, u.id, nil)
 		if err != nil {
-			return u.fail(action, err)
+			return u.failWrite(action, &writeError{err: err})
 		}
 		if _, werr := u.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202); werr != nil {
 			return u.failWrite(action, werr)
@@ -182,7 +186,7 @@ func (u *vmUpdate) changePublicIP(ctx context.Context) bool {
 		address := deref(ips[0].Id)
 		res, err := u.client.API.DetachVmPublicIpWithResponse(ctx, u.id, address)
 		if err != nil {
-			return u.fail(action, err)
+			return u.failWrite(action, &writeError{err: err})
 		}
 		_, werr := u.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202)
 		if refused(werr, cloudafrica.IsNotFound) {
@@ -294,7 +298,7 @@ func (u *vmUpdate) addDisks(ctx context.Context) bool {
 		res, err := u.client.API.AddVmDiskWithResponse(ctx, u.id, nil,
 			cloudafrica.PublicAddDiskRequest{SizeGib: &size})
 		if err != nil {
-			return u.fail(action, err)
+			return u.failWrite(action, &writeError{err: err})
 		}
 		if _, werr := u.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202); werr != nil {
 			return u.failWrite(action, werr)
@@ -307,7 +311,7 @@ func (u *vmUpdate) addDisks(ctx context.Context) bool {
 }
 
 // restart applies a pending size change to a running VM. A stopped one takes
-// it up when it is next started.
+// it up when it is next started. In any other state the change stays pending.
 func (u *vmUpdate) restart(ctx context.Context) bool {
 	const action = "Restarting VM to apply its new size"
 	if !restartPending(ctx, u.resp.Private, &u.resp.Diagnostics) {
@@ -317,14 +321,21 @@ func (u *vmUpdate) restart(ctx context.Context) bool {
 	if err != nil {
 		return u.fail(action, err)
 	}
-	if deref(vm.Status) == "running" {
+	switch status := cmp.Or(deref(vm.Status), "unknown"); status {
+	case "running":
 		res, err := u.client.API.ApplyVmPendingRestartWithResponse(ctx, u.id, nil)
 		if err != nil {
-			return u.fail(action, err)
+			return u.failWrite(action, &writeError{err: err})
 		}
 		if _, werr := u.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202); werr != nil {
 			return u.failWrite(action, werr)
 		}
+	case "stopped":
+	default:
+		u.resp.Diagnostics.AddError(action+": the VM is neither running nor stopped",
+			fmt.Sprintf("VM %s reads %q, so it was not restarted and its new size may not be in effect. "+
+				"Apply again once it reads running or stopped.", u.id, status))
+		return false
 	}
 	setRestartPending(ctx, u.resp.Private, false, &u.resp.Diagnostics)
 	return true

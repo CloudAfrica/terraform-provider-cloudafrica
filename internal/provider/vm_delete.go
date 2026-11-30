@@ -8,6 +8,7 @@ import (
 	"time"
 
 	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 )
 
@@ -60,8 +61,9 @@ func (r *vmResource) Delete(ctx context.Context, req resource.DeleteRequest, res
 		}
 	}
 
-	werr := r.deleteOnce(ctx, id)
+	final, werr := r.deleteOnce(ctx, id)
 	if werr == nil || refused(werr, cloudafrica.IsNotFound) {
+		warnSupport(&resp.Diagnostics, id, final)
 		return
 	}
 	if !refused(werr, cloudafrica.IsConflict) {
@@ -81,7 +83,7 @@ func (r *vmResource) Delete(ctx context.Context, req resource.DeleteRequest, res
 	if status := deref(vm.Status); status != "stopped" && status != "unknown" {
 		res, err := r.client.API.ForceStopVmWithResponse(ctx, id)
 		if err != nil {
-			r.client.addAPIError(&resp.Diagnostics, "Stopping VM before deleting it", err)
+			r.client.addWriteError(&resp.Diagnostics, "Stopping VM before deleting it", &writeError{err: err})
 			return
 		}
 		_, stopErr := r.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202)
@@ -94,9 +96,11 @@ func (r *vmResource) Delete(ctx context.Context, req resource.DeleteRequest, res
 	}
 
 	deadline := time.Now().Add(vmDeleteRetry.window)
+	var gaveUp error
 	for {
-		werr = r.deleteOnce(ctx, id)
+		final, werr = r.deleteOnce(ctx, id)
 		if werr == nil || refused(werr, cloudafrica.IsNotFound) {
+			warnSupport(&resp.Diagnostics, id, final)
 			return
 		}
 		if !refused(werr, cloudafrica.IsConflict) || time.Now().After(deadline) {
@@ -104,6 +108,7 @@ func (r *vmResource) Delete(ctx context.Context, req resource.DeleteRequest, res
 		}
 		select {
 		case <-ctx.Done():
+			gaveUp = ctx.Err()
 		case <-time.After(vmDeleteRetry.interval):
 			continue
 		}
@@ -120,14 +125,28 @@ func (r *vmResource) Delete(ctx context.Context, req resource.DeleteRequest, res
 	case stopped:
 		note += " It is still stopped."
 	}
+	if gaveUp != nil {
+		note += "\n\nGave up waiting to retry the delete: " + gaveUp.Error()
+	}
 	resp.Diagnostics.AddError("Deleting VM: VM "+id+" "+outcome, note)
 }
 
-func (r *vmResource) deleteOnce(ctx context.Context, id string) *writeError {
+func (r *vmResource) deleteOnce(ctx context.Context, id string) (*cloudafrica.Operation, *writeError) {
 	res, err := r.client.API.DeleteVmWithResponse(ctx, id)
 	if err != nil {
-		return &writeError{err: err}
+		return nil, &writeError{err: err}
 	}
-	_, werr := r.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202)
-	return werr
+	return r.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202)
+}
+
+// warnSupport passes on that a completed delete still needs attention, as one
+// that did not clear the VM's billing or network records does.
+func warnSupport(diags *diag.Diagnostics, id string, op *cloudafrica.Operation) {
+	if op == nil {
+		return
+	}
+	if need := deref(op.SupportNeed); need != "" && need != "none" {
+		diags.AddWarning("VM "+id+" was deleted, but CloudAfrica support may be needed",
+			"Operation "+deref(op.Id)+" completed with support need \""+need+"\". "+deref(op.ProgressMessage))
+	}
 }

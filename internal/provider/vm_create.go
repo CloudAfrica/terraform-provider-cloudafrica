@@ -74,8 +74,8 @@ func (r *vmResource) Create(ctx context.Context, req resource.CreateRequest, res
 		return
 	}
 
-	// The operation names the VM before it exists. Record the id first, so that
-	// an interrupted apply cannot lose the VM.
+	// Record the id before the wait when the operation already names it, so that
+	// a cancelled or timed-out wait keeps the VM in state.
 	var id string
 	record := func(newID string) {
 		if newID == "" {

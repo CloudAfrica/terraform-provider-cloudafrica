@@ -1171,3 +1171,429 @@ func TestAccVM_failedDiskAddIsFinishedByTheNextApply(t *testing.T) {
 		},
 	))
 }
+
+// Only a 404 says that something is gone.
+func TestAccVM_failedReadForgetsNothing(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	config := env.config(newTestVM().block() + ruleBlock(sshRule))
+	broken := func(suffix string) resource.TestStep {
+		return resource.TestStep{
+			PreConfig:    func() { env.fake.LoseNextAnswer("GET", suffix, 500, false) },
+			RefreshState: true,
+			ExpectError:  regexp.MustCompile(`Scripted\s+gateway\s+failure`),
+		}
+	}
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: config},
+		broken("/v1/vms/vm-1"),
+		broken("/disks"),
+		broken("/firewall-rules"),
+		resource.TestStep{
+			Config: config,
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(vmAddr, "id", "vm-1"),
+				wantWrites(env, "POST", "/v1/vms", 1),
+				wantWrites(env, "POST", "/firewall-rules", 1),
+			),
+		},
+	))
+}
+
+func TestAccVM_refusedChangesLeaveNoRestartPending(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			PreConfig: func() {
+				env.fake.ScriptOperation(fakeapi.OpVMResize, fakeapi.Outcome{State: "failed", Message: "no capacity"})
+			},
+			Config:      vm.with(func(v *testVM) { v.vcpu = 4 }).config(env),
+			ExpectError: regexp.MustCompile(`no\s+capacity`),
+		},
+		resource.TestStep{
+			Config: vm.config(env),
+			Check:  wantWrites(env, "POST", "/actions/apply-pending-restart", 0),
+		},
+	))
+}
+
+func TestAccVM_unconfirmedDiskResizeDoesNotRestart(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM().with(func(v *testVM) { v.attributes = "  timeouts = { update = \"3s\" }\n" })
+	bigger := vm.with(func(v *testVM) { v.boot = 25 })
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			PreConfig:   func() { env.fake.ScriptOperation(fakeapi.OpVMResize, fakeapi.Outcome{State: "running"}) },
+			Config:      bigger.config(env),
+			ExpectError: regexp.MustCompile(`could\s+not\s+confirm`),
+		},
+		resource.TestStep{
+			PreConfig: func() { env.fake.FinishOperations("complete") },
+			Config:    bigger.config(env),
+			Check:     wantWrites(env, "POST", "/actions/apply-pending-restart", 0),
+		},
+	))
+}
+
+func TestAccVM_restartStaysPendingUntilThePowerStateIsKnown(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	bigger := vm.with(func(v *testVM) { v.vcpu = 4 })
+	status := func(s string) func() {
+		return func() { env.fake.ChangeVM("vm-1", func(v *fakeapi.VM) { v.Status = s }) }
+	}
+	resource.Test(t, vmCase(env,
+		resource.TestStep{
+			Config: vm.config(env),
+			Check: func(*terraform.State) error {
+				env.fake.ChangeVM("vm-1", func(v *fakeapi.VM) { v.StagesResizes = true })
+				env.fake.ScriptOperation(fakeapi.OpVMRestart,
+					fakeapi.Outcome{State: "failed", Message: "the guest did not shut down"})
+				return nil
+			},
+		},
+		resource.TestStep{Config: bigger.config(env), ExpectError: regexp.MustCompile(`did\s+not\s+shut\s+down`)},
+		resource.TestStep{
+			PreConfig:   status("unknown"),
+			Config:      bigger.config(env),
+			ExpectError: regexp.MustCompile(`neither\s+running\s+nor\s+stopped`),
+		},
+		resource.TestStep{
+			PreConfig: status("running"),
+			Config:    bigger.config(env),
+			// The change stayed pending: restart again, with no second resize.
+			Check: resource.ComposeAggregateTestCheckFunc(
+				wantWrites(env, "POST", "/actions/resize", 1),
+				wantWrites(env, "POST", "/actions/apply-pending-restart", 2),
+			),
+		},
+		resource.TestStep{Config: bigger.config(env), PlanOnly: true},
+	))
+}
+
+func TestAccVM_refusedChangeIsRetriedByTheNextApply(t *testing.T) {
+	with := func(attributes string) func(*testVM) {
+		return func(v *testVM) { v.attributes = attributes }
+	}
+	script := func(kind string) func(accEnv) {
+		return func(env accEnv) {
+			env.fake.ScriptOperation(kind, fakeapi.Outcome{State: "failed", Message: "refused by the platform"})
+		}
+	}
+	lose := func(method, suffix string, status int) func(accEnv) {
+		return func(env accEnv) { env.fake.LoseNextAnswer(method, suffix, status, false) }
+	}
+	const inGroup = "  placement_group_id = \"pg-1\"\n"
+	for name, tc := range map[string]struct {
+		before, after  func(*testVM)
+		fail           func(accEnv)
+		want           string
+		method, suffix string
+	}{
+		"rename": {
+			with(""), func(v *testVM) { v.name += "-renamed" }, script(fakeapi.OpVMRename),
+			`refused\s+by\s+the\s+platform`, "POST", "/actions/rename",
+		},
+		"public IP attach": {
+			with(""), with("  public_ip = true\n"), script(fakeapi.OpPublicIPAttach),
+			`refused\s+by\s+the\s+platform`, "POST", "/public-ips",
+		},
+		"placement join": {
+			with(""), with(inGroup), lose("PUT", "/members/vm-1", 422),
+			`Adding\s+VM\s+to\s+the\s+placement\s+group`, "PUT", "/members/vm-1",
+		},
+		"placement leave answering 404": {
+			with(inGroup), with(""), lose("DELETE", "/members/vm-1", 404),
+			`Scripted\s+gateway\s+failure`, "DELETE", "/members/vm-1",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newAccEnv(t)
+			env.requireFake(t)
+			vm := newTestVM().with(tc.before)
+			changed := vm.with(tc.after)
+			var sent int
+			resource.Test(t, vmCase(env,
+				resource.TestStep{Config: vm.config(env)},
+				resource.TestStep{
+					PreConfig: func() {
+						sent = writes(env, tc.method, tc.suffix)
+						tc.fail(env)
+					},
+					Config:      changed.config(env),
+					ExpectError: regexp.MustCompile(tc.want),
+				},
+				resource.TestStep{
+					Config:           changed.config(env),
+					ConfigPlanChecks: expectAction(plancheck.ResourceActionUpdate),
+					Check: func(*terraform.State) error {
+						// A request answered in front of the API is not among its writes.
+						if writes(env, tc.method, tc.suffix) == sent {
+							return fmt.Errorf("the change was not sent again: %v", env.fake.Writes())
+						}
+						return nil
+					},
+				},
+				resource.TestStep{Config: changed.config(env), PlanOnly: true},
+			))
+		})
+	}
+}
+
+func TestAccVM_placementLeave404ThatCannotBeCheckedSaysSo(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	grouped := vm.with(func(v *testVM) { v.attributes = "  placement_group_id = \"pg-1\"\n" })
+	var stop func()
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: grouped.config(env)},
+		resource.TestStep{
+			Config: vm.config(env),
+			ConfigPlanChecks: between(func() {
+				env.fake.LoseNextAnswer("DELETE", "/members/vm-1", 404, false)
+				stop = env.fake.DropRequests("GET", "/v1/vms/vm-1")
+			}),
+			ExpectError: regexp.MustCompile(`checking\s+whether\s+the\s+VM\s+already\s+left`),
+		},
+		resource.TestStep{PreConfig: func() { stop() }, Config: vm.config(env)},
+	))
+}
+
+func TestAccVM_writeWithNoAnswerCannotBeConfirmed(t *testing.T) {
+	attributes := func(a string) func(*testVM) { return func(v *testVM) { v.attributes = a } }
+	resize := func(v *testVM) { v.vcpu = 4 }
+	const inGroup = "  placement_group_id = \"pg-1\"\n"
+	for name, tc := range map[string]struct {
+		before, after  func(*testVM)
+		method, suffix string
+	}{
+		"rename":           {attributes(""), func(v *testVM) { v.name += "-renamed" }, "POST", "/actions/rename"},
+		"public IP attach": {attributes(""), attributes("  public_ip = true\n"), "POST", "/public-ips"},
+		"public IP release": {
+			attributes("  public_ip = true\n"), attributes("  public_ip = false\n"), "DELETE", "/public-ips/ip-1",
+		},
+		"placement join":  {attributes(""), attributes(inGroup), "PUT", "/members/vm-1"},
+		"placement leave": {attributes(inGroup), attributes(""), "DELETE", "/members/vm-1"},
+		"resize":          {attributes(""), resize, "POST", "/actions/resize"},
+		"disk add":        {attributes(""), func(v *testVM) { v.extra = []int{10} }, "POST", "/actions/add-disk"},
+		"restart":         {attributes(""), resize, "POST", "/actions/apply-pending-restart"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newAccEnv(t)
+			env.requireFake(t)
+			vm := newTestVM().with(tc.before)
+			changed := vm.with(tc.after)
+			var stop func()
+			suffix := tc.suffix
+			resource.Test(t, vmCase(env,
+				resource.TestStep{Config: vm.config(env)},
+				resource.TestStep{
+					PreConfig: func() {
+						if got, ok := env.fake.VM("vm-1"); ok && len(got.PublicIPs) > 0 && tc.method == "DELETE" {
+							suffix = "/public-ips/" + got.PublicIPs[0].ID
+						}
+						stop = env.fake.DropRequests(tc.method, suffix)
+					},
+					Config:      changed.config(env),
+					ExpectError: regexp.MustCompile(`could\s+not\s+confirm`),
+				},
+				resource.TestStep{PreConfig: func() { stop() }, Config: changed.config(env)},
+			))
+		})
+	}
+}
+
+func TestAccVM_forceStopWithNoAnswerCannotBeConfirmed(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	var stop func()
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			PreConfig:   func() { stop = env.fake.DropRequests("POST", "/actions/force-stop") },
+			Config:      env.config(""),
+			ExpectError: regexp.MustCompile(`Stopping\s+VM\s+before\s+deleting\s+it:\s+could\s+not\s+confirm`),
+		},
+		resource.TestStep{PreConfig: func() { stop() }, Config: env.config("")},
+	))
+}
+
+// A force-stop refused as a conflict may mean someone else is stopping the VM,
+// so the delete is still retried.
+func TestAccVM_deleteCarriesOnWhenForceStopConflicts(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	fastDeleteRetry(t, 30*time.Second)
+	vm := newTestVM()
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			PreConfig: func() {
+				env.fake.LoseNextAnswer("POST", "/actions/force-stop", 409, false)
+				go func() {
+					// The other stop lands while the delete is being retried.
+					for t.Context().Err() == nil && writes(env, "DELETE", "/vm-1") < 3 {
+						time.Sleep(5 * time.Millisecond)
+					}
+					env.fake.ChangeVM("vm-1", func(v *fakeapi.VM) { v.Status = "stopped" })
+				}()
+			},
+			Config: env.config(""),
+		},
+	))
+}
+
+func TestAccVM_failedForceStopEndsTheDelete(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	fastDeleteRetry(t, time.Second)
+	vm := newTestVM()
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			PreConfig: func() {
+				env.fake.ScriptOperation(fakeapi.OpVMForceStop,
+					fakeapi.Outcome{State: "failed", Message: "the hypervisor refused"})
+			},
+			Config:      env.config(""),
+			ExpectError: regexp.MustCompile(`(?s)Stopping\s+VM\s+before\s+deleting\s+it.*hypervisor\s+refused`),
+		},
+		resource.TestStep{
+			PreConfig: func() {
+				if n := writes(env, "DELETE", "/vm-1"); n != 1 {
+					t.Errorf("%d deletes after a failed force-stop, want 1", n)
+				}
+			},
+			Config: env.config(""),
+		},
+	))
+}
+
+func TestAccVM_deleteThatRunsOutOfTimeSaysSo(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	old := vmDeleteRetry
+	vmDeleteRetry = retryPolicy{interval: time.Hour, window: time.Hour}
+	t.Cleanup(func() { vmDeleteRetry = old })
+	vm := newTestVM().with(func(v *testVM) { v.attributes = "  timeouts = { delete = \"2s\" }\n" })
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			PreConfig: func() {
+				env.fake.ChangeVM("vm-1", func(v *fakeapi.VM) { v.Status = "stopped" })
+				env.fake.LagPowerState("vm-1", 1000)
+			},
+			Config:      env.config(""),
+			ExpectError: regexp.MustCompile(`(?s)Gave\s+up\s+waiting\s+to\s+retry.*context\s+deadline`),
+		},
+		resource.TestStep{PreConfig: func() { env.fake.LagPowerState("vm-1", 0) }, Config: env.config("")},
+	))
+}
+
+// A create the API refused started nothing, and says so plainly.
+func TestAccVM_refusedCreate(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	resource.Test(t, vmCase(env,
+		resource.TestStep{
+			PreConfig:   func() { env.fake.LoseNextAnswer("POST", "/v1/vms", 422, false) },
+			Config:      vm.config(env),
+			ExpectError: regexp.MustCompile(`Creating\s+VM:\s+unprocessable\s+entity`),
+		},
+		resource.TestStep{Config: vm.config(env)},
+	))
+}
+
+func TestAccVM_createReadBackFailureKeepsTheVM(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	resource.Test(t, vmCase(env,
+		resource.TestStep{
+			PreConfig: func() { env.fake.LoseNextAnswer("GET", "/v1/vms/vm-1", 500, false) },
+			Config:    vm.config(env),
+			Check:     wantWrites(env, "POST", "/v1/vms", 1),
+		},
+		resource.TestStep{Config: vm.config(env), Check: resource.TestCheckResourceAttr(vmAddr, "id", "vm-1")},
+	))
+}
+
+func TestAccVM_updateReadBackFailureKeepsTheChange(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	renamed := vm.with(func(v *testVM) { v.name = randomName() })
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			Config:           renamed.config(env),
+			ConfigPlanChecks: between(func() { env.fake.LoseNextAnswer("GET", "/v1/vms/vm-1", 500, false) }),
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(vmAddr, "name", renamed.name),
+				wantWrites(env, "POST", "/actions/rename", 1),
+			),
+		},
+	))
+}
+
+func TestAccVM_unresolvedCreateThatEndsBadlyCanBeDestroyed(t *testing.T) {
+	for _, state := range []string{"failed", "cancelled"} {
+		t.Run(state, func(t *testing.T) {
+			env := newAccEnv(t)
+			env.requireFake(t)
+			env.fake.ScriptOperation(fakeapi.OpVMCreate, fakeapi.Outcome{State: "running"})
+			vm := newTestVM().with(func(v *testVM) { v.attributes = "  timeouts = { create = \"3s\" }\n" })
+			resource.Test(t, vmCase(env,
+				resource.TestStep{Config: vm.config(env), ExpectError: regexp.MustCompile(`terraform\s+untaint`)},
+				resource.TestStep{
+					Config:           env.config(""),
+					ConfigPlanChecks: between(func() { env.fake.FinishOperations(state) }),
+				},
+			))
+		})
+	}
+}
+
+func TestAccVM_emptyExtraDisks(t *testing.T) {
+	env := newAccEnv(t)
+	vm := newTestVM().with(func(v *testVM) { v.extra = []int{} })
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env), Check: resource.TestCheckResourceAttr(vmAddr, "extra_disks.#", "0")},
+	))
+}
+
+func TestAccVM_importChecksTheVPC(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	elsewhere := vm.with(func(v *testVM) { v.vpc = "vpc-2" })
+	var id string
+	resource.Test(t, vmCase(env,
+		resource.TestStep{
+			PreConfig: func() { id = env.createVMOutOfBand(t, vm) },
+			Config:    env.config(""),
+		},
+		resource.TestStep{
+			Config:             vm.config(env),
+			ResourceName:       vmAddr,
+			ImportState:        true,
+			ImportStatePersist: true,
+			ImportStateIdFunc:  func(*terraform.State) (string, error) { return id, nil },
+		},
+		resource.TestStep{
+			Config:      elsewhere.config(env),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile(`Cannot\s+change\s+vpc_id\s+after\s+creation`),
+		},
+		resource.TestStep{Config: vm.config(env)},
+	))
+}
