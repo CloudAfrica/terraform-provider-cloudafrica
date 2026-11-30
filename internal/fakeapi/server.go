@@ -20,6 +20,11 @@ type Server struct {
 
 	vpcs    vpcStore
 	sshKeys sshKeyStore
+	vms     vmStore
+	ops     operationStore
+	// rules holds each VM's firewall rules, by VM id.
+	rules      map[string][]FirewallRule
+	ghostRules map[string]bool
 	// maxPageSize, when positive, caps the page size of every paginated list.
 	maxPageSize int
 	// pairing, when set, is the only elevation secret protected routes accept.
@@ -27,10 +32,21 @@ type Server struct {
 }
 
 func New() *Server {
-	s := &Server{mux: http.NewServeMux(), vpcs: newVPCStore()}
+	s := &Server{
+		mux:        http.NewServeMux(),
+		vpcs:       newVPCStore(),
+		vms:        newVMStore(),
+		ops:        newOperationStore(),
+		rules:      map[string][]FirewallRule{},
+		ghostRules: map[string]bool{},
+	}
 	s.registerVPCRoutes()
 	s.registerSSHKeyRoutes()
 	s.registerDatacenterRoutes()
+	s.registerVMRoutes()
+	s.registerFirewallRoutes()
+	s.registerOperationRoutes()
+	s.registerOSImageRoutes()
 	return s
 }
 

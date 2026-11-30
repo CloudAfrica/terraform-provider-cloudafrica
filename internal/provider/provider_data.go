@@ -14,6 +14,8 @@ type providerData struct {
 	// elevated is true when requests carry a pairing secret. It picks the
 	// remedy for a not-paired refusal.
 	elevated bool
+	// vmLocks serialises writes per VM: the API runs one at a time on each.
+	vmLocks keyedLock
 }
 
 // dataFromProvider extracts the configured provider data, or reports why it is

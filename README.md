@@ -2,7 +2,7 @@
 
 Terraform provider for the CloudAfrica Nebula platform, built on the [Terraform Plugin Framework](https://github.com/hashicorp/terraform-plugin-framework).
 
-> **Status (2026-11-30):** in development, with no release yet. The provider has one resource, `cloudafrica_vpc`, and the data sources `cloudafrica_datacenters`, `cloudafrica_ssh_key`, `cloudafrica_ssh_keys`, `cloudafrica_vpc` and `cloudafrica_vpcs`. It was scaffolded from HashiCorp's `terraform-provider-scaffolding-framework` template.
+> **Status (2026-11-30):** in development, with no release yet. The provider has the resources `cloudafrica_vm`, `cloudafrica_vm_firewall_rule` and `cloudafrica_vpc`, and the data sources `cloudafrica_datacenters`, `cloudafrica_os_images`, `cloudafrica_ssh_key`, `cloudafrica_ssh_keys`, `cloudafrica_vpc` and `cloudafrica_vpcs`. It was scaffolded from HashiCorp's `terraform-provider-scaffolding-framework` template.
 
 
 ## Requirements
@@ -36,7 +36,7 @@ Then commit the changes to `go.mod` and `go.sum`.
 
 ## Using the Provider
 
-Set an API `token` in the provider block, or through the `CLOUDAFRICA_TOKEN` environment variable. The API `endpoint` (`CLOUDAFRICA_ENDPOINT`, without `/v1`) defaults to `https://api.cloudafrica.net`. A personal token needs a paired secret in `elevation` (`CLOUDAFRICA_ELEVATION`) for protected actions such as deleting a VPC. Get it from `ca auth elevate`, run with `CLOUDAFRICA_TOKEN` set to the provider's token, and `CLOUDAFRICA_ENDPOINT` set to its endpoint if that is not the default. See [docs](docs/index.md) and [examples](examples).
+Set an API `token` in the provider block, or through the `CLOUDAFRICA_TOKEN` environment variable. The API `endpoint` (`CLOUDAFRICA_ENDPOINT`, without `/v1`) defaults to `https://api.cloudafrica.net`. A personal token needs a paired secret in `elevation` (`CLOUDAFRICA_ELEVATION`) for protected actions such as deleting a VM or a VPC, or releasing a public IP. Get it from `ca auth elevate`, run with `CLOUDAFRICA_TOKEN` set to the provider's token, and `CLOUDAFRICA_ENDPOINT` set to its endpoint if that is not the default. See [docs](docs/index.md) and [examples](examples).
 
 ## Developing the Provider
 
