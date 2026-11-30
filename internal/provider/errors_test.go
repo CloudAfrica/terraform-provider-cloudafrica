@@ -89,16 +89,21 @@ func TestDescribeAPIError(t *testing.T) {
 			err: &cloudafrica.APIError{Type: typeBase + "not-paired", Status: 403, Title: "Client not paired",
 				Detail: "POST /v1/elevation-requests", RequestID: "req-2"},
 			summary: "this action needs a paired token",
-			detailContain: []string{"Run `CLOUDAFRICA_ELEVATION=$(ca auth elevate)`, confirm in the portal, " +
-				"export it and re-run, or use a service-account token (which cannot delete a VPC).", "Request ID: req-2"},
+			detailContain: []string{"To pair, with `CLOUDAFRICA_TOKEN` exported as this provider's token (and " +
+				"`CLOUDAFRICA_ENDPOINT` if `endpoint` is not the default), run " +
+				"`CLOUDAFRICA_ELEVATION=$(ca auth elevate)`, confirm in the portal, run " +
+				"`export CLOUDAFRICA_ELEVATION` and re-run Terraform. " +
+				"Or use a service-account token (which cannot delete a VPC).", "Request ID: req-2"},
 		},
 		{
 			name:     "not paired with a secret",
 			err:      &cloudafrica.APIError{Type: typeBase + "not-paired", Status: 403, Title: "Client not paired"},
 			elevated: true,
 			summary:  "this action needs a paired token",
-			detailContain: []string{"The elevation window ended. Run `ca auth elevate` again with this same " +
-				"`CLOUDAFRICA_ELEVATION` set, then re-run Terraform."},
+			detailContain: []string{"The secret is not paired with this token; the elevation window may have ended. " +
+				"To pair it again, with `CLOUDAFRICA_TOKEN` exported as this provider's token (and " +
+				"`CLOUDAFRICA_ENDPOINT` if `endpoint` is not the default) and `CLOUDAFRICA_ELEVATION` exported as " +
+				"this same secret, run `ca auth elevate >/dev/null`, confirm in the portal and re-run Terraform."},
 		},
 		{
 			name:          "transport error",

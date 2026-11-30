@@ -39,12 +39,17 @@ func describeAPIError(err error, elevated bool) (summary, detail string) {
 		return "the public API is not enabled for this account", withRequest(ae,
 			"Contact CloudAfrica support to enable API access. "+ae.Detail)
 	case "not-paired":
-		// The API's detail names routes and not the fix.
-		remedy := "Run `" + envElevation + "=$(ca auth elevate)`, confirm in the portal, export it and re-run, " +
-			"or use a service-account token (which cannot delete a VPC)."
+		// The API's detail names routes and not the fix. `ca auth elevate` pairs
+		// the token and endpoint found in its own environment.
+		sameCaller := "with `" + envToken + "` exported as this provider's token (and `" + envEndpoint +
+			"` if `endpoint` is not the default)"
+		remedy := "To pair, " + sameCaller + ", run `" + envElevation + "=$(ca auth elevate)`, confirm in the " +
+			"portal, run `export " + envElevation + "` and re-run Terraform. " +
+			"Or use a service-account token (which cannot delete a VPC)."
 		if elevated {
-			remedy = "The elevation window ended. Run `ca auth elevate` again with this same `" + envElevation +
-				"` set, then re-run Terraform."
+			remedy = "The secret is not paired with this token; the elevation window may have ended. To pair it " +
+				"again, " + sameCaller + " and `" + envElevation + "` exported as this same secret, run " +
+				"`ca auth elevate >/dev/null`, confirm in the portal and re-run Terraform."
 		}
 		return "this action needs a paired token", withRequest(ae, remedy)
 	case "limit-reached":

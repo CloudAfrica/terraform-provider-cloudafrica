@@ -207,6 +207,18 @@ func TestConfigureRequiresTLSOffLoopback(t *testing.T) {
 	}
 }
 
+func TestConfigureRequiresTLSForTheEnvironmentEndpoint(t *testing.T) {
+	t.Setenv(envElevation, "")
+	t.Setenv(envEndpoint, "http://api.example.test")
+	resp := configure(t, nil, ptr("cak_x"))
+	if got := errorSummaries(resp); got != "Insecure CloudAfrica API endpoint" {
+		t.Errorf("errors = %q", got)
+	}
+	if resp.ResourceData != nil {
+		t.Error("client configured despite errors")
+	}
+}
+
 func TestConfigureRejectsMalformedEndpoint(t *testing.T) {
 	got := errorSummaries(configure(t, ptr("api.example.test"), ptr("cak_x")))
 	if !strings.Contains(got, "Invalid CloudAfrica provider configuration") {

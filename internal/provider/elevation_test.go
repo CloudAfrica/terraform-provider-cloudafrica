@@ -41,6 +41,8 @@ func sentElevation(t *testing.T, attr *string) []string {
 
 func TestElevationHeader(t *testing.T) {
 	other := elevationPrefix + strings.Repeat("b", elevationMinRandom)
+	// Written out, so that a change to the alphabet constant shows.
+	every := elevationPrefix + "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 	for name, tc := range map[string]struct {
 		attr *string
 		env  string
@@ -52,6 +54,7 @@ func TestElevationHeader(t *testing.T) {
 		"environment":            {nil, testSecret, testSecret},
 		"attribute over the env": {ptr(testSecret), other, testSecret},
 		"longer than the least":  {ptr(other + "b"), "", other + "b"},
+		"every base64url byte":   {ptr(every), "", every},
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Setenv(envElevation, tc.env)
@@ -169,7 +172,7 @@ func TestAccVPC_deleteNeedsPairing(t *testing.T) {
 				PreConfig:   func() { t.Setenv(envElevation, elevationPrefix+strings.Repeat("z", elevationMinRandom)) },
 				Config:      vpcConfig(env, name, ""),
 				Destroy:     true,
-				ExpectError: regexp.MustCompile(`The\s+elevation\s+window\s+ended`),
+				ExpectError: regexp.MustCompile(`the\s+elevation\s+window\s+may\s+have\s+ended`),
 			},
 			{
 				PreConfig: func() {
