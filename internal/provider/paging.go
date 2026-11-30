@@ -3,6 +3,8 @@
 
 package provider
 
+import "fmt"
+
 // maxPageSize is the largest page the API serves.
 const maxPageSize = 200
 
@@ -22,6 +24,9 @@ func allPages[T any](fetch func(cursor *string, limit int) (*[]T, *string, error
 		}
 		if next == nil || *next == "" {
 			return all, nil
+		}
+		if cursor != nil && *next == *cursor {
+			return nil, fmt.Errorf("the API repeated the list cursor %q", *next)
 		}
 		cursor = next
 	}

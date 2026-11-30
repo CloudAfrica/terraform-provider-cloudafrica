@@ -67,3 +67,18 @@ func TestListVPCsReturnsNoPartialList(t *testing.T) {
 		t.Errorf("got %v, err %v; want an error and no list", got, err)
 	}
 }
+
+func TestAllPagesRefusesARepeatedCursor(t *testing.T) {
+	calls := 0
+	got, err := allPages(func(*string, int) (*[]int, *string, error) {
+		calls++
+		if calls > 2 {
+			t.Fatal("kept reading after the cursor repeated")
+		}
+		next := "c1"
+		return &[]int{calls}, &next, nil
+	})
+	if err == nil || got != nil {
+		t.Errorf("got %v, err %v; want an error and no list", got, err)
+	}
+}

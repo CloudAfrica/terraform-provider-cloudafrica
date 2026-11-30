@@ -79,8 +79,8 @@ func TestConfigureFallsBackToEnvironment(t *testing.T) {
 	}
 }
 
-// configuredServer is the base URL the configured client sends requests to.
-func configuredServer(t *testing.T, resp *provider.ConfigureResponse) string {
+// configuredClient is the client a successful configure handed to resources.
+func configuredClient(t *testing.T, resp *provider.ConfigureResponse) *cloudafrica.Client {
 	t.Helper()
 	if resp.Diagnostics.HasError() {
 		t.Fatal(errorSummaries(resp))
@@ -89,6 +89,13 @@ func configuredServer(t *testing.T, resp *provider.ConfigureResponse) string {
 	if !ok {
 		t.Fatalf("ResourceData = %T", resp.ResourceData)
 	}
+	return c
+}
+
+// configuredServer is the base URL the configured client sends requests to.
+func configuredServer(t *testing.T, resp *provider.ConfigureResponse) string {
+	t.Helper()
+	c := configuredClient(t, resp)
 	gen, ok := c.API.ClientInterface.(*cloudafrica.Gen)
 	if !ok {
 		t.Fatalf("generated client = %T", c.API.ClientInterface)
@@ -137,9 +144,8 @@ func TestConfiguredClientSendsTokenAndUserAgent(t *testing.T) {
 		_, _ = w.Write([]byte(`{"id":"vpc-1"}`))
 	}))
 	defer srv.Close()
-	resp := configure(t, ptr(srv.URL), ptr("cak_x"))
-	configuredServer(t, resp)
-	if _, err := getVPC(context.Background(), resp.ResourceData.(*cloudafrica.Client), "vpc-1"); err != nil {
+	c := configuredClient(t, configure(t, ptr(srv.URL), ptr("cak_x")))
+	if _, err := getVPC(context.Background(), c, "vpc-1"); err != nil {
 		t.Fatal(err)
 	}
 	if auth != "Bearer cak_x" {
