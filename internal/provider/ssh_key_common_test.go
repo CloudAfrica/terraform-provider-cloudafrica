@@ -64,3 +64,13 @@ func TestListSSHKeysRefusesAResponseWithoutAList(t *testing.T) {
 		})
 	}
 }
+
+func TestListSSHKeysReturnsATransportError(t *testing.T) {
+	c := clientAnswering(t, 200, "application/json", `{"data":[]}`)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	got, err := listSSHKeys(ctx, c)
+	if !errors.Is(err, context.Canceled) || got != nil {
+		t.Errorf("got %v, err %v; want the cancelled request's error and no list", got, err)
+	}
+}
