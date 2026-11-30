@@ -383,3 +383,24 @@ func TestAccFirewallRule_partialListIsNotTrusted(t *testing.T) {
 		},
 	))
 }
+
+func TestAccFirewallRule_lostAnswerThenDuplicateIsRefused(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	withRule := env.config(vm.block() + ruleBlock(sshRule))
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			PreConfig:   func() { env.fake.LoseNextAnswer("POST", "/firewall-rules", 502, true) },
+			Config:      withRule,
+			ExpectError: regexp.MustCompile(`(?s)could\s+not\s+confirm.*import\s+the\s+rule`),
+		},
+		resource.TestStep{
+			PreConfig:   func() { env.fake.FinishOperations("complete") },
+			Config:      withRule,
+			ExpectError: regexp.MustCompile(`already\s+has\s+that\s+firewall\s+rule`),
+		},
+		resource.TestStep{Config: vm.config(env)},
+	))
+}

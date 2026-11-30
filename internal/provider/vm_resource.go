@@ -58,7 +58,7 @@ func (r *vmResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp 
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "A virtual machine.\n\n" +
 			"Destroying a VM needs a token with the `protected:compute` scope, paired if it is a personal token. " +
-			"A running VM is force-stopped before it is deleted.\n\n" +
+			"A running VM is force-stopped before it is deleted, which also needs `write:compute`.\n\n" +
 			"Changing `vcpu` or `ram_mib` of a running VM restarts it.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -67,8 +67,9 @@ func (r *vmResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp 
 				PlanModifiers:       keep,
 			},
 			"name": schema.StringAttribute{
-				MarkdownDescription: "Name of the VM, without whitespace. Can be changed without rebuilding the VM.",
-				Required:            true,
+				MarkdownDescription: "DNS-style name of the VM, unique in the account. Can be changed without rebuilding " +
+					"the VM.",
+				Required: true,
 				Validators: []validator.String{
 					stringvalidator.RegexMatches(regexp.MustCompile(`^\S+$`), "must not be empty or contain whitespace"),
 				},
@@ -101,13 +102,15 @@ func (r *vmResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp 
 				}},
 			},
 			"ssh_key_ids": schema.SetAttribute{
-				MarkdownDescription: "SSH keys to install. Most images need at least one." + rebuild,
-				Optional:            true,
-				ElementType:         types.StringType,
+				MarkdownDescription: "SSH keys to install. An image with `requires_ssh_key` set in the " +
+					"`cloudafrica_os_images` data source needs at least one. Windows images accept none." + rebuild,
+				Optional:    true,
+				ElementType: types.StringType,
 			},
 			"public_ip": schema.BoolAttribute{
-				MarkdownDescription: "Whether the VM has a public IP address. Setting `false` releases the address, " +
-					"which needs a token with the `protected:compute` scope. Left out, the address is not changed.",
+				MarkdownDescription: "Whether the VM has a public IP address. Attaching or releasing the address of " +
+					"an existing VM needs a token with the `protected:network` scope, paired if it is a personal " +
+					"token. Left out, the address is not changed.",
 				Optional: true,
 				Computed: true,
 			},

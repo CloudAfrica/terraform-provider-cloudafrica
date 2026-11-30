@@ -44,7 +44,7 @@ func accepted(res *http.Response, body []byte, acc *cloudafrica.OperationAccepte
 
 // writeError is why an asynchronous write did not succeed.
 type writeError struct {
-	// opID is empty when the API refused the write, so that nothing started.
+	// opID is empty when there is no operation to follow.
 	opID string
 	err  error
 }
@@ -53,10 +53,28 @@ func (e *writeError) Error() string { return e.err.Error() }
 
 func (e *writeError) Unwrap() error { return e.err }
 
-// unconfirmed is true when the write started and may still take effect.
+// unconfirmed is true when the write may still take effect.
 func (e *writeError) unconfirmed() bool {
 	var oe *cloudafrica.OperationError
-	return e.opID != "" && !errors.As(e.err, &oe)
+	if errors.As(e.err, &oe) {
+		return false
+	}
+	return e.opID != "" || unknownOutcome(e.err)
+}
+
+// describe is the error, with the operation it came from.
+func (e *writeError) describe() string {
+	if e.opID == "" {
+		return e.err.Error()
+	}
+	return "Operation " + e.opID + ": " + e.err.Error()
+}
+
+// unknownOutcome is true for an error that leaves open whether the API started
+// the write: no answer, or a server error.
+func unknownOutcome(err error) bool {
+	var ae *cloudafrica.APIError
+	return !errors.As(err, &ae) || ae.Status >= http.StatusInternalServerError
 }
 
 // refused is true when err is a write the API did not start, with an error
@@ -85,9 +103,8 @@ func (d *providerData) addWriteError(diags *diag.Diagnostics, action string, err
 		d.addAPIError(diags, action, err.err)
 		return
 	}
-	diags.AddError(action+": could not confirm that the operation finished",
-		"Operation "+err.opID+": "+err.err.Error()+
-			"\n\nThe change may still take effect. The next plan reads what the platform then reports.")
+	diags.AddError(action+": could not confirm the result",
+		err.describe()+"\n\nThe change may still take effect. The next plan reads what the platform then reports.")
 }
 
 // readOperation reads an operation once.

@@ -110,11 +110,17 @@ func (r *vmResource) Delete(ctx context.Context, req resource.DeleteRequest, res
 		break
 	}
 	r.client.addWriteError(&resp.Diagnostics, "Deleting VM", werr)
-	note := "The provider did not stop the VM."
+	outcome, note := "was not deleted", "The provider did not stop the VM."
 	if stopped {
-		note = "The provider stopped the VM before deleting it, and it is still stopped."
+		note = "The provider stopped the VM before deleting it."
 	}
-	resp.Diagnostics.AddError("Deleting VM: VM "+id+" was not deleted", note)
+	switch {
+	case werr.unconfirmed():
+		outcome = "may still be deleted"
+	case stopped:
+		note += " It is still stopped."
+	}
+	resp.Diagnostics.AddError("Deleting VM: VM "+id+" "+outcome, note)
 }
 
 func (r *vmResource) deleteOnce(ctx context.Context, id string) *writeError {

@@ -4,7 +4,7 @@ page_title: "cloudafrica_vm Resource - cloudafrica"
 subcategory: ""
 description: |-
   A virtual machine.
-  Destroying a VM needs a token with the protected:compute scope, paired if it is a personal token. A running VM is force-stopped before it is deleted.
+  Destroying a VM needs a token with the protected:compute scope, paired if it is a personal token. A running VM is force-stopped before it is deleted, which also needs write:compute.
   Changing vcpu or ram_mib of a running VM restarts it.
 ---
 
@@ -12,7 +12,7 @@ description: |-
 
 A virtual machine.
 
-Destroying a VM needs a token with the `protected:compute` scope, paired if it is a personal token. A running VM is force-stopped before it is deleted.
+Destroying a VM needs a token with the `protected:compute` scope, paired if it is a personal token. A running VM is force-stopped before it is deleted, which also needs `write:compute`.
 
 Changing `vcpu` or `ram_mib` of a running VM restarts it.
 
@@ -65,7 +65,7 @@ resource "cloudafrica_vpc" "example" {
 - `accept_terms` (Boolean) Must be `true`: you accept the CloudAfrica terms of service for this VM.
 - `boot_disk_gib` (Number) Size of the boot disk in GiB. It can grow, not shrink.
 - `datacenter` (String) Slug of the datacenter; see the `cloudafrica_datacenters` data source. It can only be set when the VM is created: changing it afterwards is an error. To rebuild the VM with a new value, run `terraform taint cloudafrica_vm.<name>`, change the value, and apply.
-- `name` (String) Name of the VM, without whitespace. Can be changed without rebuilding the VM.
+- `name` (String) DNS-style name of the VM, unique in the account. Can be changed without rebuilding the VM.
 - `os_image_id` (String) Image to create the VM from; see the `cloudafrica_os_images` data source. It can only be set when the VM is created: changing it afterwards is an error. To rebuild the VM with a new value, run `terraform taint cloudafrica_vm.<name>`, change the value, and apply.
 - `ram_mib` (Number) Memory in MiB. A new value must be a multiple of 2048.
 - `vcpu` (Number) Number of vCPUs. A new value must be even.
@@ -75,8 +75,8 @@ resource "cloudafrica_vpc" "example" {
 
 - `extra_disks` (Attributes List) Additional disks, matched by position. Append an entry to add a disk and raise `size_gib` to grow one. Entries cannot be removed. (see [below for nested schema](#nestedatt--extra_disks))
 - `placement_group_id` (String) Placement group the VM belongs to.
-- `public_ip` (Boolean) Whether the VM has a public IP address. Setting `false` releases the address, which needs a token with the `protected:compute` scope. Left out, the address is not changed.
-- `ssh_key_ids` (Set of String) SSH keys to install. Most images need at least one. It can only be set when the VM is created: changing it afterwards is an error. To rebuild the VM with a new value, run `terraform taint cloudafrica_vm.<name>`, change the value, and apply.
+- `public_ip` (Boolean) Whether the VM has a public IP address. Attaching or releasing the address of an existing VM needs a token with the `protected:network` scope, paired if it is a personal token. Left out, the address is not changed.
+- `ssh_key_ids` (Set of String) SSH keys to install. An image with `requires_ssh_key` set in the `cloudafrica_os_images` data source needs at least one. Windows images accept none. It can only be set when the VM is created: changing it afterwards is an error. To rebuild the VM with a new value, run `terraform taint cloudafrica_vm.<name>`, change the value, and apply.
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))
 
 ### Read-Only

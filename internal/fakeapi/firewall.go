@@ -72,6 +72,9 @@ func (s *Server) addFirewallRule(w http.ResponseWriter, r *http.Request, vm *VM)
 	if !ok {
 		return
 	}
+	if s.enforced(w, vm.ID, "", rule) {
+		return
+	}
 	rule.ID = s.newPartID("rule")
 	s.startVMOperation(w, vm, OpFirewallAdd, &target{Type: "firewall-rule", ID: rule.ID},
 		func() { s.rules[vm.ID] = append(s.rules[vm.ID], rule) })
@@ -89,6 +92,9 @@ func (s *Server) updateFirewallRule(w http.ResponseWriter, r *http.Request, vm *
 	}
 	rule, ok := ruleFrom(w, r)
 	if !ok {
+		return
+	}
+	if s.enforced(w, vm.ID, ruleID, rule) {
 		return
 	}
 	rule.ID = ruleID
@@ -113,6 +119,20 @@ func (s *Server) deleteFirewallRule(w http.ResponseWriter, r *http.Request, vm *
 	s.startVMOperation(w, vm, OpFirewallDelete, nil, func() {
 		s.rules[vm.ID] = slices.DeleteFunc(s.rules[vm.ID], func(f FirewallRule) bool { return f.ID == ruleID })
 	})
+}
+
+// enforced answers a conflict, and reports true, when a rule of the VM other
+// than except already matches the same traffic. The description does not count.
+func (s *Server) enforced(w http.ResponseWriter, vmID, except string, rule FirewallRule) bool {
+	same := func(a, b *int) bool { return (a == nil && b == nil) || (a != nil && b != nil && *a == *b) }
+	if !slices.ContainsFunc(s.rules[vmID], func(f FirewallRule) bool {
+		return f.ID != except && strings.EqualFold(f.Source, rule.Source) && strings.EqualFold(f.Protocol, rule.Protocol) &&
+			same(f.FromPort, rule.FromPort) && same(f.ToPort, rule.ToPort)
+	}) {
+		return false
+	}
+	problem(w, http.StatusConflict, "conflict", "Conflict", "This VM already has that firewall rule.")
+	return true
 }
 
 // FirewallRules returns the rules of a VM.

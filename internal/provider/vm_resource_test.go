@@ -727,7 +727,7 @@ func TestAccVM_deleteGivesUpAndSaysWhetherItStoppedTheVM(t *testing.T) {
 		resource.TestStep{
 			PreConfig:   func() { env.fake.LagPowerState("vm-1", 1000) },
 			Config:      env.config(""),
-			ExpectError: regexp.MustCompile(`(?s)must\s+be\s+stopped.*provider\s+stopped\s+the\s+VM`),
+			ExpectError: regexp.MustCompile(`(?s)must\s+be\s+stopped.*was\s+not\s+deleted.*provider\s+stopped\s+the\s+VM.*still\s+stopped`),
 		},
 		resource.TestStep{
 			Config:      env.config(""),
@@ -1068,6 +1068,106 @@ func TestAccVM_leftItsPlacementGroupBetweenPlanAndApply(t *testing.T) {
 				env.fake.ChangeVM("vm-1", func(v *fakeapi.VM) { v.PlacementGroupID = "" })
 			}),
 			Check: resource.TestCheckResourceAttr(vmAddr, "placement_group_id", "pg-2"),
+		},
+	))
+}
+
+func TestAccVM_createWithALostAnswer(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	resource.Test(t, vmCase(env,
+		resource.TestStep{
+			PreConfig:   func() { env.fake.LoseNextAnswer("POST", "/v1/vms", 502, false) },
+			Config:      vm.config(env),
+			ExpectError: regexp.MustCompile(`(?s)could\s+not\s+confirm.*may\s+create\s+a\s+second\s+VM`),
+		},
+		resource.TestStep{Config: vm.config(env)},
+	))
+}
+
+func TestAccVM_resizeWithALostAnswerIsRestartedLater(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	bigger := vm.with(func(v *testVM) { v.vcpu = 4 })
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			PreConfig:   func() { env.fake.LoseNextAnswer("POST", "/actions/resize", 502, true) },
+			Config:      bigger.config(env),
+			ExpectError: regexp.MustCompile(`could\s+not\s+confirm`),
+		},
+		resource.TestStep{
+			PreConfig: func() { env.fake.FinishOperations("complete") },
+			Config:    bigger.config(env),
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(vmAddr, "vcpu", "4"),
+				wantWrites(env, "POST", "/actions/apply-pending-restart", 1),
+			),
+		},
+	))
+}
+
+func TestAccVM_unconfirmedDeleteDoesNotSayTheVMWasKept(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	fastDeleteRetry(t, time.Second)
+	vm := newTestVM()
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			PreConfig: func() {
+				env.fake.ScriptOperation(fakeapi.OpVMDelete, fakeapi.Outcome{PollStatus: 500})
+			},
+			Config: env.config(""),
+			// The note ends the output: nothing says the VM is still stopped.
+			ExpectError: regexp.MustCompile(`(?s)could\s+not\s+confirm.*may\s+still\s+be\s+deleted.*` +
+				`stopped\s+the\s+VM\s+before\s+deleting\s+it\.\s*$`),
+		},
+		resource.TestStep{
+			PreConfig: func() { env.fake.FinishOperations("complete") },
+			Config:    env.config(""),
+		},
+	))
+}
+
+func TestAccVM_deleteWithALostAnswer(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			PreConfig:   func() { env.fake.LoseNextAnswer("DELETE", "/v1/vms/vm-1", 502, false) },
+			Config:      env.config(""),
+			ExpectError: regexp.MustCompile(`Deleting\s+VM:\s+could\s+not\s+confirm`),
+		},
+		resource.TestStep{Config: env.config("")},
+	))
+}
+
+func TestAccVM_failedDiskAddIsFinishedByTheNextApply(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	vm := newTestVM()
+	more := vm.with(func(v *testVM) { v.extra = []int{10, 20} })
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: vm.config(env)},
+		resource.TestStep{
+			PreConfig: func() {
+				env.fake.ScriptOperation(fakeapi.OpVMAddDisk, fakeapi.Outcome{})
+				env.fake.ScriptOperation(fakeapi.OpVMAddDisk, fakeapi.Outcome{State: "failed", Message: "no space"})
+			},
+			Config:      more.config(env),
+			ExpectError: regexp.MustCompile(`no\s+space`),
+		},
+		resource.TestStep{
+			Config: more.config(env),
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(vmAddr, "extra_disks.#", "2"),
+				wantWrites(env, "POST", "/actions/add-disk", 3),
+			),
 		},
 	))
 }

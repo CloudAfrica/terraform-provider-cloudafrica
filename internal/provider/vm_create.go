@@ -63,7 +63,13 @@ func (r *vmResource) Create(ctx context.Context, req resource.CreateRequest, res
 	if err == nil {
 		op, err = accepted(res.HTTPResponse, res.Body, res.JSON202)
 	}
+	const lookFirst = "The provider does not know the new VM's id, so applying again may create a second VM. " +
+		"Look for it in the portal first."
 	if err != nil {
+		if unknownOutcome(err) {
+			resp.Diagnostics.AddError("Creating VM: could not confirm the result", err.Error()+"\n\n"+lookFirst)
+			return
+		}
 		r.client.addAPIError(&resp.Diagnostics, "Creating VM", err)
 		return
 	}
@@ -110,8 +116,7 @@ func (r *vmResource) Create(ctx context.Context, req resource.CreateRequest, res
 		if again, readErr := readOperation(after, r.client.Client, op.id); readErr == nil {
 			record(targetID(again.Target))
 		}
-		guidance := "The provider does not know the new VM's id, so applying again may create a second VM. " +
-			"Look for it in the portal first."
+		guidance := lookFirst
 		if id != "" {
 			guidance = "VM " + id + " is recorded in state as tainted. Once the operation completes, run " +
 				"`terraform untaint " + vmType + ".<name>` to keep it; otherwise the next apply replaces it."

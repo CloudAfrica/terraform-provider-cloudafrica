@@ -88,6 +88,8 @@ func (r *firewallRuleResource) Schema(_ context.Context, _ resource.SchemaReques
 	}
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "An inbound firewall rule of a virtual machine.\n\n" +
+			"A VM cannot have two rules with the same source, protocol and ports. A different `description` " +
+			"does not make a rule different.\n\n" +
 			"Import it with the id `<vm_id>/<rule_id>`. Rules that the platform manages cannot be imported.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -245,20 +247,21 @@ func (r *firewallRuleResource) Create(ctx context.Context, req resource.CreateRe
 	defer end()
 
 	res, err := r.client.API.CreateVmFirewallRuleWithResponse(ctx, vmID, nil, plan.request())
+	var final *cloudafrica.Operation
+	var werr *writeError
 	if err != nil {
-		r.client.addAPIError(&resp.Diagnostics, action, err)
-		return
+		werr = &writeError{err: err}
+	} else {
+		final, werr = r.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202)
 	}
-	final, werr := r.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202)
 	const importFirst = "Before applying again, look for the rule on the VM and, once it appears, import the rule " +
-		"with the id <vm_id>/<rule_id>; otherwise a second rule is added."
+		"with the id <vm_id>/<rule_id>. The API refuses to add the same rule twice."
 	if werr != nil {
 		if !werr.unconfirmed() {
 			r.client.addWriteError(&resp.Diagnostics, action, werr)
 			return
 		}
-		resp.Diagnostics.AddError(action+": could not confirm that the operation finished",
-			"Operation "+werr.opID+": "+werr.Error()+"\n\n"+importFirst)
+		resp.Diagnostics.AddError(action+": could not confirm the result", werr.describe()+"\n\n"+importFirst)
 		return
 	}
 	ruleID := targetID(final.CreatedResource)

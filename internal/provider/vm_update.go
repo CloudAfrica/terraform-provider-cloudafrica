@@ -256,10 +256,13 @@ func (u *vmUpdate) resize(ctx context.Context) bool {
 	}
 
 	res, err := u.client.API.ResizeVmWithResponse(ctx, u.id, nil, body)
+	var werr *writeError
 	if err != nil {
-		return u.fail(action, err)
+		werr = &writeError{err: err}
+	} else {
+		_, werr = u.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202)
 	}
-	if _, werr := u.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202); werr != nil {
+	if werr != nil {
 		// A resize that may still happen keeps the old sizes in state, so that
 		// the next apply sends it again, and is marked for a restart.
 		if shape && werr.unconfirmed() {

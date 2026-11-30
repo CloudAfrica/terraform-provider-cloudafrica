@@ -6,6 +6,7 @@ package fakeapi
 import (
 	"encoding/json"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"sync"
 )
@@ -29,6 +30,8 @@ type Server struct {
 	maxPageSize int
 	// pairing, when set, is the only elevation secret protected routes accept.
 	pairing string
+	// lost, when set, is the next request answered by a failing gateway.
+	lost *lostAnswer
 }
 
 func New() *Server {
@@ -56,7 +59,41 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		problem(w, http.StatusUnauthorized, "unauthorized", "Unauthorized", "A bearer token is required.")
 		return
 	}
+	if lost, ok := s.takeLost(r); ok {
+		if lost.apply {
+			s.mux.ServeHTTP(httptest.NewRecorder(), r)
+		}
+		problem(w, lost.status, "error", http.StatusText(lost.status), "Scripted gateway failure.")
+		return
+	}
 	s.mux.ServeHTTP(w, r)
+}
+
+// lostAnswer is a scripted failure in front of the API.
+type lostAnswer struct {
+	method, suffix string
+	status         int
+	apply          bool
+}
+
+// LoseNextAnswer answers the next request with this method and path ending with
+// status, as a gateway that lost the API's answer does. With apply set the
+// request still reaches the API.
+func (s *Server) LoseNextAnswer(method, suffix string, status int, apply bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.lost = &lostAnswer{method, suffix, status, apply}
+}
+
+func (s *Server) takeLost(r *http.Request) (lostAnswer, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	l := s.lost
+	if l == nil || r.Method != l.method || !strings.HasSuffix(r.URL.Path, l.suffix) {
+		return lostAnswer{}, false
+	}
+	s.lost = nil
+	return *l, true
 }
 
 // SetMaxPageSize serves at most n items per page, whatever limit is asked for.
