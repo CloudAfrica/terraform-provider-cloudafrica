@@ -112,7 +112,7 @@ func (r *vmResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp 
 			"public_ip": schema.BoolAttribute{
 				MarkdownDescription: "Whether the VM has a public IP address. Attaching or releasing the address of " +
 					"an existing VM needs a token with the `protected:network` scope, paired if it is a personal " +
-					"token. Left out, the address is not changed.",
+					"token. Releasing it also needs `read:network`. Left out, the address is not changed.",
 				Optional: true,
 				Computed: true,
 			},

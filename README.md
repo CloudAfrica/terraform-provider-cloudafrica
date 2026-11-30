@@ -1,57 +1,88 @@
 # Terraform Provider for CloudAfrica
 
-Terraform provider for the CloudAfrica Nebula platform, built on the [Terraform Plugin Framework](https://github.com/hashicorp/terraform-plugin-framework).
+Manage CloudAfrica virtual machines, firewall rules and VPCs with Terraform, through the CloudAfrica public API.
 
-> **Status (2026-11-30):** in development, with no release yet. The provider has the resources `cloudafrica_vm`, `cloudafrica_vm_firewall_rule` and `cloudafrica_vpc`, and the data sources `cloudafrica_datacenters`, `cloudafrica_os_images`, `cloudafrica_ssh_key`, `cloudafrica_ssh_keys`, `cloudafrica_vpc` and `cloudafrica_vpcs`. It was scaffolded from HashiCorp's `terraform-provider-scaffolding-framework` template.
+> **Status:** `v0.x` releases are private. The provider is not in the Terraform Registry yet, and its schema may change between `v0.x` releases.
 
+## What you can manage
+
+| Resources | Data sources |
+|---|---|
+| `cloudafrica_vm` | `cloudafrica_datacenters`, `cloudafrica_os_images` |
+| `cloudafrica_vm_firewall_rule` | `cloudafrica_ssh_key`, `cloudafrica_ssh_keys` |
+| `cloudafrica_vpc` | `cloudafrica_vpc`, `cloudafrica_vpcs` |
+
+SSH keys are read-only: add them in the customer portal. The provider does not manage VM power state. It starts or stops a VM only to restart it after a CPU or memory change, and to delete it.
+
+Every resource supports `terraform import`. See the [provider documentation](docs/index.md) and [examples](examples).
 
 ## Requirements
 
-- [Terraform](https://developer.hashicorp.com/terraform/downloads) >= 1.0
-- [Go](https://golang.org/doc/install) >= 1.25.8
+- [Terraform](https://developer.hashicorp.com/terraform/downloads) 1.0 or later. CI tests 1.13 and 1.14.
+- [Go](https://golang.org/doc/install) 1.26 or later, only to build from source.
 
-## Building the Provider
+## Install
 
-1. Clone the repository
-1. Enter the repository directory
-1. Build the provider using the Go `install` command:
+Download the archive for your platform from this repository's releases. Unzip it into your local plugin directory, for example on 64-bit Linux:
 
 ```shell
-go install
+dir=~/.terraform.d/plugins/registry.terraform.io/cloudafrica/cloudafrica/0.1.0/linux_amd64
+mkdir -p "$dir"
+unzip terraform-provider-cloudafrica_0.1.0_linux_amd64.zip -d "$dir"
 ```
 
-## Adding Dependencies
+Then require it and run `terraform init`:
 
-This provider uses [Go modules](https://github.com/golang/go/wiki/Modules).
-Please see the Go documentation for the most up to date information about using Go modules.
+```terraform
+terraform {
+  required_providers {
+    cloudafrica = {
+      source  = "cloudafrica/cloudafrica"
+      version = "0.1.0"
+    }
+  }
+}
+```
 
-To add a new dependency `github.com/author/dependency` to your Terraform provider:
+## Authenticate
+
+Create an API token in the customer portal. Set it with the `CLOUDAFRICA_TOKEN` environment variable, or with `token` in the provider block. The API `endpoint` (`CLOUDAFRICA_ENDPOINT`, without `/v1`) defaults to `https://api.cloudafrica.net`.
+
+A personal token needs a paired secret in `elevation` (`CLOUDAFRICA_ELEVATION`) for protected actions: deleting a VM or a VPC, and attaching or releasing a public IP of an existing VM. With `CLOUDAFRICA_TOKEN` exported as the provider's token (and `CLOUDAFRICA_ENDPOINT` if you changed it), run the following command and confirm in the portal:
+
+```shell
+CLOUDAFRICA_ELEVATION=$(ca auth elevate) && export CLOUDAFRICA_ELEVATION
+```
+
+## Token scopes and CI
+
+See the provider documentation for the [token scopes](docs/index.md#token-scopes) each action needs, and for what a personal or service-account token can do in an [unattended pipeline](docs/index.md#unattended-use-ci).
+
+## Develop
+
+To build and install the provider into `$GOPATH/bin`, run `go install`. To regenerate the documentation after a schema or example change, run `make generate`.
+
+### Tests
+
+`make testacc` runs the acceptance tests against an in-memory fake API. If `CLOUDAFRICA_ENDPOINT` is set, they run against that endpoint with `CLOUDAFRICA_TOKEN`: they then create real resources, which may cost money, tests that need the fake are skipped, and the production endpoint is refused.
+
+`make testacc-staging` is the same run against a real non-production endpoint. It fails unless these variables are set:
+
+| Variable | Value |
+|---|---|
+| `CLOUDAFRICA_ENDPOINT`, `CLOUDAFRICA_TOKEN` | the API and token under test |
+| `CLOUDAFRICA_TEST_OS_IMAGE_ID` | the id of an OS image that takes SSH keys (not Windows) |
+| `CLOUDAFRICA_TEST_DATACENTER` | a datacenter slug |
+| `CLOUDAFRICA_TEST_VPC_ID` | an existing VPC |
+| `CLOUDAFRICA_TEST_SSH_KEY_ID` | an SSH key of the account |
+
+A personal token must be paired for the whole run. A service-account token cannot create VPCs, so run it with `make testacc-staging RUN='^TestAcc(VM|FirewallRule)_'`.
+
+### Adding dependencies
 
 ```shell
 go get github.com/author/dependency
 go mod tidy
-```
-
-Then commit the changes to `go.mod` and `go.sum`.
-
-## Using the Provider
-
-Set an API `token` in the provider block, or through the `CLOUDAFRICA_TOKEN` environment variable. The API `endpoint` (`CLOUDAFRICA_ENDPOINT`, without `/v1`) defaults to `https://api.cloudafrica.net`. A personal token needs a paired secret in `elevation` (`CLOUDAFRICA_ELEVATION`) for protected actions such as deleting a VM or a VPC, or attaching or releasing the public IP of an existing VM. Get it from `ca auth elevate`, run with `CLOUDAFRICA_TOKEN` set to the provider's token, and `CLOUDAFRICA_ENDPOINT` set to its endpoint if that is not the default. See [docs](docs/index.md) and [examples](examples).
-
-## Developing the Provider
-
-If you wish to work on the provider, you'll first need [Go](http://www.golang.org) installed on your machine (see [Requirements](#requirements) above).
-
-To compile the provider, run `go install`. This will build the provider and put the provider binary in the `$GOPATH/bin` directory.
-
-To generate or update documentation, run `make generate`.
-
-In order to run the full suite of Acceptance tests, run `make testacc`.
-
-*Note:* Acceptance tests run against an in-memory fake API by default. If `CLOUDAFRICA_ENDPOINT` is set, they run against that endpoint with `CLOUDAFRICA_TOKEN`: they then create real resources, which may cost money, tests that need the fake are skipped, and the production endpoint is refused.
-
-```shell
-make testacc
 ```
 
 ## Licence

@@ -15,8 +15,8 @@ Manage CloudAfrica infrastructure through the CloudAfrica public API.
 # The token can also come from the CLOUDAFRICA_TOKEN environment variable.
 # endpoint (or CLOUDAFRICA_ENDPOINT) is only needed to use an API other than
 # https://api.cloudafrica.net.
-# With a personal token, protected actions such as deleting a VPC also need a
-# paired secret. With CLOUDAFRICA_TOKEN exported as that same token (and
+# With a personal token, protected actions such as deleting a VM or a VPC also
+# need a paired secret. With CLOUDAFRICA_TOKEN exported as that same token (and
 # CLOUDAFRICA_ENDPOINT if you set endpoint), run:
 #   CLOUDAFRICA_ELEVATION=$(ca auth elevate) && export CLOUDAFRICA_ELEVATION
 provider "cloudafrica" {
@@ -34,6 +34,34 @@ variable "cloudafrica_token" {
 
 ### Optional
 
-- `elevation` (String, Sensitive) Pairing secret (`cae_…`) printed by `ca auth elevate`. A personal API token needs it, paired and within the elevation window, for protected actions such as deleting a VPC. Run `ca auth elevate` with `CLOUDAFRICA_TOKEN` set to this provider's token, and `CLOUDAFRICA_ENDPOINT` set to `endpoint` if that is not the default. A service-account token needs no pairing, but cannot create or delete a VPC. May also be set with the `CLOUDAFRICA_ELEVATION` environment variable.
+- `elevation` (String, Sensitive) Pairing secret (`cae_…`) printed by `ca auth elevate`. A personal API token needs it, paired and within the elevation window, for protected actions such as deleting a VM or a VPC. Run `ca auth elevate` with `CLOUDAFRICA_TOKEN` set to this provider's token, and `CLOUDAFRICA_ENDPOINT` set to `endpoint` if that is not the default. A service-account token needs no pairing, but cannot create or delete a VPC. May also be set with the `CLOUDAFRICA_ELEVATION` environment variable.
 - `endpoint` (String) Base URL of the CloudAfrica API, without `/v1`. It must use `https`, except for `localhost` or a loopback IP address. May also be set with the `CLOUDAFRICA_ENDPOINT` environment variable. Defaults to `https://api.cloudafrica.net`.
 - `token` (String, Sensitive) API token (`cak_…`), created in the customer portal. May also be set with the `CLOUDAFRICA_TOKEN` environment variable.
+
+## Token scopes
+
+Give the token the scopes for what your configuration does.
+
+| What the provider does | Scope |
+|---|---|
+| Read VPCs, public IPs and firewall rules | `read:network` |
+| Create and rename a VPC; create, change and delete firewall rules | `write:network` |
+| Delete a VPC | `protected:network` |
+| Attach or release a public IP of an existing VM | `protected:network`, and `read:network` to release it |
+| Read VMs, disks, OS images and datacenters | `read:compute` |
+| Create a VM (with or without a public IP), rename, resize, add a disk, change its placement group | `write:compute` |
+| Delete a VM (destroy, or a rebuild) | `protected:compute`, and `write:compute` to stop a running VM |
+| Read SSH keys (`cloudafrica_ssh_key`, `cloudafrica_ssh_keys`) | `read:ssh-keys` |
+
+## Unattended use (CI)
+
+| | Personal token | Service-account token |
+|---|---|---|
+| Long-lived | yes, up to "Never" expiry | yes, up to "Never" expiry |
+| `write:` actions | no pairing | no pairing; changing resources needs Admin access |
+| Create a VM | needs Admin access | needs Admin access |
+| `protected:` actions | a person pairs the token, for the elevation window (1 hour by default) | no pairing; deleting needs Admin access |
+| Create or delete a VPC | yes (deleting is protected) | no |
+| SSH key data sources | yes | no (put the key ids in the configuration) |
+
+A fully unattended pipeline, destroy included, uses a service-account token. It manages VMs and firewall rules, reads the VPC through a data source and takes `ssh_key_ids` as literal ids. A configuration that creates a VPC needs a personal token, and a person to pair that token before the VPC is destroyed.

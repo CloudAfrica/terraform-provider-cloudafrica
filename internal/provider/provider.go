@@ -69,7 +69,7 @@ func (p *CloudAfricaProvider) Schema(ctx context.Context, req provider.SchemaReq
 			},
 			"elevation": schema.StringAttribute{
 				MarkdownDescription: "Pairing secret (`cae_…`) printed by `ca auth elevate`. A personal API token " +
-					"needs it, paired and within the elevation window, for protected actions such as deleting a VPC. " +
+					"needs it, paired and within the elevation window, for protected actions such as deleting a VM or a VPC. " +
 					"Run `ca auth elevate` with `" + envToken + "` set to this provider's token, and `" + envEndpoint +
 					"` set to `endpoint` if that is not the default. " +
 					"A service-account token needs no pairing, but cannot create or delete a VPC. " +
