@@ -5,10 +5,12 @@ package provider
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 
-	"github.com/CloudAfrica/terraform-provider-cloudafrica/internal/client"
+	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
@@ -61,10 +63,10 @@ func TestConfigureFromAttributes(t *testing.T) {
 	if resp.Diagnostics.HasError() {
 		t.Fatal(errorSummaries(resp))
 	}
-	if _, ok := resp.ResourceData.(*client.Client); !ok {
+	if _, ok := resp.ResourceData.(*cloudafrica.Client); !ok {
 		t.Errorf("ResourceData = %T", resp.ResourceData)
 	}
-	if _, ok := resp.DataSourceData.(*client.Client); !ok {
+	if _, ok := resp.DataSourceData.(*cloudafrica.Client); !ok {
 		t.Errorf("DataSourceData = %T", resp.DataSourceData)
 	}
 }
@@ -77,16 +79,74 @@ func TestConfigureFallsBackToEnvironment(t *testing.T) {
 	}
 }
 
-func TestConfigureRequiresEndpointAndTokenWithNoDefault(t *testing.T) {
+// configuredServer is the base URL the configured client sends requests to.
+func configuredServer(t *testing.T, resp *provider.ConfigureResponse) string {
+	t.Helper()
+	if resp.Diagnostics.HasError() {
+		t.Fatal(errorSummaries(resp))
+	}
+	c, ok := resp.ResourceData.(*cloudafrica.Client)
+	if !ok {
+		t.Fatalf("ResourceData = %T", resp.ResourceData)
+	}
+	gen, ok := c.API.ClientInterface.(*cloudafrica.Gen)
+	if !ok {
+		t.Fatalf("generated client = %T", c.API.ClientInterface)
+	}
+	return strings.TrimRight(gen.Server, "/")
+}
+
+func TestConfigureEndpointPrecedence(t *testing.T) {
+	for name, tc := range map[string]struct {
+		attr *string
+		env  string
+		want string
+	}{
+		"default":                {nil, "", "https://api.cloudafrica.net"},
+		"empty attribute":        {ptr(""), "", "https://api.cloudafrica.net"},
+		"environment":            {nil, "https://env.example.test", "https://env.example.test"},
+		"attribute over the env": {ptr("https://attr.example.test"), "https://env.example.test", "https://attr.example.test"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv(envEndpoint, tc.env)
+			t.Setenv(envToken, "cak_env")
+			if got := configuredServer(t, configure(t, tc.attr, nil)); got != tc.want {
+				t.Errorf("server = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestConfigureRequiresToken(t *testing.T) {
 	t.Setenv(envEndpoint, "")
 	t.Setenv(envToken, "")
 	resp := configure(t, nil, nil)
-	got := errorSummaries(resp)
-	if !strings.Contains(got, "Missing CloudAfrica API endpoint") || !strings.Contains(got, "Missing CloudAfrica API token") {
+	if got := errorSummaries(resp); got != "Missing CloudAfrica API token" {
 		t.Errorf("errors = %q", got)
 	}
 	if resp.ResourceData != nil {
 		t.Error("client configured despite errors")
+	}
+}
+
+func TestConfiguredClientSendsTokenAndUserAgent(t *testing.T) {
+	var auth, agent string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auth, agent = r.Header.Get("Authorization"), r.Header.Get("User-Agent")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"id":"vpc-1"}`))
+	}))
+	defer srv.Close()
+	resp := configure(t, ptr(srv.URL), ptr("cak_x"))
+	configuredServer(t, resp)
+	if _, err := getVPC(context.Background(), resp.ResourceData.(*cloudafrica.Client), "vpc-1"); err != nil {
+		t.Fatal(err)
+	}
+	if auth != "Bearer cak_x" {
+		t.Errorf("Authorization = %q", auth)
+	}
+	if !strings.HasPrefix(agent, "terraform-provider-cloudafrica/test cloudafrica-go/") {
+		t.Errorf("User-Agent = %q", agent)
 	}
 }
 

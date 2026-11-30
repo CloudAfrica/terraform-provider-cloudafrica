@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/CloudAfrica/terraform-provider-cloudafrica/internal/client"
+	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 )
 
@@ -18,7 +18,7 @@ func addAPIError(diags *diag.Diagnostics, action string, err error) {
 }
 
 func describeAPIError(err error) (summary, detail string) {
-	var oe *client.OperationError
+	var oe *cloudafrica.OperationError
 	if errors.As(err, &oe) {
 		msg := oe.Message
 		if oe.Kind != "" {
@@ -27,7 +27,7 @@ func describeAPIError(err error) (summary, detail string) {
 		return "operation " + oe.State, fmt.Sprintf("Operation %s %s. %s", oe.ID, oe.State, msg)
 	}
 
-	var ae *client.APIError
+	var ae *cloudafrica.APIError
 	if !errors.As(err, &ae) {
 		return "request failed", err.Error()
 	}
@@ -61,7 +61,7 @@ func describeAPIError(err error) (summary, detail string) {
 	return strings.ToLower(ae.Title), ae.Error()
 }
 
-func withRequest(ae *client.APIError, detail string) string {
+func withRequest(ae *cloudafrica.APIError, detail string) string {
 	detail = strings.TrimSpace(detail)
 	if ae.RequestID != "" {
 		detail += "\n\nRequest ID: " + ae.RequestID

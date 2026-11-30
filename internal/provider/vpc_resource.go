@@ -3,7 +3,7 @@ package provider
 import (
 	"context"
 
-	"github.com/CloudAfrica/terraform-provider-cloudafrica/internal/client"
+	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -22,7 +22,7 @@ var (
 func NewVPCResource() resource.Resource { return &vpcResource{} }
 
 type vpcResource struct {
-	client *client.Client
+	client *cloudafrica.Client
 }
 
 func (r *vpcResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -85,13 +85,13 @@ func (r *vpcResource) Create(ctx context.Context, req resource.CreateRequest, re
 	}
 
 	// nil params: the transport stamps one Idempotency-Key and reuses it on retries.
-	body := client.PublicVpcCreateRequest{Name: plan.Name.ValueString()}
+	body := cloudafrica.PublicVpcCreateRequest{Name: plan.Name.ValueString()}
 	if !plan.Description.IsNull() {
 		body.Description = plan.Description.ValueStringPointer()
 	}
-	res, err := r.client.API.PublicVpcsResourceCreateWithResponse(ctx, nil, body)
+	res, err := r.client.API.CreateVpcWithResponse(ctx, nil, body)
 	if err == nil {
-		err = client.CheckResponse(res.HTTPResponse, res.Body)
+		err = cloudafrica.CheckResponse(res.HTTPResponse, res.Body)
 	}
 	if err != nil {
 		addAPIError(&resp.Diagnostics, "Creating VPC", err)
@@ -114,7 +114,7 @@ func (r *vpcResource) Read(ctx context.Context, req resource.ReadRequest, resp *
 	}
 
 	dto, err := getVPC(ctx, r.client, state.ID.ValueString())
-	if client.IsNotFound(err) {
+	if cloudafrica.IsNotFound(err) {
 		resp.State.RemoveResource(ctx)
 		return
 	}
@@ -148,10 +148,10 @@ func (r *vpcResource) Update(ctx context.Context, req resource.UpdateRequest, re
 		return
 	}
 
-	res, err := r.client.API.PublicVpcsResourceRenameWithResponse(ctx, id,
-		client.PublicVpcRenameRequest{Name: plan.Name.ValueString()})
+	res, err := r.client.API.UpdateVpcWithResponse(ctx, id,
+		cloudafrica.PublicVpcRenameRequest{Name: plan.Name.ValueString()})
 	if err == nil {
-		err = client.CheckResponse(res.HTTPResponse, res.Body)
+		err = cloudafrica.CheckResponse(res.HTTPResponse, res.Body)
 	}
 	if err != nil {
 		addAPIError(&resp.Diagnostics, "Renaming VPC", err)
@@ -174,14 +174,14 @@ func (r *vpcResource) Delete(ctx context.Context, req resource.DeleteRequest, re
 	}
 
 	id := state.ID.ValueString()
-	res, err := r.client.API.PublicVpcsResourceDeleteWithResponse(ctx, id)
+	res, err := r.client.API.DeleteVpcWithResponse(ctx, id)
 	if err == nil {
-		err = client.CheckResponse(res.HTTPResponse, res.Body)
+		err = cloudafrica.CheckResponse(res.HTTPResponse, res.Body)
 	}
 	if err == nil {
 		return
 	}
-	if !client.IsNotFound(err) {
+	if !cloudafrica.IsNotFound(err) {
 		addAPIError(&resp.Diagnostics, "Deleting VPC", err)
 		return
 	}
@@ -189,7 +189,7 @@ func (r *vpcResource) Delete(ctx context.Context, req resource.DeleteRequest, re
 	// A 404 on delete does not prove the VPC is gone, so ask again.
 	_, err = getVPC(ctx, r.client, id)
 	switch {
-	case client.IsNotFound(err):
+	case cloudafrica.IsNotFound(err):
 		return
 	case err != nil:
 		addAPIError(&resp.Diagnostics, "Deleting VPC", err)

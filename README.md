@@ -36,7 +36,7 @@ Then commit the changes to `go.mod` and `go.sum`.
 
 ## Using the Provider
 
-Set the API `endpoint` (without `/v1`) and an API `token` in the provider block, or through the `CLOUDAFRICA_ENDPOINT` and `CLOUDAFRICA_TOKEN` environment variables. See [docs](docs/index.md) and [examples](examples).
+Set an API `token` in the provider block, or through the `CLOUDAFRICA_TOKEN` environment variable. The API `endpoint` (`CLOUDAFRICA_ENDPOINT`, without `/v1`) defaults to `https://api.cloudafrica.net`. See [docs](docs/index.md) and [examples](examples).
 
 ## Developing the Provider
 
@@ -48,7 +48,7 @@ To generate or update documentation, run `make generate`.
 
 In order to run the full suite of Acceptance tests, run `make testacc`.
 
-*Note:* Acceptance tests run against an in-memory fake API by default. If `CLOUDAFRICA_ENDPOINT` is set, they run against that endpoint with `CLOUDAFRICA_TOKEN`: they then create real resources, which may cost money, and tests that need the fake are skipped.
+*Note:* Acceptance tests run against an in-memory fake API by default. If `CLOUDAFRICA_ENDPOINT` is set, they run against that endpoint with `CLOUDAFRICA_TOKEN`: they then create real resources, which may cost money, tests that need the fake are skipped, and the production endpoint is refused.
 
 ```shell
 make testacc

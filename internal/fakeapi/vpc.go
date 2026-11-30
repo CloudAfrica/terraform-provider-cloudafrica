@@ -25,6 +25,7 @@ type vpcStore struct {
 	next        int
 	leased      map[string]bool
 	ghostDelete map[string]bool
+	maxPageSize int
 }
 
 func newVPCStore() vpcStore {
@@ -56,7 +57,14 @@ func (s *Server) listVPCs(w http.ResponseWriter, r *http.Request) {
 		data = append(data, *v)
 	}
 	sort.Slice(data, func(i, j int) bool { return data[i].ID < data[j].ID })
-	writeJSON(w, http.StatusOK, map[string]any{"data": data})
+	writePage(w, r, data, s.vpcs.maxPageSize, func(v vpc) string { return v.ID })
+}
+
+// SetMaxPageSize serves at most n VPCs per page, whatever limit is asked for.
+func (s *Server) SetMaxPageSize(n int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.vpcs.maxPageSize = n
 }
 
 func (s *Server) createVPC(w http.ResponseWriter, r *http.Request) {
