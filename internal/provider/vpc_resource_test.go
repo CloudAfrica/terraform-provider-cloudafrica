@@ -268,3 +268,16 @@ func TestAccVPC_ambiguousDelete404WithVPCStillThereFails(t *testing.T) {
 		},
 	})
 }
+
+func TestAccVPC_createWithALostAnswer(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	env.fake.LoseNextAnswer("POST", "/v1/vpcs", 502, false)
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		Steps: []resource.TestStep{{
+			Config:      env.config("resource \"cloudafrica_vpc\" \"test\" {\n  name = \"lost\"\n}\n"),
+			ExpectError: regexp.MustCompile(`(?s)could\s+not\s+confirm.*may\s+create\s+a\s+second\s+VPC`),
+		}},
+	})
+}

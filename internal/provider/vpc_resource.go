@@ -94,6 +94,11 @@ func (r *vpcResource) Create(ctx context.Context, req resource.CreateRequest, re
 		err = cloudafrica.CheckResponse(res.HTTPResponse, res.Body)
 	}
 	if err != nil {
+		if unknownOutcome(err) {
+			resp.Diagnostics.AddError("Creating VPC: could not confirm the result", err.Error()+
+				"\n\nApplying again may create a second VPC. Look for it in the portal first.")
+			return
+		}
 		r.client.addAPIError(&resp.Diagnostics, "Creating VPC", err)
 		return
 	}
