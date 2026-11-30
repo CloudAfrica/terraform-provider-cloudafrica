@@ -160,12 +160,13 @@ func configOrEnv(v types.String, env string) string {
 }
 
 func (p *CloudAfricaProvider) Resources(ctx context.Context) []func() resource.Resource {
-	return []func() resource.Resource{NewVPCResource}
+	return []func() resource.Resource{NewVMResource, NewVMFirewallRuleResource, NewVPCResource}
 }
 
 func (p *CloudAfricaProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
 		NewDatacentersDataSource,
+		NewOSImagesDataSource,
 		NewSSHKeyDataSource,
 		NewSSHKeysDataSource,
 		NewVPCDataSource,
