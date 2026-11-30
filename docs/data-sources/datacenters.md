@@ -3,12 +3,12 @@
 page_title: "cloudafrica_datacenters Data Source - cloudafrica"
 subcategory: ""
 description: |-
-  Lists the datacenters your account can create resources in. The token needs the read:compute scope.
+  Lists the datacenters that a new virtual machine can be placed in. The token needs the read:compute scope.
 ---
 
 # cloudafrica_datacenters (Data Source)
 
-Lists the datacenters your account can create resources in. The token needs the `read:compute` scope.
+Lists the datacenters that a new virtual machine can be placed in. The token needs the `read:compute` scope.
 
 ## Example Usage
 
@@ -33,4 +33,4 @@ output "datacenter_slugs" {
 Read-Only:
 
 - `label` (String) Human-readable name of the datacenter.
-- `slug` (String) Identifier of the datacenter, as the API expects it when creating a resource.
+- `slug` (String) Identifier of the datacenter, as the API takes it when creating a virtual machine.

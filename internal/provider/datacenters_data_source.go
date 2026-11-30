@@ -39,7 +39,7 @@ func (d *datacentersDataSource) Metadata(_ context.Context, req datasource.Metad
 
 func (d *datacentersDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Lists the datacenters your account can create resources in. " +
+		MarkdownDescription: "Lists the datacenters that a new virtual machine can be placed in. " +
 			"The token needs the `read:compute` scope.",
 		Attributes: map[string]schema.Attribute{
 			"datacenters": schema.ListNestedAttribute{
@@ -47,7 +47,7 @@ func (d *datacentersDataSource) Schema(_ context.Context, _ datasource.SchemaReq
 				Computed:            true,
 				NestedObject: schema.NestedAttributeObject{Attributes: map[string]schema.Attribute{
 					"slug": schema.StringAttribute{
-						MarkdownDescription: "Identifier of the datacenter, as the API expects it when creating a resource.",
+						MarkdownDescription: "Identifier of the datacenter, as the API takes it when creating a virtual machine.",
 						Computed:            true,
 					},
 					"label": schema.StringAttribute{
