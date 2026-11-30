@@ -388,9 +388,9 @@ func TestAccVM_planRefusals(t *testing.T) {
 		refuse(`cannot\s+shrink`, func(v *testVM) { v.extra = []int{20, 10} }),
 		refuse(`cannot\s+be\s+removed`, func(v *testVM) { v.extra = []int{20} }),
 		refuse(`cannot\s+be\s+removed`, func(v *testVM) { v.extra = nil }),
-		refuse(`Cannot\s+change\s+os_image_id\s+after\s+creation`, func(v *testVM) { v.image = "img-2" }),
-		refuse(`Cannot\s+change\s+datacenter\s+after\s+creation`, func(v *testVM) { v.dc = "ct1" }),
-		refuse(`Cannot\s+change\s+vpc_id\s+after\s+creation`, func(v *testVM) { v.vpc = "vpc-2" }),
+		refuse(`Cannot\s+change\s+os_image_id\s+after\s+creation`, func(v *testVM) { v.image = "another-image" }),
+		refuse(`Cannot\s+change\s+datacenter\s+after\s+creation`, func(v *testVM) { v.dc = "another-dc" }),
+		refuse(`Cannot\s+change\s+vpc_id\s+after\s+creation`, func(v *testVM) { v.vpc = "another-vpc" }),
 		refuse(`Cannot\s+change\s+ssh_key_ids\s+after\s+creation`, func(v *testVM) {
 			v.attributes = "  ssh_key_ids = [\"another-key\"]\n"
 		}),
@@ -469,7 +469,7 @@ func TestAccVM_importAcceptsConfiguredCreateOnlyValuesOnce(t *testing.T) {
 			),
 		},
 		resource.TestStep{
-			Config:      keyed.with(func(v *testVM) { v.image = "img-2" }).config(env),
+			Config:      keyed.with(func(v *testVM) { v.image = "another-image" }).config(env),
 			ExpectError: regexp.MustCompile(`Cannot\s+change\s+os_image_id\s+after\s+creation`),
 		},
 		resource.TestStep{
@@ -1581,7 +1581,7 @@ func TestAccVM_importChecksTheVPC(t *testing.T) {
 	env := newAccEnv(t)
 	env.requireFake(t)
 	vm := newTestVM()
-	elsewhere := vm.with(func(v *testVM) { v.vpc = "vpc-2" })
+	elsewhere := vm.with(func(v *testVM) { v.vpc = "another-vpc" })
 	var id string
 	resource.Test(t, vmCase(env,
 		resource.TestStep{

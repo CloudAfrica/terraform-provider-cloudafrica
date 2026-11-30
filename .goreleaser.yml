@@ -50,7 +50,8 @@ checksum:
   name_template: '{{ .ProjectName }}_{{ .Version }}_SHA256SUMS'
   algorithm: sha256
 # Releases are unsigned. The Terraform Registry needs a signature on SHA256SUMS,
-# so add `signs` before publishing there.
+# so before publishing there add `signs` here, and the GPG key import and
+# GPG_FINGERPRINT in release.yml.
 release:
   # An rc tag publishes as a pre-release.
   prerelease: auto
