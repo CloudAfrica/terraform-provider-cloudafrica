@@ -12,14 +12,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 )
 
-func TestSSHKeyErrorAddsTheServiceAccountHintOnlyWhenForbidden(t *testing.T) {
+func TestSSHKeyErrorAddsTheServiceAccountHintOnlyToARefusal(t *testing.T) {
 	const base = "https://api.cloudafrica.net/errors/"
 	for name, tc := range map[string]struct {
 		err  error
 		hint bool
 	}{
 		"forbidden":     {&cloudafrica.APIError{Status: 403, Type: base + "forbidden"}, true},
-		"missing scope": {&cloudafrica.APIError{Status: 403, Type: base + "insufficient-scope"}, false},
+		"missing scope": {&cloudafrica.APIError{Status: 403, Type: base + "insufficient-scope"}, true},
 		"feature off":   {&cloudafrica.APIError{Status: 403, Type: base + "feature-not-enabled"}, false},
 		"server error":  {&cloudafrica.APIError{Status: 500}, false},
 		"transport":     {errors.New("connection refused"), false},

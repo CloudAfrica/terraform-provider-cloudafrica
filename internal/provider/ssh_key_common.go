@@ -68,15 +68,15 @@ func listSSHKeys(ctx context.Context, c *cloudafrica.Client) ([]cloudafrica.Publ
 	})
 }
 
-// addSSHKeyError is addAPIError for the SSH key list. The API refuses a
-// service-account token there with its general "forbidden" problem, which does
-// not say what to do instead.
+// addSSHKeyError is addAPIError for the SSH key list. A service-account token
+// cannot hold the scope the list needs, so the usual advice to add the scope
+// does not work for it and the diagnostic also says what does.
 func (d *providerData) addSSHKeyError(diags *diag.Diagnostics, err error) {
 	summary, detail := describeAPIError(err, d.elevated)
 	var ae *cloudafrica.APIError
-	if errors.As(err, &ae) && ae.Slug() == "forbidden" {
-		detail += "\n\nSSH keys belong to a user, so a service-account token cannot list them. With one, " +
-			"paste the key ids into `ssh_key_ids`, or use a personal API token."
+	if errors.As(err, &ae) && (ae.Slug() == "insufficient-scope" || ae.Slug() == "forbidden") {
+		detail += "\n\nSSH keys belong to a user, so a service-account token cannot be given access to them. " +
+			"With one, paste the key ids into `ssh_key_ids`, or use a personal API token."
 	}
 	diags.AddError("Listing SSH keys: "+summary, detail)
 }

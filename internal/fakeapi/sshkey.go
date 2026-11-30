@@ -30,7 +30,8 @@ func (s *Server) listSSHKeys(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.sshKeys.refused {
-		problem(w, http.StatusForbidden, "forbidden", "Forbidden", "This credential may not perform this action.")
+		problem(w, http.StatusForbidden, "insufficient-scope", "Insufficient scope",
+			"This token lacks the scope read:ssh-keys.")
 		return
 	}
 	data := append([]sshKey{}, s.sshKeys.keys...)
@@ -54,7 +55,7 @@ func (s *Server) AddSSHKey(name, publicKey, fingerprint string) string {
 }
 
 // RefuseSSHKeys makes the SSH key list answer as it does for a service-account
-// token.
+// token, which cannot be given the route's scope.
 func (s *Server) RefuseSSHKeys() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
