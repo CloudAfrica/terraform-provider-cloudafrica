@@ -3,7 +3,10 @@
 
 package provider
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
 // maxPageSize is the largest page the API serves.
 const maxPageSize = 200
@@ -19,9 +22,10 @@ func allPages[T any](fetch func(cursor *string, limit int) (*[]T, *string, error
 		if err != nil {
 			return nil, err
 		}
-		if data != nil {
-			all = append(all, *data...)
+		if data == nil {
+			return nil, errors.New("the API returned a list response without its items")
 		}
+		all = append(all, *data...)
 		if next == nil || *next == "" {
 			return all, nil
 		}

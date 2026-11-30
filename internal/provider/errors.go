@@ -50,7 +50,7 @@ func describeAPIError(err error) (summary, detail string) {
 		return "account limit reached", withRequest(ae, d)
 	case "resource-not-ready":
 		return "resource not ready", withRequest(ae,
-			ae.Detail+" The provider retried until its timeout; apply again later.")
+			ae.Detail+" The provider retried several times and gave up; apply again later.")
 	}
 	if ae.Status == 409 {
 		return "conflict", withRequest(ae, ae.Detail)

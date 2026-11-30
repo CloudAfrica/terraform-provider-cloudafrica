@@ -34,6 +34,18 @@ type accEnv struct {
 
 func newAccEnv(t *testing.T) accEnv {
 	t.Helper()
+	env, err := resolveAccEnv(t)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A config that forgets the provider block must not reach the default endpoint.
+	t.Setenv(envEndpoint, env.endpoint)
+	return env
+}
+
+// resolveAccEnv picks the environment and refuses one tests must not run against.
+func resolveAccEnv(t *testing.T) (accEnv, error) {
+	t.Helper()
 	var env accEnv
 	if endpoint := os.Getenv(envEndpoint); endpoint != "" {
 		env = accEnv{endpoint: endpoint, token: os.Getenv(envToken)}
@@ -43,12 +55,22 @@ func newAccEnv(t *testing.T) accEnv {
 		t.Cleanup(srv.Close)
 		env = accEnv{endpoint: srv.URL, token: "cak_test", fake: fake}
 	}
-	if err := checkAccEndpoint(env.endpoint); err != nil {
-		t.Fatal(err)
+	return env, checkAccEndpoint(env.endpoint)
+}
+
+func TestNewAccEnvPinsTheEndpoint(t *testing.T) {
+	t.Setenv(envEndpoint, "")
+	env := newAccEnv(t)
+	if got := os.Getenv(envEndpoint); env.endpoint == "" || got != env.endpoint {
+		t.Errorf("%s = %q, want %q", envEndpoint, got, env.endpoint)
 	}
-	// A config that forgets the provider block must not reach the default endpoint.
-	t.Setenv(envEndpoint, env.endpoint)
-	return env
+}
+
+func TestResolveAccEnvRefusesProduction(t *testing.T) {
+	t.Setenv(envEndpoint, defaultEndpoint)
+	if _, err := resolveAccEnv(t); err == nil {
+		t.Error("production accepted")
+	}
 }
 
 // checkAccEndpoint refuses a URL that acceptance tests must not be pointed at:

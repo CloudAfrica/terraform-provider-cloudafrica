@@ -5,6 +5,7 @@ package provider
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -63,8 +64,39 @@ func TestListVPCsReadsEveryPage(t *testing.T) {
 func TestListVPCsReturnsNoPartialList(t *testing.T) {
 	c, _ := pagedServer(t, 3, 2)
 	got, err := listVPCs(context.Background(), c)
-	if err == nil || got != nil {
-		t.Errorf("got %v, err %v; want an error and no list", got, err)
+	var ae *cloudafrica.APIError
+	if !errors.As(err, &ae) || ae.Status != http.StatusInternalServerError || got != nil {
+		t.Errorf("got %v, err %v; want the API's 500 and no list", got, err)
+	}
+}
+
+func TestListVPCsRefusesAResponseWithoutAList(t *testing.T) {
+	for name, tc := range map[string]struct{ contentType, body string }{
+		"not JSON":      {"text/html", "<html></html>"},
+		"no data":       {"application/json", `{}`},
+		"no data, more": {"application/json", `{"nextCursor":"c1"}`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			calls := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				calls++
+				w.Header().Set("Content-Type", tc.contentType)
+				if calls > 1 {
+					_, _ = w.Write([]byte(`{"data":[]}`))
+					return
+				}
+				_, _ = w.Write([]byte(tc.body))
+			}))
+			t.Cleanup(srv.Close)
+			c, err := cloudafrica.New(srv.URL, cloudafrica.StaticToken("cak_x"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := listVPCs(context.Background(), c)
+			if err == nil || got != nil {
+				t.Errorf("got %v, err %v; want an error and no list", got, err)
+			}
+		})
 	}
 }
 
