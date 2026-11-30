@@ -25,9 +25,9 @@ func TestSSHKeyErrorAddsTheServiceAccountHintOnlyToARefusal(t *testing.T) {
 		"missing scope": {&cloudafrica.APIError{
 			Status: 403, Type: base + "insufficient-scope", Detail: "api detail", RequestID: "req-1",
 		}, true},
-		"feature off":   {&cloudafrica.APIError{Status: 403, Type: base + "feature-not-enabled"}, false},
-		"server error":  {&cloudafrica.APIError{Status: 500}, false},
-		"transport":     {errors.New("connection refused"), false},
+		"feature off":  {&cloudafrica.APIError{Status: 403, Type: base + "feature-not-enabled"}, false},
+		"server error": {&cloudafrica.APIError{Status: 500}, false},
+		"transport":    {errors.New("connection refused"), false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			var diags diag.Diagnostics
