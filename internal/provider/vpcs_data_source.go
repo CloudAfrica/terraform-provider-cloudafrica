@@ -3,7 +3,7 @@ package provider
 import (
 	"context"
 
-	"github.com/CloudAfrica/terraform-provider-cloudafrica/internal/client"
+	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 )
@@ -16,7 +16,7 @@ var (
 func NewVPCsDataSource() datasource.DataSource { return &vpcsDataSource{} }
 
 type vpcsDataSource struct {
-	client *client.Client
+	client *cloudafrica.Client
 }
 
 type vpcsModel struct {
@@ -45,18 +45,14 @@ func (d *vpcsDataSource) Configure(_ context.Context, req datasource.ConfigureRe
 }
 
 func (d *vpcsDataSource) Read(ctx context.Context, _ datasource.ReadRequest, resp *datasource.ReadResponse) {
-	page, err := listVPCs(ctx, d.client)
+	vpcs, err := listVPCs(ctx, d.client)
 	if err != nil {
 		addAPIError(&resp.Diagnostics, "Listing VPCs", err)
 		return
 	}
-	if page.NextCursor != nil && *page.NextCursor != "" {
-		resp.Diagnostics.AddWarning("The list of VPCs may be incomplete",
-			"The API reported more VPCs than it returned in one response. Some VPCs may be missing from this list.")
-	}
 
 	state := vpcsModel{VPCs: []vpcModel{}}
-	for _, v := range derefSlice(page.Data) {
+	for _, v := range vpcs {
 		var m vpcModel
 		m.setFromAPI(&v)
 		state.VPCs = append(state.VPCs, m)

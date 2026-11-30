@@ -52,7 +52,7 @@ jobs:
           git diff --compact-summary --exit-code || \
             (echo; echo "Unexpected difference in directories after code generation. Run 'make generate' command and commit."; exit 1)
 
-  # Unit tests (no TF_ACC): the client package and anything else that needs no Terraform CLI.
+  # Unit tests (no TF_ACC): everything that needs no Terraform CLI.
   unit:
     name: Unit Tests
     needs: build

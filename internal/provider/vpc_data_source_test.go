@@ -122,3 +122,27 @@ data "cloudafrica_vpcs" "all" {
 		}},
 	})
 }
+
+func TestAccVPCDataSources_readPastTheFirstPage(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	env.fake.SetMaxPageSize(1)
+	env.createVPCOutOfBand(t, "tfacc-first", "")
+	second := env.createVPCOutOfBand(t, "tfacc-second", "")
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		Steps: []resource.TestStep{{
+			Config: env.config(`
+data "cloudafrica_vpc" "second" {
+  name = "tfacc-second"
+}
+
+data "cloudafrica_vpcs" "all" {}
+`),
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr("data.cloudafrica_vpc.second", "id", second),
+				resource.TestCheckResourceAttr("data.cloudafrica_vpcs.all", "vpcs.#", "2"),
+			),
+		}},
+	})
+}

@@ -7,7 +7,7 @@ import (
 	"context"
 	"os"
 
-	"github.com/CloudAfrica/terraform-provider-cloudafrica/internal/client"
+	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
@@ -19,6 +19,8 @@ import (
 const (
 	envToken    = "CLOUDAFRICA_TOKEN"
 	envEndpoint = "CLOUDAFRICA_ENDPOINT"
+
+	defaultEndpoint = "https://api.cloudafrica.net"
 )
 
 var _ provider.Provider = &CloudAfricaProvider{}
@@ -48,7 +50,8 @@ func (p *CloudAfricaProvider) Schema(ctx context.Context, req provider.SchemaReq
 		Attributes: map[string]schema.Attribute{
 			"endpoint": schema.StringAttribute{
 				MarkdownDescription: "Base URL of the CloudAfrica API, without `/v1`. " +
-					"May also be set with the `" + envEndpoint + "` environment variable.",
+					"May also be set with the `" + envEndpoint + "` environment variable. " +
+					"Defaults to `" + defaultEndpoint + "`.",
 				Optional: true,
 			},
 			"token": schema.StringAttribute{
@@ -70,12 +73,12 @@ func (p *CloudAfricaProvider) Configure(ctx context.Context, req provider.Config
 
 	endpoint := configOrEnv(data.Endpoint, envEndpoint)
 	token := configOrEnv(data.Token, envToken)
+	if endpoint == "" {
+		endpoint = defaultEndpoint
+	}
 	if data.Endpoint.IsUnknown() {
 		resp.Diagnostics.AddAttributeError(path.Root("endpoint"), "Unknown CloudAfrica API endpoint",
 			"The endpoint must be known when the provider is configured; it cannot depend on a value computed during apply.")
-	} else if endpoint == "" {
-		resp.Diagnostics.AddAttributeError(path.Root("endpoint"), "Missing CloudAfrica API endpoint",
-			"Set endpoint in the provider block or the "+envEndpoint+" environment variable.")
 	}
 	if data.Token.IsUnknown() {
 		resp.Diagnostics.AddAttributeError(path.Root("token"), "Unknown CloudAfrica API token",
@@ -88,7 +91,8 @@ func (p *CloudAfricaProvider) Configure(ctx context.Context, req provider.Config
 		return
 	}
 
-	c, err := client.New(endpoint, token, client.WithVersion(p.version))
+	c, err := cloudafrica.New(endpoint, cloudafrica.StaticToken(token),
+		cloudafrica.WithUserAgent("terraform-provider-cloudafrica/"+p.version))
 	if err != nil {
 		resp.Diagnostics.AddError("Invalid CloudAfrica provider configuration", err.Error())
 		return

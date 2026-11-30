@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/CloudAfrica/terraform-provider-cloudafrica/internal/client"
+	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework-validators/datasourcevalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -21,7 +21,7 @@ var (
 func NewVPCDataSource() datasource.DataSource { return &vpcDataSource{} }
 
 type vpcDataSource struct {
-	client *client.Client
+	client *cloudafrica.Client
 }
 
 func (d *vpcDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -98,7 +98,7 @@ func (d *vpcDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 		return
 	}
 
-	var dto *client.PublicVpcDto
+	var dto *cloudafrica.PublicVpcDto
 	if !cfg.ID.IsNull() {
 		got, err := getVPC(ctx, d.client, cfg.ID.ValueString())
 		if err != nil {
@@ -107,26 +107,22 @@ func (d *vpcDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 		}
 		dto = got
 	} else {
-		page, err := listVPCs(ctx, d.client)
+		vpcs, err := listVPCs(ctx, d.client)
 		if err != nil {
 			addAPIError(&resp.Diagnostics, "Listing VPCs", err)
 			return
 		}
 		name := cfg.Name.ValueString()
-		var matches []client.PublicVpcDto
-		for _, v := range derefSlice(page.Data) {
+		var matches []cloudafrica.PublicVpcDto
+		for _, v := range vpcs {
 			if v.Name != nil && *v.Name == name {
 				matches = append(matches, v)
 			}
 		}
 		switch len(matches) {
 		case 0:
-			summary := fmt.Sprintf("No VPC named %q", name)
-			detail := "No VPC with exactly this name exists in your account."
-			if page.NextCursor != nil && *page.NextCursor != "" {
-				detail += " The list of VPCs returned by the API may be incomplete, so look the VPC up by `id` instead."
-			}
-			resp.Diagnostics.AddAttributeError(path.Root("name"), summary, detail)
+			resp.Diagnostics.AddAttributeError(path.Root("name"), fmt.Sprintf("No VPC named %q", name),
+				"No VPC with exactly this name exists in your account.")
 			return
 		case 1:
 			dto = &matches[0]
@@ -140,11 +136,4 @@ func (d *vpcDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 	var state vpcModel
 	state.setFromAPI(dto)
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
-}
-
-func derefSlice[T any](s *[]T) []T {
-	if s == nil {
-		return nil
-	}
-	return *s
 }

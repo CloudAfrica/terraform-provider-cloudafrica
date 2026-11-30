@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/CloudAfrica/terraform-provider-cloudafrica/internal/client"
+	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -23,7 +23,7 @@ type vpcModel struct {
 	CreatedAt    types.String `tfsdk:"created_at"`
 }
 
-func (m *vpcModel) setFromAPI(dto *client.PublicVpcDto) {
+func (m *vpcModel) setFromAPI(dto *cloudafrica.PublicVpcDto) {
 	m.ID = optionalString(dto.Id)
 	m.Name = optionalString(dto.Name)
 	m.Description = optionalString(dto.Description)
@@ -57,12 +57,12 @@ func splitDNSServers(s *string) []attr.Value {
 	return out
 }
 
-func getVPC(ctx context.Context, c *client.Client, id string) (*client.PublicVpcDto, error) {
-	r, err := c.API.PublicVpcsResourceGetWithResponse(ctx, id)
+func getVPC(ctx context.Context, c *cloudafrica.Client, id string) (*cloudafrica.PublicVpcDto, error) {
+	r, err := c.API.GetVpcWithResponse(ctx, id)
 	if err != nil {
 		return nil, err
 	}
-	if err := client.CheckResponse(r.HTTPResponse, r.Body); err != nil {
+	if err := cloudafrica.CheckResponse(r.HTTPResponse, r.Body); err != nil {
 		return nil, err
 	}
 	if r.JSON200 == nil {
@@ -71,29 +71,31 @@ func getVPC(ctx context.Context, c *client.Client, id string) (*client.PublicVpc
 	return r.JSON200, nil
 }
 
-func listVPCs(ctx context.Context, c *client.Client) (*client.CursorPagePublicVpcDto, error) {
-	r, err := c.API.PublicVpcsResourceListWithResponse(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if err := client.CheckResponse(r.HTTPResponse, r.Body); err != nil {
-		return nil, err
-	}
-	if r.JSON200 == nil {
-		return nil, errors.New("the API returned no VPC list in its response")
-	}
-	return r.JSON200, nil
+func listVPCs(ctx context.Context, c *cloudafrica.Client) ([]cloudafrica.PublicVpcDto, error) {
+	return allPages(func(cursor *string, limit int) (*[]cloudafrica.PublicVpcDto, *string, error) {
+		r, err := c.API.ListVpcsWithResponse(ctx, &cloudafrica.ListVpcsParams{Cursor: cursor, Limit: &limit})
+		if err != nil {
+			return nil, nil, err
+		}
+		if err := cloudafrica.CheckResponse(r.HTTPResponse, r.Body); err != nil {
+			return nil, nil, err
+		}
+		if r.JSON200 == nil {
+			return nil, nil, errors.New("the API returned no VPC list in its response")
+		}
+		return r.JSON200.Data, r.JSON200.NextCursor, nil
+	})
 }
 
 // clientFromProviderData extracts the configured client, or reports why it is
 // missing. A nil value is normal before the provider is configured.
-func clientFromProviderData(data any, diags *diag.Diagnostics) *client.Client {
+func clientFromProviderData(data any, diags *diag.Diagnostics) *cloudafrica.Client {
 	if data == nil {
 		return nil
 	}
-	c, ok := data.(*client.Client)
+	c, ok := data.(*cloudafrica.Client)
 	if !ok {
-		diags.AddError("Unexpected provider data type", "Expected *client.Client; this is a bug in the provider.")
+		diags.AddError("Unexpected provider data type", "Expected *cloudafrica.Client; this is a bug in the provider.")
 	}
 	return c
 }
