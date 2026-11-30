@@ -5,6 +5,7 @@ package provider
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -47,20 +48,36 @@ func TestListDatacentersRefusesABadResponse(t *testing.T) {
 		"more pages":   {200, "application/json", `{"data":[{"slug":"jb1"}],"nextCursor":"c1"}`},
 	} {
 		t.Run(name, func(t *testing.T) {
-			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-				w.Header().Set("Content-Type", tc.contentType)
-				w.WriteHeader(tc.status)
-				_, _ = w.Write([]byte(tc.body))
-			}))
-			t.Cleanup(srv.Close)
-			c, err := cloudafrica.New(srv.URL, cloudafrica.StaticToken("cak_x"))
-			if err != nil {
-				t.Fatal(err)
-			}
-			got, err := listDatacenters(context.Background(), c)
+			got, err := listDatacenters(context.Background(), clientAnswering(t, tc.status, tc.contentType, tc.body))
 			if err == nil || got != nil {
 				t.Errorf("got %v, err %v; want an error and no list", got, err)
 			}
 		})
 	}
+}
+
+func TestListDatacentersReturnsTheAPIsRefusal(t *testing.T) {
+	c := clientAnswering(t, http.StatusForbidden, "application/problem+json",
+		`{"type":"https://api.cloudafrica.net/errors/insufficient-scope","status":403}`)
+	got, err := listDatacenters(context.Background(), c)
+	var ae *cloudafrica.APIError
+	if !errors.As(err, &ae) || ae.Status != http.StatusForbidden || ae.Slug() != "insufficient-scope" || got != nil {
+		t.Errorf("got %v, err %v; want the API's insufficient-scope refusal and no list", got, err)
+	}
+}
+
+// clientAnswering is a client for a server that gives every request this answer.
+func clientAnswering(t *testing.T, status int, contentType, body string) *cloudafrica.Client {
+	t.Helper()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", contentType)
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(body))
+	}))
+	t.Cleanup(srv.Close)
+	c, err := cloudafrica.New(srv.URL, cloudafrica.StaticToken("cak_x"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return c
 }
