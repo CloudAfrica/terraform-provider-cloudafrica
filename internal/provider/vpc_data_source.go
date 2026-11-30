@@ -21,7 +21,7 @@ var (
 func NewVPCDataSource() datasource.DataSource { return &vpcDataSource{} }
 
 type vpcDataSource struct {
-	client *cloudafrica.Client
+	client *providerData
 }
 
 func (d *vpcDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -88,7 +88,7 @@ func (d *vpcDataSource) ConfigValidators(context.Context) []datasource.ConfigVal
 }
 
 func (d *vpcDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
-	d.client = clientFromProviderData(req.ProviderData, &resp.Diagnostics)
+	d.client = dataFromProvider(req.ProviderData, &resp.Diagnostics)
 }
 
 func (d *vpcDataSource) Read(ctx context.Context, req datasource.ReadRequest, resp *datasource.ReadResponse) {
@@ -100,16 +100,16 @@ func (d *vpcDataSource) Read(ctx context.Context, req datasource.ReadRequest, re
 
 	var dto *cloudafrica.PublicVpcDto
 	if !cfg.ID.IsNull() {
-		got, err := getVPC(ctx, d.client, cfg.ID.ValueString())
+		got, err := getVPC(ctx, d.client.Client, cfg.ID.ValueString())
 		if err != nil {
-			addAPIError(&resp.Diagnostics, "Reading VPC", err)
+			d.client.addAPIError(&resp.Diagnostics, "Reading VPC", err)
 			return
 		}
 		dto = got
 	} else {
-		vpcs, err := listVPCs(ctx, d.client)
+		vpcs, err := listVPCs(ctx, d.client.Client)
 		if err != nil {
-			addAPIError(&resp.Diagnostics, "Listing VPCs", err)
+			d.client.addAPIError(&resp.Diagnostics, "Listing VPCs", err)
 			return
 		}
 		name := cfg.Name.ValueString()

@@ -12,12 +12,12 @@ import (
 // addAPIError appends a diagnostic for err, which failed while doing action
 // (e.g. "Creating VPC"). It branches on the problem type slug, never on the
 // title or detail, which are prose the API may reword.
-func addAPIError(diags *diag.Diagnostics, action string, err error) {
-	summary, detail := describeAPIError(err)
+func (d *providerData) addAPIError(diags *diag.Diagnostics, action string, err error) {
+	summary, detail := describeAPIError(err, d.elevated)
 	diags.AddError(action+": "+summary, detail)
 }
 
-func describeAPIError(err error) (summary, detail string) {
+func describeAPIError(err error, elevated bool) (summary, detail string) {
 	var oe *cloudafrica.OperationError
 	if errors.As(err, &oe) {
 		msg := oe.Message
@@ -38,6 +38,20 @@ func describeAPIError(err error) (summary, detail string) {
 	case "feature-not-enabled":
 		return "the public API is not enabled for this account", withRequest(ae,
 			"Contact CloudAfrica support to enable API access. "+ae.Detail)
+	case "not-paired":
+		// The API's detail names routes and not the fix. `ca auth elevate` pairs
+		// the token and endpoint found in its own environment.
+		sameCaller := "with `" + envToken + "` exported as this provider's token (and `" + envEndpoint +
+			"` if `endpoint` is not the default)"
+		remedy := "To pair, " + sameCaller + ", run `" + envElevation + "=$(ca auth elevate)`, confirm in the " +
+			"portal, run `export " + envElevation + "` and re-run Terraform. " +
+			"Or use a service-account token (which cannot delete a VPC)."
+		if elevated {
+			remedy = "The secret is not paired with this token; the elevation window may have ended. To pair it " +
+				"again, " + sameCaller + " and `" + envElevation + "` exported as this same secret, run " +
+				"`ca auth elevate >/dev/null`, confirm in the portal and re-run Terraform."
+		}
+		return "this action needs a paired token", withRequest(ae, remedy)
 	case "limit-reached":
 		d := ae.Detail
 		if ae.Limit > 0 {

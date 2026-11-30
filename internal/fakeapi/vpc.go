@@ -139,6 +139,9 @@ func (s *Server) deleteVPC(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if !s.paired(w, r) {
+		return
+	}
 	if _, ok := s.vpcs.byID[id]; !ok {
 		vpcNotFound(w, id)
 		return

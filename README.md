@@ -36,7 +36,7 @@ Then commit the changes to `go.mod` and `go.sum`.
 
 ## Using the Provider
 
-Set an API `token` in the provider block, or through the `CLOUDAFRICA_TOKEN` environment variable. The API `endpoint` (`CLOUDAFRICA_ENDPOINT`, without `/v1`) defaults to `https://api.cloudafrica.net`. See [docs](docs/index.md) and [examples](examples).
+Set an API `token` in the provider block, or through the `CLOUDAFRICA_TOKEN` environment variable. The API `endpoint` (`CLOUDAFRICA_ENDPOINT`, without `/v1`) defaults to `https://api.cloudafrica.net`. A personal token needs a paired secret in `elevation` (`CLOUDAFRICA_ELEVATION`) for protected actions such as deleting a VPC. Get it from `ca auth elevate`, run with `CLOUDAFRICA_TOKEN` set to the provider's token, and `CLOUDAFRICA_ENDPOINT` set to its endpoint if that is not the default. See [docs](docs/index.md) and [examples](examples).
 
 ## Developing the Provider
 

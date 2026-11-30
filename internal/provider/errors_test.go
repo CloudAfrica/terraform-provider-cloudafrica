@@ -16,6 +16,7 @@ func TestDescribeAPIError(t *testing.T) {
 	cases := []struct {
 		name          string
 		err           error
+		elevated      bool
 		summary       string
 		detailContain []string
 	}{
@@ -84,6 +85,27 @@ func TestDescribeAPIError(t *testing.T) {
 			detailContain: []string{"temporal:default/wf-1/run-1", "VM_CREATE_FAILED: no capacity"},
 		},
 		{
+			name: "not paired without a secret",
+			err: &cloudafrica.APIError{Type: typeBase + "not-paired", Status: 403, Title: "Client not paired",
+				Detail: "POST /v1/elevation-requests", RequestID: "req-2"},
+			summary: "this action needs a paired token",
+			detailContain: []string{"To pair, with `CLOUDAFRICA_TOKEN` exported as this provider's token (and " +
+				"`CLOUDAFRICA_ENDPOINT` if `endpoint` is not the default), run " +
+				"`CLOUDAFRICA_ELEVATION=$(ca auth elevate)`, confirm in the portal, run " +
+				"`export CLOUDAFRICA_ELEVATION` and re-run Terraform. " +
+				"Or use a service-account token (which cannot delete a VPC).", "Request ID: req-2"},
+		},
+		{
+			name:     "not paired with a secret",
+			err:      &cloudafrica.APIError{Type: typeBase + "not-paired", Status: 403, Title: "Client not paired"},
+			elevated: true,
+			summary:  "this action needs a paired token",
+			detailContain: []string{"The secret is not paired with this token; the elevation window may have ended. " +
+				"To pair it again, with `CLOUDAFRICA_TOKEN` exported as this provider's token (and " +
+				"`CLOUDAFRICA_ENDPOINT` if `endpoint` is not the default) and `CLOUDAFRICA_ELEVATION` exported as " +
+				"this same secret, run `ca auth elevate >/dev/null`, confirm in the portal and re-run Terraform."},
+		},
+		{
 			name:          "transport error",
 			err:           context.DeadlineExceeded,
 			summary:       "request failed",
@@ -92,7 +114,7 @@ func TestDescribeAPIError(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			summary, detail := describeAPIError(tc.err)
+			summary, detail := describeAPIError(tc.err, tc.elevated)
 			if summary != tc.summary {
 				t.Errorf("summary = %q, want %q", summary, tc.summary)
 			}
@@ -108,7 +130,7 @@ func TestDescribeAPIError(t *testing.T) {
 func TestAddAPIErrorWrapped(t *testing.T) {
 	var diags diag.Diagnostics
 	err := errors.Join(errors.New("ctx"), &cloudafrica.APIError{Type: typeBase + "feature-not-enabled", Status: 403})
-	addAPIError(&diags, "Creating VPC", err)
+	(&providerData{}).addAPIError(&diags, "Creating VPC", err)
 	if got := diags.Errors()[0].Summary(); got != "Creating VPC: the public API is not enabled for this account" {
 		t.Errorf("summary = %q", got)
 	}

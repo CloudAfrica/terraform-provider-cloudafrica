@@ -19,6 +19,8 @@ type Server struct {
 	mux *http.ServeMux
 
 	vpcs vpcStore
+	// pairing, when set, is the only elevation secret protected routes accept.
+	pairing string
 }
 
 func New() *Server {
@@ -34,6 +36,24 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mux.ServeHTTP(w, r)
+}
+
+// RequirePairing makes protected actions answer not-paired unless the request
+// carries secret.
+func (s *Server) RequirePairing(secret string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.pairing = secret
+}
+
+// paired reports whether r may do a protected action, and answers it if not.
+// The caller holds s.mu.
+func (s *Server) paired(w http.ResponseWriter, r *http.Request) bool {
+	if s.pairing == "" || r.Header.Get("X-CloudAfrica-Elevation") == s.pairing {
+		return true
+	}
+	problem(w, http.StatusForbidden, "not-paired", "Client not paired", r.Method+" "+r.URL.Path)
+	return false
 }
 
 func problem(w http.ResponseWriter, status int, slug, title, detail string) {
