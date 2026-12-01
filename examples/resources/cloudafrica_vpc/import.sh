@@ -1,1 +1,1 @@
-terraform import cloudafrica_vpc.example vpc-123
+terraform import cloudafrica_vpc.example vpc_4ieopygwn6

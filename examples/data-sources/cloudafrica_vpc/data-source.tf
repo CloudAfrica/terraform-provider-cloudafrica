@@ -5,5 +5,5 @@ data "cloudafrica_vpc" "by_name" {
 
 # ...or by id.
 data "cloudafrica_vpc" "by_id" {
-  id = "vpc-123"
+  id = "vpc_4ieopygwn6"
 }

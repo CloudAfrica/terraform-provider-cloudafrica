@@ -5,5 +5,5 @@ data "cloudafrica_ssh_key" "by_name" {
 
 # ...or by id.
 data "cloudafrica_ssh_key" "by_id" {
-  id = "key-123"
+  id = "sshk_4ieopygwn6"
 }

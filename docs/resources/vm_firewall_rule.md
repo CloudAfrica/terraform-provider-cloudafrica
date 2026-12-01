@@ -60,5 +60,5 @@ Import is supported using the following syntax:
 The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
 
 ```shell
-terraform import cloudafrica_vm_firewall_rule.https vm-123/rule-456
+terraform import cloudafrica_vm_firewall_rule.https vm_4ieopygwn6/fw_7h2kd9mpqa
 ```
