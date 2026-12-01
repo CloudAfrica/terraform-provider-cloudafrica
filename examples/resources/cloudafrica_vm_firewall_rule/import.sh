@@ -1,1 +1,1 @@
-terraform import cloudafrica_vm_firewall_rule.https vm-123/rule-456
+terraform import cloudafrica_vm_firewall_rule.https vm_4ieopygwn6/fw_7h2kd9mpqa

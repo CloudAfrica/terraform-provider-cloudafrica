@@ -1,1 +1,1 @@
-terraform import cloudafrica_vm.example vm-123
+terraform import cloudafrica_vm.example vm_4ieopygwn6
