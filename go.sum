@@ -1,7 +1,7 @@
 dario.cat/mergo v1.0.0 h1:AGCNq9Evsj31mOgNPcLyXc+4PNABt905YmuqPYYpBWk=
 dario.cat/mergo v1.0.0/go.mod h1:uNxQE+84aUszobStD9th8a29P2fMDhsBdgRYvZOxGmk=
-github.com/CloudAfrica/cloudafrica-go v0.6.0 h1:/CWo10VsM49xeqt1/cnizydMJRZBmsSdQTU7XkUqTZE=
-github.com/CloudAfrica/cloudafrica-go v0.6.0/go.mod h1:ZP7Db5k5ugWJIPdnXH2cn3oQOWrGtmmXJ6rqMHiYigA=
+github.com/CloudAfrica/cloudafrica-go v0.7.0 h1:2egQrOSg0uiPZSDYvz0viJL0v14L8KxwtNHGmIJXVu0=
+github.com/CloudAfrica/cloudafrica-go v0.7.0/go.mod h1:ZP7Db5k5ugWJIPdnXH2cn3oQOWrGtmmXJ6rqMHiYigA=
 github.com/Microsoft/go-winio v0.6.2 h1:F2VQgta7ecxGYO8k3ZZz3RS8fVIXVxONVUPlNERoyfY=
 github.com/Microsoft/go-winio v0.6.2/go.mod h1:yd8OoFMLzJbo9gZq8j5qaps8bJ9aShtEA8Ipt1oGCvU=
 github.com/ProtonMail/go-crypto v1.4.1 h1:9RfcZHqEQUvP8RzecWEUafnZVtEvrBVL9BiF67IQOfM=
