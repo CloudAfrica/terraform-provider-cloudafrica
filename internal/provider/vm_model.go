@@ -233,13 +233,12 @@ func awaitVM(ctx context.Context, c *cloudafrica.Client, id string, vm *cloudafr
 		case <-time.After(publicIPWait.interval):
 		}
 		next, err := getVM(ctx, c, id)
-		if ctx.Err() != nil {
-			return vm, nil
-		}
-		if err != nil {
+		if err != nil && ctx.Err() == nil {
 			return vm, err
 		}
-		vm = next
+		if err == nil {
+			vm = next
+		}
 	}
 	return vm, nil
 }
