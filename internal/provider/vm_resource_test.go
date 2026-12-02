@@ -653,6 +653,48 @@ func TestAccVM_publicIPReleasedLateIsWaitedFor(t *testing.T) {
 	))
 }
 
+func TestAccVM_publicIPNeverReportedStillApplies(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	old := publicIPWait
+	publicIPWait = retryPolicy{interval: 5 * time.Millisecond, window: 50 * time.Millisecond}
+	t.Cleanup(func() { publicIPWait = old })
+	env.fake.LagPublicIPs(1000)
+	with := newTestVM().with(func(v *testVM) { v.attributes = "  public_ip = true\n" })
+	resource.Test(t, vmCase(env,
+		resource.TestStep{
+			Config: with.config(env),
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(vmAddr, "public_ip", "true"),
+				resource.TestCheckNoResourceAttr(vmAddr, "public_ip_address"),
+			),
+			// The next refresh still does not see the address.
+			ExpectNonEmptyPlan: true,
+		},
+	))
+}
+
+func TestAccVM_publicIPNeverClearedStillApplies(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	old := publicIPWait
+	publicIPWait = retryPolicy{interval: 5 * time.Millisecond, window: 50 * time.Millisecond}
+	t.Cleanup(func() { publicIPWait = old })
+	env.fake.LagPublicIPRelease(1000)
+	vm := newTestVM()
+	with := vm.with(func(v *testVM) { v.attributes = "  public_ip = true\n" })
+	without := vm.with(func(v *testVM) { v.attributes = "  public_ip = false\n" })
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: with.config(env)},
+		resource.TestStep{
+			Config: without.config(env),
+			Check:  resource.TestCheckResourceAttr(vmAddr, "public_ip", "false"),
+			// The next refresh still sees the released address.
+			ExpectNonEmptyPlan: true,
+		},
+	))
+}
+
 func TestAccVM_severalPublicIPsAreNotReleased(t *testing.T) {
 	env := newAccEnv(t)
 	env.requireFake(t)

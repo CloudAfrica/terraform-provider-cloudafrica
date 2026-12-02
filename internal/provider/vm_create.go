@@ -145,7 +145,9 @@ func (r *vmResource) Create(ctx context.Context, req resource.CreateRequest, res
 		disks, err = listVMDisks(after, r.client.Client, created)
 	}
 	if err == nil && plan.PublicIP.ValueBool() {
-		vm, err = awaitPublicIP(ctx, r.client.Client, created, vm)
+		var waitErr error
+		vm, waitErr = awaitPublicIP(after, r.client.Client, created, vm)
+		warnPublicIPWait(&resp.Diagnostics, created, waitErr)
 	}
 	if err != nil {
 		resp.Diagnostics.AddWarning("VM created, but it could not be read back",

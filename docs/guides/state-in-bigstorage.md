@@ -9,7 +9,7 @@ description: |-
 
 Terraform and OpenTofu keep a state file that records what they manage. You can keep that file in a BigStorage bucket with the standard `s3` backend, so your team and your CI pipeline share one copy.
 
-~> **BigStorage does not lock state.** Two runs at the same time can overwrite each other's state. Run one `apply` at a time: in CI, put every job that writes state in one concurrency group. Do not set `use_lockfile`: the run will look locked when it is not.
+~> **BigStorage does not lock state.** Two runs at the same time can overwrite each other's state. Run one `apply` at a time: in CI, put every job that writes state in one concurrency group. Do not set `use_lockfile`: it relies on a conditional write that BigStorage does not enforce, so it gives no protection.
 
 ## Set up the bucket
 
@@ -19,12 +19,13 @@ Terraform and OpenTofu keep a state file that records what they manage. You can 
    ca buckets create --display-name tfstate --versioning enabled
    ```
 
-2. Create an access key that can reach only that bucket, and read its secret:
+2. Create an access key that can reach only that bucket, and note its secret:
 
    ```shell
    ca bucket-keys create --name tfstate --access-type full --bucket-resource-id BUCKET_ID
-   ca bucket-keys reveal-secret KEY_ID
    ```
+
+   The output has an `ACCESS KEY` and a `SECRET KEY` column. Those are the two values you export below. If you lose the secret, `ca bucket-keys reveal-secret KEY_ID` shows it again.
 
 `BUCKET_ID` is the id `ca buckets get NAME -q` prints. The backend needs the bucket's name, which `ca buckets list` shows.
 

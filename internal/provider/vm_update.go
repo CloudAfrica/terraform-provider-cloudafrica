@@ -68,10 +68,14 @@ func (r *vmResource) Update(ctx context.Context, req resource.UpdateRequest, res
 		disks, err = listVMDisks(ctx, r.client.Client, u.id)
 	}
 	if err == nil && u.plan.PublicIP.ValueBool() {
-		vm, err = awaitPublicIP(ctx, r.client.Client, u.id, vm)
+		var waitErr error
+		vm, waitErr = awaitPublicIP(ctx, r.client.Client, u.id, vm)
+		warnPublicIPWait(&resp.Diagnostics, u.id, waitErr)
 	}
 	if err == nil && !u.plan.PublicIP.IsNull() && !u.plan.PublicIP.IsUnknown() && !u.plan.PublicIP.ValueBool() {
-		vm, err = awaitNoPublicIP(ctx, r.client.Client, u.id, vm)
+		var waitErr error
+		vm, waitErr = awaitNoPublicIP(ctx, r.client.Client, u.id, vm)
+		warnPublicIPWait(&resp.Diagnostics, u.id, waitErr)
 	}
 	observed := u.cur
 	if err != nil {
@@ -80,8 +84,11 @@ func (r *vmResource) Update(ctx context.Context, req resource.UpdateRequest, res
 		observed = vmModel{}
 	} else {
 		observed.observe(vm, disks)
-		if u.plan.PublicIP.ValueBool() {
+		switch {
+		case u.plan.PublicIP.ValueBool():
 			warnNoPublicIP(&resp.Diagnostics, u.id, vm)
+		case !u.plan.PublicIP.IsNull() && !u.plan.PublicIP.IsUnknown():
+			warnPublicIPNotReleased(&resp.Diagnostics, u.id, vm)
 		}
 	}
 	u.plan.fillUnknowns(observed)
