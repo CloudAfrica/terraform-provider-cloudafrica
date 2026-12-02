@@ -67,6 +67,12 @@ func (r *vmResource) Update(ctx context.Context, req resource.UpdateRequest, res
 	if err == nil {
 		disks, err = listVMDisks(ctx, r.client.Client, u.id)
 	}
+	if err == nil && u.plan.PublicIP.ValueBool() {
+		vm, err = awaitPublicIP(ctx, r.client.Client, u.id, vm)
+	}
+	if err == nil && !u.plan.PublicIP.IsNull() && !u.plan.PublicIP.IsUnknown() && !u.plan.PublicIP.ValueBool() {
+		vm, err = awaitNoPublicIP(ctx, r.client.Client, u.id, vm)
+	}
 	observed := u.cur
 	if err != nil {
 		resp.Diagnostics.AddWarning("VM changed, but it could not be read back",
@@ -74,6 +80,9 @@ func (r *vmResource) Update(ctx context.Context, req resource.UpdateRequest, res
 		observed = vmModel{}
 	} else {
 		observed.observe(vm, disks)
+		if u.plan.PublicIP.ValueBool() {
+			warnNoPublicIP(&resp.Diagnostics, u.id, vm)
+		}
 	}
 	u.plan.fillUnknowns(observed)
 	resp.Diagnostics.Append(resp.State.Set(ctx, u.plan)...)

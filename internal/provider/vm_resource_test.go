@@ -40,7 +40,7 @@ type testVM struct {
 // newTestVM takes the ids a real endpoint needs from the environment.
 func newTestVM() testVM {
 	return testVM{
-		name: randomName(), vcpu: 2, ram: 4096, boot: 20,
+		name: randomName(), vcpu: 2, ram: 4096, boot: 50,
 		image: cmp.Or(os.Getenv("CLOUDAFRICA_TEST_OS_IMAGE_ID"), "img-1"),
 		dc:    cmp.Or(os.Getenv("CLOUDAFRICA_TEST_DATACENTER"), "jb1"),
 		vpc:   cmp.Or(os.Getenv("CLOUDAFRICA_TEST_VPC_ID"), "vpc-1"),
@@ -152,7 +152,7 @@ func TestAccVM_createUpdateInPlaceAndImport(t *testing.T) {
 	vm := newTestVM().with(func(v *testVM) { v.extra = []int{10} })
 	grown := vm.with(func(v *testVM) {
 		v.name = randomName()
-		v.boot = 30
+		v.boot = 60
 		v.extra = []int{15, 40}
 	})
 	sameID := statecheck.CompareValue(compare.ValuesSame())
@@ -164,7 +164,7 @@ func TestAccVM_createUpdateInPlaceAndImport(t *testing.T) {
 				resource.TestCheckResourceAttr(vmAddr, "name", vm.name),
 				resource.TestCheckResourceAttr(vmAddr, "vcpu", "2"),
 				resource.TestCheckResourceAttr(vmAddr, "ram_mib", "4096"),
-				resource.TestCheckResourceAttr(vmAddr, "boot_disk_gib", "20"),
+				resource.TestCheckResourceAttr(vmAddr, "boot_disk_gib", "50"),
 				resource.TestCheckResourceAttr(vmAddr, "extra_disks.#", "1"),
 				resource.TestCheckResourceAttr(vmAddr, "extra_disks.0.size_gib", "10"),
 				resource.TestCheckResourceAttr(vmAddr, "public_ip", "false"),
@@ -185,7 +185,7 @@ func TestAccVM_createUpdateInPlaceAndImport(t *testing.T) {
 			Check: resource.ComposeAggregateTestCheckFunc(
 				resource.TestCheckResourceAttr(vmAddr, "name", grown.name),
 				resource.TestCheckResourceAttr(vmAddr, "slug", strings.ToLower(grown.name)),
-				resource.TestCheckResourceAttr(vmAddr, "boot_disk_gib", "30"),
+				resource.TestCheckResourceAttr(vmAddr, "boot_disk_gib", "60"),
 				resource.TestCheckResourceAttr(vmAddr, "extra_disks.0.size_gib", "15"),
 				resource.TestCheckResourceAttr(vmAddr, "extra_disks.1.size_gib", "40"),
 			),
@@ -208,13 +208,13 @@ func TestAccVM_diskOnlyChangeDoesNotRestart(t *testing.T) {
 	resource.Test(t, vmCase(env,
 		resource.TestStep{Config: vm.config(env)},
 		resource.TestStep{
-			Config: vm.with(func(v *testVM) { v.boot = 25 }).config(env),
+			Config: vm.with(func(v *testVM) { v.boot = 55 }).config(env),
 			Check: resource.ComposeAggregateTestCheckFunc(
 				wantWrites(env, "POST", "/actions/resize", 1),
 				wantWrites(env, "POST", "/actions/apply-pending-restart", 0),
 				wantWrites(env, "POST", "/actions/rename", 0),
 				onVM(env, func(got fakeapi.VM) error {
-					if got.Disks[0].SizeGib != 25 {
+					if got.Disks[0].SizeGib != 55 {
 						return fmt.Errorf("boot disk = %d", got.Disks[0].SizeGib)
 					}
 					return nil
@@ -366,7 +366,7 @@ func TestAccVM_failedResizeKeepsTheOldSizes(t *testing.T) {
 
 func TestAccVM_planRefusals(t *testing.T) {
 	env := newAccEnv(t)
-	vm := newTestVM().with(func(v *testVM) { v.boot, v.extra = 30, []int{20, 20} })
+	vm := newTestVM().with(func(v *testVM) { v.boot, v.extra = 60, []int{20, 20} })
 	refuse := func(want string, change func(*testVM)) resource.TestStep {
 		return resource.TestStep{
 			Config:      vm.with(change).config(env),
@@ -384,7 +384,7 @@ func TestAccVM_planRefusals(t *testing.T) {
 		resource.TestStep{Config: vm.config(env)},
 		refuse(`vcpu\s+must\s+be\s+even`, func(v *testVM) { v.vcpu = 3 }),
 		refuse(`multiple\s+of\s+2048`, func(v *testVM) { v.ram = 5000 }),
-		refuse(`cannot\s+shrink`, func(v *testVM) { v.boot = 20 }),
+		refuse(`cannot\s+shrink`, func(v *testVM) { v.boot = 50 }),
 		refuse(`cannot\s+shrink`, func(v *testVM) { v.extra = []int{20, 10} }),
 		refuse(`cannot\s+be\s+removed`, func(v *testVM) { v.extra = []int{20} }),
 		refuse(`cannot\s+be\s+removed`, func(v *testVM) { v.extra = nil }),
@@ -612,6 +612,43 @@ func TestAccVM_publicIP(t *testing.T) {
 		resource.TestStep{
 			Config: vm.with(func(v *testVM) { v.name = randomName() }).config(env),
 			Check:  hasAddress,
+		},
+	))
+}
+
+func TestAccVM_publicIPReportedLateIsWaitedFor(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	old := publicIPWait
+	publicIPWait = retryPolicy{interval: 10 * time.Millisecond, window: time.Minute}
+	t.Cleanup(func() { publicIPWait = old })
+	env.fake.LagPublicIPs(2)
+	vm := newTestVM()
+	with := vm.with(func(v *testVM) { v.attributes = "  public_ip = true\n" })
+	without := vm.with(func(v *testVM) { v.attributes = "  public_ip = false\n" })
+	hasAddress := resource.TestCheckResourceAttrSet(vmAddr, "public_ip_address")
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: with.config(env), Check: hasAddress},
+		resource.TestStep{Config: without.config(env)},
+		resource.TestStep{Config: with.config(env), Check: hasAddress},
+	))
+}
+
+func TestAccVM_publicIPReleasedLateIsWaitedFor(t *testing.T) {
+	env := newAccEnv(t)
+	env.requireFake(t)
+	old := publicIPWait
+	publicIPWait = retryPolicy{interval: 10 * time.Millisecond, window: time.Minute}
+	t.Cleanup(func() { publicIPWait = old })
+	env.fake.LagPublicIPRelease(2)
+	vm := newTestVM()
+	with := vm.with(func(v *testVM) { v.attributes = "  public_ip = true\n" })
+	without := vm.with(func(v *testVM) { v.attributes = "  public_ip = false\n" })
+	resource.Test(t, vmCase(env,
+		resource.TestStep{Config: with.config(env)},
+		resource.TestStep{
+			Config: without.config(env),
+			Check:  resource.TestCheckNoResourceAttr(vmAddr, "public_ip_address"),
 		},
 	))
 }
@@ -1230,7 +1267,7 @@ func TestAccVM_unconfirmedDiskResizeDoesNotRestart(t *testing.T) {
 	env := newAccEnv(t)
 	env.requireFake(t)
 	vm := newTestVM().with(func(v *testVM) { v.attributes = "  timeouts = { update = \"3s\" }\n" })
-	bigger := vm.with(func(v *testVM) { v.boot = 25 })
+	bigger := vm.with(func(v *testVM) { v.boot = 55 })
 	resource.Test(t, vmCase(env,
 		resource.TestStep{Config: vm.config(env)},
 		resource.TestStep{

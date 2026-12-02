@@ -32,7 +32,7 @@ resource "cloudafrica_vm" "example" {
   name          = "web-1"
   vcpu          = 2
   ram_mib       = 4096
-  boot_disk_gib = 40
+  boot_disk_gib = 50
   extra_disks = [
     { size_gib = 100 },
   ]

@@ -144,10 +144,16 @@ func (r *vmResource) Create(ctx context.Context, req resource.CreateRequest, res
 	if err == nil {
 		disks, err = listVMDisks(after, r.client.Client, created)
 	}
+	if err == nil && plan.PublicIP.ValueBool() {
+		vm, err = awaitPublicIP(ctx, r.client.Client, created, vm)
+	}
 	if err != nil {
 		resp.Diagnostics.AddWarning("VM created, but it could not be read back",
 			"The next plan reads VM "+created+" again. "+err.Error())
 		return
+	}
+	if plan.PublicIP.ValueBool() {
+		warnNoPublicIP(&resp.Diagnostics, created, vm)
 	}
 	observed := plan
 	observed.observe(vm, disks)
