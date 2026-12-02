@@ -13,6 +13,7 @@ import (
 	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -199,6 +200,74 @@ func getVM(ctx context.Context, c *cloudafrica.Client, id string) (*cloudafrica.
 		return nil, errors.New("the API returned no VM in its response")
 	}
 	return r.JSON200, nil
+}
+
+// publicIPWait covers the time the platform takes to report a public IP, or to
+// stop reporting one, after the operation that assigned or released it has
+// finished.
+var publicIPWait = retryPolicy{interval: 5 * time.Second, window: 3 * time.Minute}
+
+// awaitPublicIP reads VM id again until it reports a public IP, the wait ends
+// or ctx is done, and returns the last VM it read. When a read fails it returns
+// the last VM it read with the error.
+func awaitPublicIP(ctx context.Context, c *cloudafrica.Client, id string,
+	vm *cloudafrica.PublicVmDto) (*cloudafrica.PublicVmDto, error) {
+	return awaitVM(ctx, c, id, vm, func(vm *cloudafrica.PublicVmDto) bool { return deref(vm.PublicIp) != "" })
+}
+
+// awaitNoPublicIP reads VM id again until it reports no public IP, the wait
+// ends or ctx is done, and returns the last VM it read. When a read fails it
+// returns the last VM it read with the error.
+func awaitNoPublicIP(ctx context.Context, c *cloudafrica.Client, id string,
+	vm *cloudafrica.PublicVmDto) (*cloudafrica.PublicVmDto, error) {
+	return awaitVM(ctx, c, id, vm, func(vm *cloudafrica.PublicVmDto) bool { return deref(vm.PublicIp) == "" })
+}
+
+func awaitVM(ctx context.Context, c *cloudafrica.Client, id string, vm *cloudafrica.PublicVmDto,
+	done func(*cloudafrica.PublicVmDto) bool) (*cloudafrica.PublicVmDto, error) {
+	deadline := time.Now().Add(publicIPWait.window)
+	for !done(vm) && time.Now().Before(deadline) {
+		select {
+		case <-ctx.Done():
+			return vm, nil
+		case <-time.After(publicIPWait.interval):
+		}
+		next, err := getVM(ctx, c, id)
+		if err != nil && ctx.Err() == nil {
+			return vm, err
+		}
+		if err == nil {
+			vm = next
+		}
+	}
+	return vm, nil
+}
+
+// warnPublicIPWait warns when a read failed while waiting for the public IP.
+func warnPublicIPWait(diags *diag.Diagnostics, id string, err error) {
+	if err != nil {
+		diags.AddWarning("Waiting for the VM's public IP failed",
+			"VM "+id+" was read again to see its public IP, and a read failed. The next refresh reads it. "+
+				err.Error())
+	}
+}
+
+// warnPublicIPNotReleased warns when vm, whose public IP was released, still reports one.
+func warnPublicIPNotReleased(diags *diag.Diagnostics, id string, vm *cloudafrica.PublicVmDto) {
+	if deref(vm.PublicIp) != "" {
+		diags.AddWarning("The VM still reports a public IP",
+			"The public IP of VM "+id+" was released, but the API still reports "+deref(vm.PublicIp)+". "+
+				"The next refresh reads it again.")
+	}
+}
+
+// warnNoPublicIP warns when vm, which should have a public IP, reports none.
+func warnNoPublicIP(diags *diag.Diagnostics, id string, vm *cloudafrica.PublicVmDto) {
+	if deref(vm.PublicIp) == "" {
+		diags.AddWarning("The VM's public IP is not reported yet",
+			"VM "+id+" was given a public IP, but the API does not report its address yet. "+
+				"The next refresh reads it.")
+	}
 }
 
 func listVMDisks(ctx context.Context, c *cloudafrica.Client, id string) ([]cloudafrica.PublicVmDiskDto, error) {

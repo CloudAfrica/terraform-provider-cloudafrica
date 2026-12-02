@@ -67,6 +67,16 @@ func (r *vmResource) Update(ctx context.Context, req resource.UpdateRequest, res
 	if err == nil {
 		disks, err = listVMDisks(ctx, r.client.Client, u.id)
 	}
+	if err == nil && u.plan.PublicIP.ValueBool() {
+		var waitErr error
+		vm, waitErr = awaitPublicIP(ctx, r.client.Client, u.id, vm)
+		warnPublicIPWait(&resp.Diagnostics, u.id, waitErr)
+	}
+	if err == nil && !u.plan.PublicIP.IsNull() && !u.plan.PublicIP.IsUnknown() && !u.plan.PublicIP.ValueBool() {
+		var waitErr error
+		vm, waitErr = awaitNoPublicIP(ctx, r.client.Client, u.id, vm)
+		warnPublicIPWait(&resp.Diagnostics, u.id, waitErr)
+	}
 	observed := u.cur
 	if err != nil {
 		resp.Diagnostics.AddWarning("VM changed, but it could not be read back",
@@ -74,6 +84,13 @@ func (r *vmResource) Update(ctx context.Context, req resource.UpdateRequest, res
 		observed = vmModel{}
 	} else {
 		observed.observe(vm, disks)
+		switch {
+		case u.plan.PublicIP.ValueBool():
+			warnNoPublicIP(&resp.Diagnostics, u.id, vm)
+		case !u.plan.PublicIP.IsNull() && !u.plan.PublicIP.IsUnknown():
+			warnPublicIPNotReleased(&resp.Diagnostics, u.id, vm)
+			observed.PublicIPAddress = types.StringNull()
+		}
 	}
 	u.plan.fillUnknowns(observed)
 	resp.Diagnostics.Append(resp.State.Set(ctx, u.plan)...)

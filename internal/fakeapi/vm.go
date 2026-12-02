@@ -13,6 +13,9 @@ import (
 	"time"
 )
 
+// MinBootDiskGib is the smallest boot disk the API accepts on create, its default minimum.
+const MinBootDiskGib = 50
+
 // Disk is one disk of a fake VM.
 type Disk struct {
 	ID       string `json:"id"`
@@ -49,6 +52,11 @@ type VM struct {
 	lease bool
 	// lagging is how many more DELETEs answer 409 although the VM is stopped.
 	lagging int
+	// hiddenIPReads is how many more reads leave out the VM's public IP.
+	hiddenIPReads int
+	// staleIPReads is how many more reads still report staleIP, a released address.
+	staleIPReads int
+	staleIP      string
 }
 
 type vmStore struct {
@@ -60,6 +68,10 @@ type vmStore struct {
 	// writes is every write request received, as "METHOD /path".
 	writes     []string
 	collisions int
+	// ipLag is how many reads of a VM leave out a public IP just assigned to it.
+	ipLag int
+	// releaseLag is how many reads of a VM still report a public IP just released from it.
+	releaseLag int
 	// ghostDetach scripts the next detach to answer 404; true removes the address.
 	ghostDetach *bool
 }
@@ -166,6 +178,11 @@ func (s *Server) createVM(w http.ResponseWriter, r *http.Request) {
 		problem(w, http.StatusUnprocessableEntity, "validation-failed", "Unprocessable Entity", "Invalid create body.")
 		return
 	}
+	if body.BootDiskGib < MinBootDiskGib {
+		problem(w, http.StatusBadRequest, "validation-failed", "Bad Request",
+			fmt.Sprintf("Validation failed: The boot disk must be at least %d GiB.", MinBootDiskGib))
+		return
+	}
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -191,6 +208,7 @@ func (s *Server) createVM(w http.ResponseWriter, r *http.Request) {
 	}
 	if body.PublicIP {
 		vm.PublicIPs = []PublicIP{s.newPublicIP(true)}
+		vm.hiddenIPReads = s.vms.ipLag
 	}
 	// The VM is not readable until the operation records it.
 	made := &target{Type: "vm", ID: vm.ID}
@@ -233,7 +251,12 @@ func (s *Server) getVM(w http.ResponseWriter, r *http.Request) {
 		"vpcId":      vm.VPCID,
 		"createdAt":  s.vms.created,
 	}
-	if len(vm.PublicIPs) > 0 {
+	if vm.staleIPReads > 0 {
+		vm.staleIPReads--
+		body["publicIp"] = vm.staleIP
+	} else if vm.hiddenIPReads > 0 {
+		vm.hiddenIPReads--
+	} else if len(vm.PublicIPs) > 0 {
 		body["publicIp"] = vm.PublicIPs[0].Address
 	}
 	if vm.PlacementGroupID != "" {
@@ -382,7 +405,10 @@ func (s *Server) listPublicIPs(w http.ResponseWriter, r *http.Request) {
 func (s *Server) attachPublicIP(w http.ResponseWriter, r *http.Request, vm *VM) {
 	ip := s.newPublicIP(len(vm.PublicIPs) == 0)
 	s.startVMOperation(w, vm, OpPublicIPAttach, &target{Type: "public-ip", ID: ip.ID},
-		func() { vm.PublicIPs = append(vm.PublicIPs, ip) })
+		func() {
+			vm.PublicIPs = append(vm.PublicIPs, ip)
+			vm.hiddenIPReads = s.vms.ipLag
+		})
 }
 
 func (s *Server) detachPublicIP(w http.ResponseWriter, r *http.Request, vm *VM) {
@@ -402,7 +428,14 @@ func (s *Server) detachPublicIP(w http.ResponseWriter, r *http.Request, vm *VM) 
 		problem(w, http.StatusNotFound, "not-found", "Not Found", "No such public IP on this virtual machine.")
 		return
 	}
-	s.startVMOperation(w, vm, OpPublicIPDetach, nil, func() { vm.PublicIPs = slices.DeleteFunc(vm.PublicIPs, has) })
+	s.startVMOperation(w, vm, OpPublicIPDetach, nil, func() {
+		for _, ip := range vm.PublicIPs {
+			if has(ip) {
+				vm.staleIP, vm.staleIPReads = ip.Address, s.vms.releaseLag
+			}
+		}
+		vm.PublicIPs = slices.DeleteFunc(vm.PublicIPs, has)
+	})
 }
 
 func (s *Server) addMember(w http.ResponseWriter, r *http.Request, vm *VM) {
@@ -477,6 +510,23 @@ func (s *Server) ChangeVM(id string, change func(*VM)) {
 // LagPowerState makes the next n DELETEs of id answer 409 although it is stopped.
 func (s *Server) LagPowerState(id string, n int) {
 	s.ChangeVM(id, func(vm *VM) { vm.lagging = n })
+}
+
+// LagPublicIPs makes each public IP assigned from now on missing from the next
+// n reads of its VM, as the platform reports it only a while after assigning it.
+func (s *Server) LagPublicIPs(n int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.vms.ipLag = n
+}
+
+// LagPublicIPRelease makes each public IP released from now on show in the
+// next n reads of its VM, as the platform stops reporting it only a while after
+// releasing it.
+func (s *Server) LagPublicIPRelease(n int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.vms.releaseLag = n
 }
 
 // RemoveVM deletes id out of band.
