@@ -1,3 +1,9 @@
+## 0.1.1 (December 2, 2026)
+
+NOTES:
+
+* Releases are signed, so the Terraform Registry can verify them. v0.1.0 was not signed.
+
 ## 0.1.0 (December 2, 2026)
 
 FEATURES:

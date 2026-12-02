@@ -49,9 +49,18 @@ checksum:
       name_template: '{{ .ProjectName }}_{{ .Version }}_manifest.json'
   name_template: '{{ .ProjectName }}_{{ .Version }}_SHA256SUMS'
   algorithm: sha256
-# Releases are unsigned. The Terraform Registry needs a signature on SHA256SUMS,
-# so before publishing there add `signs` here, and the GPG key import and
-# GPG_FINGERPRINT in release.yml.
+# The Terraform Registry needs a detached signature on SHA256SUMS. release.yml
+# imports the key and sets GPG_FINGERPRINT.
+signs:
+  - artifacts: checksum
+    args:
+      - "--batch"
+      - "--local-user"
+      - "{{ .Env.GPG_FINGERPRINT }}"
+      - "--output"
+      - "${signature}"
+      - "--detach-sign"
+      - "${artifact}"
 release:
   # An rc tag publishes as a pre-release.
   prerelease: auto
