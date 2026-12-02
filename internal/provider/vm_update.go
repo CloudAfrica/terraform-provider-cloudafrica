@@ -89,6 +89,7 @@ func (r *vmResource) Update(ctx context.Context, req resource.UpdateRequest, res
 			warnNoPublicIP(&resp.Diagnostics, u.id, vm)
 		case !u.plan.PublicIP.IsNull() && !u.plan.PublicIP.IsUnknown():
 			warnPublicIPNotReleased(&resp.Diagnostics, u.id, vm)
+			observed.PublicIPAddress = types.StringNull()
 		}
 	}
 	u.plan.fillUnknowns(observed)

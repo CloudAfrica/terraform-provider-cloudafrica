@@ -9,7 +9,7 @@ description: |-
 
 Terraform and OpenTofu keep a state file that records what they manage. You can keep that file in a BigStorage bucket with the standard `s3` backend, so your team and your CI pipeline share one copy.
 
-~> **BigStorage does not lock state.** Two runs at the same time can overwrite each other's state. Run one `apply` at a time: in CI, put every job that writes state in one concurrency group. Do not set `use_lockfile`: it relies on a conditional write that BigStorage does not enforce, so it gives no protection.
+~> **BigStorage does not lock state.** Two runs at the same time can overwrite each other's state. Run one `apply` at a time: in CI, put every job that writes state in one concurrency group. Do not set `use_lockfile`: on a bucket with versioning on, BigStorage ignores the conditional write that it relies on, so it gives no protection.
 
 ## Set up the bucket
 

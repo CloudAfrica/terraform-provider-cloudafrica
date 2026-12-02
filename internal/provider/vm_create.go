@@ -145,8 +145,11 @@ func (r *vmResource) Create(ctx context.Context, req resource.CreateRequest, res
 		disks, err = listVMDisks(after, r.client.Client, created)
 	}
 	if err == nil && plan.PublicIP.ValueBool() {
+		// The wait has its own budget: `after` is spent on the reads before it.
+		waitCtx, cancelWait := context.WithTimeout(context.WithoutCancel(ctx), publicIPWait.window+finalReadTimeout)
+		defer cancelWait()
 		var waitErr error
-		vm, waitErr = awaitPublicIP(after, r.client.Client, created, vm)
+		vm, waitErr = awaitPublicIP(waitCtx, r.client.Client, created, vm)
 		warnPublicIPWait(&resp.Diagnostics, created, waitErr)
 	}
 	if err != nil {

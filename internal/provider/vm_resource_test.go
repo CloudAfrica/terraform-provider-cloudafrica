@@ -688,7 +688,10 @@ func TestAccVM_publicIPNeverClearedStillApplies(t *testing.T) {
 		resource.TestStep{Config: with.config(env)},
 		resource.TestStep{
 			Config: without.config(env),
-			Check:  resource.TestCheckResourceAttr(vmAddr, "public_ip", "false"),
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(vmAddr, "public_ip", "false"),
+				resource.TestCheckNoResourceAttr(vmAddr, "public_ip_address"),
+			),
 			// The next refresh still sees the released address.
 			ExpectNonEmptyPlan: true,
 		},
