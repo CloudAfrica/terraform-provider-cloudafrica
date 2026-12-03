@@ -155,6 +155,8 @@ func (r *vmResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp 
 				Computed:    true,
 				Validators: []validator.Map{
 					mapvalidator.SizeAtMost(maxTags),
+					// The API refuses a null value, and the validators below skip one.
+					mapvalidator.NoNullValues(),
 					mapvalidator.KeysAre(stringvalidator.RegexMatches(tagKey,
 						"must be 1 to 63 characters of a-z, 0-9, \".\", \"_\" and \"-\", starting and ending with a "+
 							"letter or digit")),

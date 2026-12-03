@@ -324,14 +324,14 @@ func tagsOrEmpty(tags map[string]string) map[string]string {
 // The API counts a value's length in UTF-16 units, as Java's String.length does.
 func validateTags(tags map[string]string) error {
 	if len(tags) > 50 {
-		return fmt.Errorf("Validation failed: a VM has at most 50 tags, the request has %d.", len(tags))
+		return fmt.Errorf("a VM has at most 50 tags, the request has %d", len(tags))
 	}
 	for k, v := range tags {
 		switch {
 		case !tagKey.MatchString(k):
-			return fmt.Errorf("Validation failed: the tag key %q is not valid.", k)
+			return fmt.Errorf("the tag key %q is not valid", k)
 		case len(utf16.Encode([]rune(v))) > 255 || controlChars.MatchString(v):
-			return fmt.Errorf("Validation failed: the value of tag %q is not valid.", k)
+			return fmt.Errorf("the value of tag %q is not valid", k)
 		}
 	}
 	return nil

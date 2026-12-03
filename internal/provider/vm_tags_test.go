@@ -194,6 +194,12 @@ func TestAccVM_tagsPlanRefusals(t *testing.T) {
 		refuse(`control\s+characters`, map[string]string{"env": "a\tb"}),
 		refuse(`control\s+characters`, map[string]string{"env": "a\u0085b"}),
 		refuse(`at\s+most\s+50`, many),
+		// The API refuses a null value; the other validators skip one.
+		resource.TestStep{
+			Config:      vm.with(func(v *testVM) { v.attributes += "  tags = {\n    env = null\n  }\n" }).config(env),
+			PlanOnly:    true,
+			ExpectError: regexp.MustCompile(`contains\s+a\s+null\s+value`),
+		},
 	))
 }
 
