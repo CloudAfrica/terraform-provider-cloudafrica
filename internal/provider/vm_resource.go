@@ -14,11 +14,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-validators/boolvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/mapvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/mapplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -31,6 +33,16 @@ const (
 	vmCreateTimeout = 60 * time.Minute
 	vmUpdateTimeout = 10 * time.Minute
 	vmDeleteTimeout = 10 * time.Minute
+
+	// The tag limits of the API, which refuses a request with any tag outside them.
+	maxTags     = 50
+	maxTagValue = 255
+)
+
+var (
+	tagKey = regexp.MustCompile(`^[a-z0-9]([a-z0-9._-]{0,61}[a-z0-9])?$`)
+	// \p{Cc} is every control character of Unicode, C1 included.
+	noControlCharacters = regexp.MustCompile(`^[^\p{Cc}]*$`)
 )
 
 var (
@@ -131,6 +143,27 @@ func (r *vmResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp 
 			"vpc_id": schema.StringAttribute{
 				MarkdownDescription: "VPC to attach the VM to." + rebuild,
 				Required:            true,
+			},
+			"tags": schema.MapAttribute{
+				MarkdownDescription: "Tags on the VM: labels of key and value, for example `env = \"prod\"`. A key is " +
+					"1 to 63 characters of `a-z`, `0-9`, `.`, `_` and `-`, and starts and ends with a letter or " +
+					"digit. A value is up to 255 characters with no control characters, and may be empty. A VM has " +
+					"at most 50 tags. The map replaces all the tags of the VM, including any set in the portal or " +
+					"with the `ca` CLI. Left out, the tags are not changed. Use `tags = {}` to remove them all.",
+				ElementType: types.StringType,
+				Optional:    true,
+				Computed:    true,
+				Validators: []validator.Map{
+					mapvalidator.SizeAtMost(maxTags),
+					mapvalidator.KeysAre(stringvalidator.RegexMatches(tagKey,
+						"must be 1 to 63 characters of a-z, 0-9, \".\", \"_\" and \"-\", starting and ending with a "+
+							"letter or digit")),
+					mapvalidator.ValueStringsAre(
+						stringvalidator.UTF8LengthAtMost(maxTagValue),
+						stringvalidator.RegexMatches(noControlCharacters, "must not contain control characters"),
+					),
+				},
+				PlanModifiers: []planmodifier.Map{mapplanmodifier.UseStateForUnknown()},
 			},
 			"accept_terms": schema.BoolAttribute{
 				MarkdownDescription: "Must be `true`: you accept the CloudAfrica terms of service for this VM.",

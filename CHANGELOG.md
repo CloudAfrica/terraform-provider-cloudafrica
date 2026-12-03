@@ -1,3 +1,9 @@
+## 0.2.0 (Unreleased)
+
+FEATURES:
+
+* `cloudafrica_vm`: new `tags` attribute, a map of labels on the VM. It can be set when the VM is created and changed afterwards without rebuilding it.
+
 ## 0.1.1 (December 2, 2026)
 
 NOTES:

@@ -20,6 +20,7 @@ func planModel(status string) vmModel {
 		ID: types.StringValue("vm-1"), Status: types.StringValue(status),
 		VCPU: types.Int64Value(2), AcceptTerms: types.BoolValue(true),
 		ExtraDisks: types.ListNull(extraDiskType), SSHKeyIDs: types.SetNull(types.StringType),
+		Tags: types.MapNull(types.StringType),
 		Timeouts: timeouts.Value{Object: types.ObjectNull(map[string]attr.Type{
 			"create": types.StringType, "update": types.StringType, "delete": types.StringType,
 		})},
