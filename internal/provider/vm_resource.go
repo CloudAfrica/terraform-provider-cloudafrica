@@ -147,7 +147,7 @@ func (r *vmResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp 
 			"tags": schema.MapAttribute{
 				MarkdownDescription: "Tags on the VM: labels of key and value, for example `env = \"prod\"`. A key is " +
 					"1 to 63 characters of `a-z`, `0-9`, `.`, `_` and `-`, and starts and ends with a letter or " +
-					"digit. A value is up to 255 characters with no control characters, and may be empty. A VM has " +
+					"digit. A value is up to 255 UTF-16 code units (an emoji counts as 2) with no control characters, and may be empty. A VM has " +
 					"at most 50 tags. The map replaces all the tags of the VM, including any set in the portal or " +
 					"with the `ca` CLI. Left out, the tags are not changed. Use `tags = {}` to remove them all.",
 				ElementType: types.StringType,
@@ -159,7 +159,7 @@ func (r *vmResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp 
 						"must be 1 to 63 characters of a-z, 0-9, \".\", \"_\" and \"-\", starting and ending with a "+
 							"letter or digit")),
 					mapvalidator.ValueStringsAre(
-						stringvalidator.UTF8LengthAtMost(maxTagValue),
+						utf16LengthAtMost(maxTagValue),
 						stringvalidator.RegexMatches(noControlCharacters, "must not contain control characters"),
 					),
 				},

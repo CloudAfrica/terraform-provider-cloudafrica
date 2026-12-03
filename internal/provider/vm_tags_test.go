@@ -28,7 +28,7 @@ func withTags(vm testVM, tags map[string]string) testVM {
 }
 
 // hclString quotes s for HCL, which has no \x escape: a control or non-ASCII
-// character is written as \uXXXX.
+// character is written as \uXXXX, or \UXXXXXXXX above U+FFFF.
 func hclString(s string) string {
 	var b strings.Builder
 	b.WriteByte('"')
@@ -41,6 +41,8 @@ func hclString(s string) string {
 			// Doubled, so that "${" and "%{" stay text.
 			b.WriteRune(r)
 			b.WriteRune(r)
+		case r > 0xFFFF:
+			fmt.Fprintf(&b, `\U%08X`, r)
 		case r < 0x20 || r >= 0x7f:
 			fmt.Fprintf(&b, `\u%04X`, r)
 		default:
@@ -185,6 +187,8 @@ func TestAccVM_tagsPlanRefusals(t *testing.T) {
 		refuse(`must\s+be\s+1\s+to\s+63`, map[string]string{"": "prod"}),
 		refuse(`must\s+be\s+1\s+to\s+63`, map[string]string{"a" + strings.Repeat("b", 63): "prod"}),
 		refuse(`at\s+most\s+255`, map[string]string{"env": strings.Repeat("v", 256)}),
+		// 128 emoji are 128 characters but 256 UTF-16 code units, which the API counts.
+		refuse(`at\s+most\s+255`, map[string]string{"env": strings.Repeat("\U0001F600", 128)}),
 		// NUL, a tab and U+0085, which only the Unicode control class names.
 		refuse(`control\s+characters`, map[string]string{"env": "a\u0000b"}),
 		refuse(`control\s+characters`, map[string]string{"env": "a\tb"}),
@@ -201,10 +205,12 @@ func TestAccVM_tagsAtTheLimits(t *testing.T) {
 	edge := map[string]string{
 		"a":                                 "",
 		"a" + strings.Repeat("b", 61) + "c": strings.Repeat("v", 255),
-		// 255 characters, 510 bytes: the limit counts characters.
+		// 255 UTF-16 code units in 510 bytes: the limit is not in bytes.
 		"a.b_c-d": strings.Repeat("é", 255),
+		// 255 code units: 127 emoji of two and one of one.
+		"emoji": strings.Repeat("\U0001F600", 127) + "a",
 	}
-	for i := range 47 {
+	for i := range 46 {
 		edge[fmt.Sprintf("k%d", i)] = "v"
 	}
 	resource.Test(t, vmCase(env,
