@@ -30,6 +30,7 @@ type vmModel struct {
 	OSImageID        types.String   `tfsdk:"os_image_id"`
 	Datacenter       types.String   `tfsdk:"datacenter"`
 	VPCID            types.String   `tfsdk:"vpc_id"`
+	Tags             types.Map      `tfsdk:"tags"`
 	AcceptTerms      types.Bool     `tfsdk:"accept_terms"`
 	Slug             types.String   `tfsdk:"slug"`
 	Status           types.String   `tfsdk:"status"`
@@ -129,6 +130,9 @@ func (m *vmModel) observe(vm *cloudafrica.PublicVmDto, disks []cloudafrica.Publi
 	if deref(vm.VpcId) != "" {
 		m.VPCID = optionalString(vm.VpcId)
 	}
+	if vm.Tags != nil {
+		m.Tags = tagsValue(*vm.Tags)
+	}
 	m.CreatedAt = types.StringNull()
 	if vm.CreatedAt != nil {
 		m.CreatedAt = types.StringValue(vm.CreatedAt.UTC().Format(time.RFC3339))
@@ -180,12 +184,40 @@ func (m *vmModel) fillUnknowns(from vmModel) {
 	str(&m.PrivateIP, from.PrivateIP)
 	str(&m.PublicIPAddress, from.PublicIPAddress)
 	str(&m.CreatedAt, from.CreatedAt)
+	if m.Tags.IsUnknown() {
+		m.Tags = from.Tags
+		// A zero map, from the empty model, has no element type to send.
+		if m.Tags.IsUnknown() || m.Tags.ElementType(context.Background()) == nil {
+			m.Tags = types.MapNull(types.StringType)
+		}
+	}
 	if m.PublicIP.IsUnknown() {
 		m.PublicIP = from.PublicIP
 		if m.PublicIP.IsUnknown() {
 			m.PublicIP = types.BoolNull()
 		}
 	}
+}
+
+// tagsValue is the Terraform value of the tags the API reports. No tags is an
+// empty map, as the API reports it, not null.
+func tagsValue(tags map[string]string) types.Map {
+	elements := make(map[string]attr.Value, len(tags))
+	for k, v := range tags {
+		elements[k] = types.StringValue(v)
+	}
+	return types.MapValueMust(types.StringType, elements)
+}
+
+// tagsMap is the planned tags as the API takes them. ok is false while the map
+// is null or unknown, when the configuration leaves the tags as they are.
+func tagsMap(ctx context.Context, tags types.Map) (m map[string]string, ok bool, diags diag.Diagnostics) {
+	if tags.IsNull() || tags.IsUnknown() {
+		return nil, false, nil
+	}
+	m = make(map[string]string, len(tags.Elements()))
+	diags = tags.ElementsAs(ctx, &m, false)
+	return m, !diags.HasError(), diags
 }
 
 func getVM(ctx context.Context, c *cloudafrica.Client, id string) (*cloudafrica.PublicVmDto, error) {

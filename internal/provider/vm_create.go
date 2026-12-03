@@ -51,6 +51,11 @@ func (r *vmResource) Create(ctx context.Context, req resource.CreateRequest, res
 		resp.Diagnostics.Append(plan.SSHKeyIDs.ElementsAs(ctx, &keys, false)...)
 		body.SshKeyIds = &keys
 	}
+	tags, set, diags := tagsMap(ctx, plan.Tags)
+	resp.Diagnostics.Append(diags...)
+	if set {
+		body.Tags = &tags
+	}
 	if resp.Diagnostics.HasError() {
 		return
 	}

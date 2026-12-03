@@ -7,10 +7,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
 	"time"
+	"unicode/utf16"
 )
 
 // MinBootDiskGib is the smallest boot disk the API accepts on create, its default minimum.
@@ -44,6 +46,8 @@ type VM struct {
 	VPCID            string
 	ClusterID        string
 	SSHKeyIDs        []string
+	// Tags is what the API reports and PUT /v1/vms/{id}/tags replaces.
+	Tags map[string]string
 	// StagesResizes keeps a CPU or memory change pending until a restart.
 	StagesResizes bool
 
@@ -93,6 +97,7 @@ func (s *Server) registerVMRoutes() {
 	s.mux.HandleFunc("POST /v1/vms/{id}/actions/add-disk", s.vmWrite(s.addDisk))
 	s.mux.HandleFunc("POST /v1/vms/{id}/actions/force-stop", s.vmWrite(s.forceStopVM))
 	s.mux.HandleFunc("POST /v1/vms/{id}/actions/apply-pending-restart", s.vmWrite(s.restartVM))
+	s.mux.HandleFunc("PUT /v1/vms/{id}/tags", s.setTags)
 	s.mux.HandleFunc("GET /v1/vms/{id}/disks", s.listDisks)
 	s.mux.HandleFunc("GET /v1/vms/{id}/public-ips", s.listPublicIPs)
 	s.mux.HandleFunc("POST /v1/vms/{id}/public-ips", s.vmWrite(s.attachPublicIP))
@@ -171,6 +176,8 @@ func (s *Server) createVM(w http.ResponseWriter, r *http.Request) {
 		SSHKeyIDs        []string `json:"sshKeyIds"`
 		PlacementGroupID string   `json:"placementGroupId"`
 		TermsAccepted    bool     `json:"termsAccepted"`
+		// Tags is nil when the body has none.
+		Tags map[string]string `json:"tags"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Name == "" || body.OSImageID == "" ||
 		body.DatacenterSlug == "" || body.VPCID == "" || body.VCPU < 1 || body.RAMMiB < 1 || body.BootDiskGib < 1 ||
@@ -181,6 +188,11 @@ func (s *Server) createVM(w http.ResponseWriter, r *http.Request) {
 	if body.BootDiskGib < MinBootDiskGib {
 		problem(w, http.StatusBadRequest, "validation-failed", "Bad Request",
 			fmt.Sprintf("Validation failed: The boot disk must be at least %d GiB.", MinBootDiskGib))
+		return
+	}
+
+	if err := validateTags(body.Tags); err != nil {
+		problem(w, http.StatusBadRequest, "validation-failed", "Bad Request", err.Error())
 		return
 	}
 
@@ -202,6 +214,7 @@ func (s *Server) createVM(w http.ResponseWriter, r *http.Request) {
 		VPCID:            body.VPCID,
 		SSHKeyIDs:        body.SSHKeyIDs,
 		PlacementGroupID: body.PlacementGroupID,
+		Tags:             body.Tags,
 	}
 	for i, size := range append([]int{body.BootDiskGib}, body.ExtraDisksGib...) {
 		vm.Disks = append(vm.Disks, Disk{ID: s.newPartID("disk"), Boot: i == 0, Position: i, SizeGib: size})
@@ -250,6 +263,8 @@ func (s *Server) getVM(w http.ResponseWriter, r *http.Request) {
 		"datacenter": "Johannesburg 1",
 		"vpcId":      vm.VPCID,
 		"createdAt":  s.vms.created,
+		// Always present, {} when there are none.
+		"tags": tagsOrEmpty(vm.Tags),
 	}
 	if vm.staleIPReads > 0 {
 		vm.staleIPReads--
@@ -291,6 +306,63 @@ func (s *Server) deleteVM(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.startVMOperation(w, vm, OpVMDelete, nil, func() { delete(s.vms.byID, vm.ID) })
+}
+
+var (
+	tagKey       = regexp.MustCompile(`^[a-z0-9]([a-z0-9._-]{0,61}[a-z0-9])?$`)
+	controlChars = regexp.MustCompile(`\p{Cc}`)
+)
+
+func tagsOrEmpty(tags map[string]string) map[string]string {
+	if tags == nil {
+		return map[string]string{}
+	}
+	return tags
+}
+
+// validateTags refuses what the API refuses: the whole request, naming the key.
+// The API counts a value's length in UTF-16 units, as Java's String.length does.
+func validateTags(tags map[string]string) error {
+	if len(tags) > 50 {
+		return fmt.Errorf("a VM has at most 50 tags, the request has %d", len(tags))
+	}
+	for k, v := range tags {
+		switch {
+		case !tagKey.MatchString(k):
+			return fmt.Errorf("the tag key %q is not valid", k)
+		case len(utf16.Encode([]rune(v))) > 255 || controlChars.MatchString(v):
+			return fmt.Errorf("the value of tag %q is not valid", k)
+		}
+	}
+	return nil
+}
+
+// setTags replaces the tags of a VM. Like the real API it answers at once with
+// the VM and takes no lease.
+func (s *Server) setTags(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Tags map[string]string `json:"tags"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Tags == nil {
+		problem(w, http.StatusBadRequest, "validation-failed", "Bad Request", "tags is required.")
+		return
+	}
+	if err := validateTags(body.Tags); err != nil {
+		problem(w, http.StatusBadRequest, "validation-failed", "Bad Request", err.Error())
+		return
+	}
+	s.mu.Lock()
+	s.vms.writes = append(s.vms.writes, r.Method+" "+r.URL.Path)
+	vm, ok := s.vms.byID[r.PathValue("id")]
+	if ok {
+		vm.Tags = body.Tags
+	}
+	s.mu.Unlock()
+	if !ok {
+		vmNotFound(w, r.PathValue("id"))
+		return
+	}
+	s.getVM(w, r)
 }
 
 func (s *Server) renameVM(w http.ResponseWriter, r *http.Request, vm *VM) {

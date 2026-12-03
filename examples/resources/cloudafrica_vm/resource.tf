@@ -20,6 +20,12 @@ resource "cloudafrica_vm" "example" {
   ssh_key_ids = [data.cloudafrica_ssh_key.admin.id]
   public_ip   = true
 
+  # The map replaces all the tags of the VM. Left out, the tags are not changed.
+  tags = {
+    env  = "production"
+    role = "web"
+  }
+
   accept_terms = true
 
   timeouts = {

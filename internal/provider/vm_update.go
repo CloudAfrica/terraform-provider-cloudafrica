@@ -55,7 +55,7 @@ func (r *vmResource) Update(ctx context.Context, req resource.UpdateRequest, res
 	defer unlock()
 
 	for _, step := range []func(context.Context) bool{
-		u.rename, u.move, u.changePublicIP, u.resize, u.addDisks, u.restart,
+		u.rename, u.setTags, u.move, u.changePublicIP, u.resize, u.addDisks, u.restart,
 	} {
 		if !step(ctx) || resp.Diagnostics.HasError() {
 			return
@@ -125,6 +125,26 @@ func (u *vmUpdate) rename(ctx context.Context) bool {
 		return u.failWrite(action, werr)
 	}
 	u.cur.Name = u.plan.Name
+	u.save(ctx)
+	return true
+}
+
+// setTags replaces the tags of the VM with the planned ones.
+func (u *vmUpdate) setTags(ctx context.Context) bool {
+	const action = "Setting the tags of the VM"
+	tags, set, diags := tagsMap(ctx, u.plan.Tags)
+	u.resp.Diagnostics.Append(diags...)
+	if !set || u.plan.Tags.Equal(u.cur.Tags) {
+		return !u.resp.Diagnostics.HasError()
+	}
+	res, err := u.client.API.SetVmTagsWithResponse(ctx, u.id, cloudafrica.PublicVmTagsRequest{Tags: tags})
+	if err == nil {
+		err = cloudafrica.CheckResponse(res.HTTPResponse, res.Body)
+	}
+	if err != nil {
+		return u.failWrite(action, &writeError{err: err})
+	}
+	u.cur.Tags = u.plan.Tags
 	u.save(ctx)
 	return true
 }
