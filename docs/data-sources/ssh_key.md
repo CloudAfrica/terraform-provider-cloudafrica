@@ -3,12 +3,14 @@
 page_title: "cloudafrica_ssh_key Data Source - cloudafrica"
 subcategory: ""
 description: |-
-  Looks up a single SSH key by id or by name. Only the SSH keys of the token's own user are visible, and the token needs the read:ssh-keys scope. A service-account token cannot read SSH keys: paste key ids instead.
+  Looks up a single SSH key by id or by name.
 ---
 
 # cloudafrica_ssh_key (Data Source)
 
-Looks up a single SSH key by `id` or by `name`. Only the SSH keys of the token's own user are visible, and the token needs the `read:ssh-keys` scope. A service-account token cannot read SSH keys: paste key ids instead.
+Looks up a single SSH key by `id` or by `name`.
+
+Only the SSH keys of the token's own user are visible, and the token needs the `read:ssh-keys` scope. A service-account token cannot read SSH keys: paste key ids instead.
 
 ## Example Usage
 

@@ -10,6 +10,8 @@ description: |-
 
 Looks up a single VPC by `id` or by `name`.
 
+The token needs the `read:network` scope.
+
 ## Example Usage
 
 ```terraform

@@ -69,6 +69,7 @@ func (r *vmResource) Schema(ctx context.Context, _ resource.SchemaRequest, resp 
 		"the VM with a new value, run `terraform taint cloudafrica_vm.<name>`, change the value, and apply."
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "A virtual machine.\n\n" +
+			"Creating, renaming and resizing a VM needs a token with the `write:compute` scope, and reading it needs `read:compute`.\n\n" +
 			"Destroying a VM needs a token with the `protected:compute` scope, paired if it is a personal token. " +
 			"A running VM is force-stopped before it is deleted, which also needs `write:compute`.\n\n" +
 			"Changing `vcpu` or `ram_mib` of a running VM restarts it.\n\n" +

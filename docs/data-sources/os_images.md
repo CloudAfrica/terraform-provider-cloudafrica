@@ -3,20 +3,25 @@
 page_title: "cloudafrica_os_images Data Source - cloudafrica"
 subcategory: ""
 description: |-
-  Lists the operating system images that a new virtual machine can be created from. The token needs the read:compute scope.
+  Lists the operating system images that a new virtual machine can be created from.
 ---
 
 # cloudafrica_os_images (Data Source)
 
-Lists the operating system images that a new virtual machine can be created from. The token needs the `read:compute` scope.
+Lists the operating system images that a new virtual machine can be created from.
+
+The token needs the `read:compute` scope.
 
 ## Example Usage
 
 ```terraform
 data "cloudafrica_os_images" "all" {}
 
-output "image_ids" {
-  value = { for image in data.cloudafrica_os_images.all.os_images : image.name => image.id }
+output "images" {
+  value = {
+    for image in data.cloudafrica_os_images.all.os_images :
+    image.name => { id = image.id, requires_ssh_key = image.requires_ssh_key }
+  }
 }
 ```
 
