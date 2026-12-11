@@ -63,6 +63,13 @@ terraform {
 
 Each release has a `SHA256SUMS` file and its signature, `SHA256SUMS.sig`. Check the archive against them if you want to confirm it.
 
+## Guides
+
+- [Get started](docs/guides/getting-started.md): a VPC, a VM with a public IP and two firewall rules.
+- [How the provider treats a VM](docs/guides/vm-lifecycle.md): power state, what changes in place and what needs a rebuild.
+- [Troubleshooting](docs/guides/troubleshooting.md): what the provider's errors mean.
+- [Store state in BigStorage](docs/guides/state-in-bigstorage.md)
+
 ## Authenticate and token scopes
 
 Create an API token in the customer portal and set it with the `CLOUDAFRICA_TOKEN` environment variable, or with `token` in the provider block. The [provider documentation](docs/index.md) explains how to [pair a personal token](docs/index.md#authenticate) for protected actions, which [token scopes](docs/index.md#token-scopes) each action needs, and what a token can do in an [unattended pipeline](docs/index.md#unattended-use-ci).
