@@ -13,21 +13,23 @@ Terraform and OpenTofu keep a state file that records what they manage. You can 
 
 ## Set up the bucket
 
-1. Create a bucket for state only, with versioning on, so you can go back to an earlier state:
+1. Create a bucket for state only, with versioning on, so you can go back to an earlier state. This needs a token with the `write:s3` scope. The later `ca buckets` and `ca bucket-keys` commands also need `read:s3`:
 
    ```shell
    ca buckets create --display-name tfstate --versioning enabled
    ```
 
-2. Create an access key that can reach only that bucket, and note its secret:
+   The platform names the bucket. `tfstate` is only its display name. The bucket shows in `ca buckets list` once it exists.
+
+2. Create an access key that can reach only that bucket, and note its secret. This is a protected action: it needs the `protected:s3` scope, and a personal token must be paired first (see [protected actions](https://github.com/CloudAfrica/cloudafrica-cli/blob/main/docs/auth.md#protected-actions) in the `ca` documentation). `ca` asks you to confirm, or you can pass `--yes`.
 
    ```shell
    ca bucket-keys create --name tfstate --access-type full --bucket-resource-id BUCKET_ID
    ```
 
-   The output has an `ACCESS KEY` and a `SECRET KEY` column. Those are the two values you export below. If you lose the secret, `ca bucket-keys reveal-secret KEY_ID` shows it again.
+   The output has an `ACCESS KEY` and a `SECRET KEY` column. Those are the two values you export below. If you lose the secret, `ca bucket-keys reveal-secret KEY_ID` shows it again, unless you use a service-account token, which it refuses.
 
-`BUCKET_ID` is the id `ca buckets get NAME -q` prints. The backend needs the bucket's name, which `ca buckets list` shows.
+`BUCKET_ID` is the id that `ca buckets get NAME -q` prints. `NAME` is the bucket's name, not its display name. The backend needs that same name.
 
 ## Configure the backend
 

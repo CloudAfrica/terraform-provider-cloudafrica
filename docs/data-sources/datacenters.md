@@ -3,12 +3,14 @@
 page_title: "cloudafrica_datacenters Data Source - cloudafrica"
 subcategory: ""
 description: |-
-  Lists the datacenters that a new virtual machine can be placed in. The token needs the read:compute scope.
+  Lists the datacenters that a new virtual machine can be placed in.
 ---
 
 # cloudafrica_datacenters (Data Source)
 
-Lists the datacenters that a new virtual machine can be placed in. The token needs the `read:compute` scope.
+Lists the datacenters that a new virtual machine can be placed in.
+
+The token needs the `read:compute` scope.
 
 ## Example Usage
 

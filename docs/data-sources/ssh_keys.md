@@ -3,12 +3,14 @@
 page_title: "cloudafrica_ssh_keys Data Source - cloudafrica"
 subcategory: ""
 description: |-
-  Lists SSH keys. Only the SSH keys of the token's own user are visible, and the token needs the read:ssh-keys scope. A service-account token cannot read SSH keys: paste key ids instead.
+  Lists SSH keys.
 ---
 
 # cloudafrica_ssh_keys (Data Source)
 
-Lists SSH keys. Only the SSH keys of the token's own user are visible, and the token needs the `read:ssh-keys` scope. A service-account token cannot read SSH keys: paste key ids instead.
+Lists SSH keys.
+
+Only the SSH keys of the token's own user are visible, and the token needs the `read:ssh-keys` scope. A service-account token cannot read SSH keys: paste key ids instead.
 
 ## Example Usage
 

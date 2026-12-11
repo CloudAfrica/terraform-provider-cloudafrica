@@ -4,6 +4,10 @@ FEATURES:
 
 * `cloudafrica_vm`: new `tags` attribute, a map of labels on the VM. It can be set when the VM is created and changed afterwards without rebuilding it.
 
+NOTES:
+
+* Documentation: guides to get started, to how the provider treats a VM, and to troubleshooting; the pages name the token scopes they need; the README installs from the OpenTofu registry.
+
 ## 0.1.1 (December 2, 2026)
 
 NOTES:

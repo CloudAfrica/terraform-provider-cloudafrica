@@ -1,0 +1,45 @@
+name: Provider bug
+description: The provider fails, plans a wrong change, or applies something other than what you wrote.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for the provider itself. For your account, a VM or a bill, write to support@cloudafrica.net.
+
+        Remove tokens, elevation secrets and personal data from anything you paste.
+  - type: input
+    id: provider
+    attributes:
+      label: Provider version
+      placeholder: "0.1.1"
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Terraform or OpenTofu version
+      description: The output of `terraform version` or `tofu version`.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration
+      description: The smallest configuration that shows the problem.
+      render: terraform
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error or plan output
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true

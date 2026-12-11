@@ -31,7 +31,7 @@ func (d *sshKeysDataSource) Metadata(_ context.Context, req datasource.MetadataR
 
 func (d *sshKeysDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Lists SSH keys. " + sshKeyLimits,
+		MarkdownDescription: "Lists SSH keys.\n\n" + sshKeyLimits,
 		Attributes: map[string]schema.Attribute{
 			"ssh_keys": schema.ListNestedAttribute{
 				MarkdownDescription: "The SSH keys of the token's own user.",

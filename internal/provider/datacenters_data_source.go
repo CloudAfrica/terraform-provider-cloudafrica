@@ -39,7 +39,7 @@ func (d *datacentersDataSource) Metadata(_ context.Context, req datasource.Metad
 
 func (d *datacentersDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Lists the datacenters that a new virtual machine can be placed in. " +
+		MarkdownDescription: "Lists the datacenters that a new virtual machine can be placed in.\n\n" +
 			"The token needs the `read:compute` scope.",
 		Attributes: map[string]schema.Attribute{
 			"datacenters": schema.ListNestedAttribute{

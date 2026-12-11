@@ -75,7 +75,7 @@ func (d *vpcDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, re
 		Computed: true,
 	}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Looks up a single VPC by `id` or by `name`.",
+		MarkdownDescription: "Looks up a single VPC by `id` or by `name`.\n\nThe token needs the `read:network` scope.",
 		Attributes:          attrs,
 	}
 }

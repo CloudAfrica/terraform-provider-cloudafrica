@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Account, billing or platform problem
+    url: https://support.cloudafrica.net
+    about: For your CloudAfrica account, a VM that misbehaves, or a bill. Email support@cloudafrica.net or use the support portal.
+  - name: Security problem
+    url: https://github.com/CloudAfrica/terraform-provider-cloudafrica/blob/main/SECURITY.md
+    about: Do not open an issue. Email support@cloudafrica.net.
