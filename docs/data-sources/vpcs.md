@@ -10,6 +10,8 @@ description: |-
 
 Lists the VPCs in your account.
 
+The token needs the `read:network` scope.
+
 ## Example Usage
 
 ```terraform

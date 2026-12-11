@@ -2,7 +2,7 @@
 
 Manage CloudAfrica virtual machines, firewall rules and VPCs with Terraform, through the CloudAfrica public API.
 
-> **Status:** `v0.x` releases are private. The provider is not in the Terraform Registry yet, and its schema may change between `v0.x` releases.
+> **Status:** `v0.x`. The schema may change between `v0.x` releases. The provider is in the OpenTofu registry. It is not in the Terraform Registry yet, so Terraform users install it by hand.
 
 ## What you can manage
 
@@ -14,7 +14,7 @@ Manage CloudAfrica virtual machines, firewall rules and VPCs with Terraform, thr
 
 SSH keys are read-only: add them in the customer portal. The provider does not manage VM power state. It starts or stops a VM only to restart it after a CPU or memory change, and to delete it.
 
-Every resource supports `terraform import`. See the [provider documentation](docs/index.md) and [examples](examples).
+Every resource supports `terraform import`. See the [provider documentation](docs/index.md) and the [examples](https://github.com/CloudAfrica/terraform-provider-cloudafrica/tree/main/examples): one for every resource and data source, and a full configuration for the Get started guide.
 
 ## Requirements
 
@@ -23,77 +23,63 @@ Every resource supports `terraform import`. See the [provider documentation](doc
 
 ## Install
 
-Download the archive for your platform from this repository's releases. Unzip it into your local plugin directory, for example on 64-bit Linux:
+### OpenTofu
 
-```shell
-dir=~/.terraform.d/plugins/registry.terraform.io/cloudafrica/cloudafrica/0.1.0/linux_amd64
-mkdir -p "$dir"
-unzip terraform-provider-cloudafrica_0.1.0_linux_amd64.zip -d "$dir"
-```
-
-Then require it and run `terraform init`:
+Require the provider and run `tofu init`:
 
 ```terraform
 terraform {
   required_providers {
     cloudafrica = {
       source  = "cloudafrica/cloudafrica"
-      version = "0.1.0"
+      version = "~> 0.1"
     }
   }
 }
 ```
 
-## Authenticate
+### Terraform
 
-Create an API token in the customer portal. Set it with the `CLOUDAFRICA_TOKEN` environment variable, or with `token` in the provider block. The API `endpoint` (`CLOUDAFRICA_ENDPOINT`, without `/v1`) defaults to `https://api.cloudafrica.net`.
-
-A personal token needs a paired secret in `elevation` (`CLOUDAFRICA_ELEVATION`) for protected actions: deleting a VM or a VPC, and attaching or releasing a public IP of an existing VM. With `CLOUDAFRICA_TOKEN` exported as the provider's token (and `CLOUDAFRICA_ENDPOINT` if you changed it), run the following command and confirm in the portal:
+Terraform downloads providers from the Terraform Registry, which does not have this one. Download the archive for your platform from this repository's [releases](https://github.com/CloudAfrica/terraform-provider-cloudafrica/releases) and unzip it into your local plugin directory. For example, on 64-bit Linux:
 
 ```shell
-CLOUDAFRICA_ELEVATION=$(ca auth elevate) && export CLOUDAFRICA_ELEVATION
+dir=~/.terraform.d/plugins/registry.terraform.io/cloudafrica/cloudafrica/0.1.1/linux_amd64
+mkdir -p "$dir"
+unzip terraform-provider-cloudafrica_0.1.1_linux_amd64.zip -d "$dir"
 ```
 
-## Token scopes and CI
+Then require that version and run `terraform init`:
 
-See the provider documentation for the [token scopes](docs/index.md#token-scopes) each action needs, and for what a personal or service-account token can do in an [unattended pipeline](docs/index.md#unattended-use-ci).
-
-## Develop
-
-To build and install the provider into `$GOPATH/bin`, run `go install`. To regenerate the documentation after a schema or example change, run `make generate`.
-
-### Tests
-
-`make testacc` runs the acceptance tests against an in-memory fake API. If `CLOUDAFRICA_ENDPOINT` is set, they run against that endpoint with `CLOUDAFRICA_TOKEN`: they then create real resources, which may cost money, tests that need the fake are skipped, and the production endpoint is refused.
-
-`make testacc-staging` is the same run against a real non-production endpoint. It fails unless these variables are set:
-
-| Variable | Value |
-|---|---|
-| `CLOUDAFRICA_ENDPOINT`, `CLOUDAFRICA_TOKEN` | the API and token under test |
-| `CLOUDAFRICA_TEST_OS_IMAGE_ID` | the id of an OS image that takes SSH keys (not Windows) |
-| `CLOUDAFRICA_TEST_DATACENTER` | a datacenter slug |
-| `CLOUDAFRICA_TEST_VPC_ID` | an existing VPC |
-| `CLOUDAFRICA_TEST_SSH_KEY_ID` | an SSH key of the account |
-
-A personal token must be paired for the whole run. A service-account token cannot create VPCs, so run it with `make testacc-staging RUN='^TestAcc(VM|FirewallRule)_'`.
-
-### Adding dependencies
-
-```shell
-go get github.com/author/dependency
-go mod tidy
+```terraform
+terraform {
+  required_providers {
+    cloudafrica = {
+      source  = "cloudafrica/cloudafrica"
+      version = "0.1.1"
+    }
+  }
+}
 ```
+
+Each release has a checksum file, `terraform-provider-cloudafrica_<version>_SHA256SUMS`. Check the archive against it before you unzip it.
+
+## Guides
+
+- [Get started](docs/guides/getting-started.md): a VPC, a VM with a public IP and two firewall rules.
+- [How the provider treats a VM](docs/guides/vm-lifecycle.md): power state, what changes in place and what needs a rebuild.
+- [Troubleshooting](docs/guides/troubleshooting.md): what the provider's errors mean.
+- [Store state in BigStorage](docs/guides/state-in-bigstorage.md)
+
+## Authenticate and token scopes
+
+Create an API token in the customer portal and set it with the `CLOUDAFRICA_TOKEN` environment variable, or with `token` in the provider block. The [provider documentation](docs/index.md) explains how to [pair a personal token](docs/index.md#authenticate) for protected actions, which [token scopes](docs/index.md#token-scopes) each action needs, and what a token can do in an [unattended pipeline](docs/index.md#unattended-use-ci).
+
+## Contribute
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) to build the provider, run its tests and change its documentation.
+
+Report a provider bug, a documentation problem or a feature request as a [GitHub issue](https://github.com/CloudAfrica/terraform-provider-cloudafrica/issues/new/choose). For your account, a VM or a bill, write to support@cloudafrica.net. Report a security problem to the same address, as [SECURITY.md](SECURITY.md) says.
 
 ## Licence
 
 Copyright (c) 2026 CloudAfrica Hosting (Pty) Ltd. Licensed under the [Mozilla Public License 2.0](LICENSE).
-
-New source files carry this header:
-
-```go
-// Copyright (c) 2026 CloudAfrica Hosting (Pty) Ltd
-// SPDX-License-Identifier: MPL-2.0
-```
-
-Files derived from HashiCorp's `terraform-provider-scaffolding-framework` template keep their original `Copyright IBM Corp.` notice, as MPL-2.0 requires.

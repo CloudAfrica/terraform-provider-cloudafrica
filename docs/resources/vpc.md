@@ -10,6 +10,8 @@ description: |-
 
 A virtual private cloud (VPC): a private network that your servers attach to.
 
+Creating or renaming a VPC needs a token with the `write:network` scope, and reading it needs `read:network`. Deleting it needs `protected:network`, paired if it is a personal token.
+
 ## Example Usage
 
 ```terraform
@@ -40,9 +42,7 @@ resource "cloudafrica_vpc" "example" {
 
 ## Import
 
-Import is supported using the following syntax:
-
-The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+Import an existing resource with [`terraform import`](https://developer.hashicorp.com/terraform/cli/commands/import) or `tofu import`:
 
 ```shell
 terraform import cloudafrica_vpc.example vpc_4ieopygwn6
