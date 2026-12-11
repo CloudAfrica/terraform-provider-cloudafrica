@@ -4,9 +4,6 @@ page_title: "cloudafrica_vm_firewall_rule Resource - cloudafrica"
 subcategory: ""
 description: |-
   An inbound firewall rule of a virtual machine.
-  Creating, changing and deleting a rule needs a token with the write:network scope, and reading it needs read:network.
-  A VM cannot have two rules with the same source, protocol and ports. A different description does not make a rule different.
-  Import it with the id <vm_id>/<rule_id>. Rules that the platform manages cannot be imported.
 ---
 
 # cloudafrica_vm_firewall_rule (Resource)
@@ -58,9 +55,7 @@ resource "cloudafrica_vm_firewall_rule" "https" {
 
 ## Import
 
-Import is supported using the following syntax:
-
-The [`terraform import` command](https://developer.hashicorp.com/terraform/cli/commands/import) can be used, for example:
+Import an existing resource with [`terraform import`](https://developer.hashicorp.com/terraform/cli/commands/import) or `tofu import`:
 
 ```shell
 terraform import cloudafrica_vm_firewall_rule.https vm_4ieopygwn6/fw_7h2kd9mpqa

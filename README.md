@@ -63,56 +63,14 @@ terraform {
 
 Each release has a `SHA256SUMS` file and its signature, `SHA256SUMS.sig`. Check the archive against them if you want to confirm it.
 
-## Authenticate
+## Authenticate and token scopes
 
-Create an API token in the customer portal. Set it with the `CLOUDAFRICA_TOKEN` environment variable, or with `token` in the provider block. The API `endpoint` (`CLOUDAFRICA_ENDPOINT`, without `/v1`) defaults to `https://api.cloudafrica.net`.
+Create an API token in the customer portal and set it with the `CLOUDAFRICA_TOKEN` environment variable, or with `token` in the provider block. The [provider documentation](docs/index.md) explains how to [pair a personal token](docs/index.md#authenticate) for protected actions, which [token scopes](docs/index.md#token-scopes) each action needs, and what a token can do in an [unattended pipeline](docs/index.md#unattended-use-ci).
 
-A personal token needs a paired secret in `elevation` (`CLOUDAFRICA_ELEVATION`) for protected actions: deleting a VM or a VPC, and attaching or releasing a public IP of an existing VM. With `CLOUDAFRICA_TOKEN` exported as the provider's token (and `CLOUDAFRICA_ENDPOINT` if you changed it), run the following command and confirm in the portal:
+## Contribute
 
-```shell
-CLOUDAFRICA_ELEVATION=$(ca auth elevate) && export CLOUDAFRICA_ELEVATION
-```
-
-## Token scopes and CI
-
-See the provider documentation for the [token scopes](docs/index.md#token-scopes) each action needs, and for what a personal or service-account token can do in an [unattended pipeline](docs/index.md#unattended-use-ci).
-
-## Develop
-
-To build and install the provider into `$GOPATH/bin`, run `go install`. To regenerate the documentation after a schema or example change, run `make generate`.
-
-### Tests
-
-`make testacc` runs the acceptance tests against an in-memory fake API. If `CLOUDAFRICA_ENDPOINT` is set, they run against that endpoint with `CLOUDAFRICA_TOKEN`: they then create real resources, which may cost money, tests that need the fake are skipped, and the production endpoint is refused.
-
-`make testacc-staging` is the same run against a real non-production endpoint. It fails unless these variables are set:
-
-| Variable | Value |
-|---|---|
-| `CLOUDAFRICA_ENDPOINT`, `CLOUDAFRICA_TOKEN` | the API and token under test |
-| `CLOUDAFRICA_TEST_OS_IMAGE_ID` | the id of an OS image that takes SSH keys (not Windows) |
-| `CLOUDAFRICA_TEST_DATACENTER` | a datacenter slug |
-| `CLOUDAFRICA_TEST_VPC_ID` | an existing VPC |
-| `CLOUDAFRICA_TEST_SSH_KEY_ID` | an SSH key of the account |
-
-A personal token must be paired for the whole run. A service-account token cannot create VPCs, so run it with `make testacc-staging RUN='^TestAcc(VM|FirewallRule)_'`.
-
-### Adding dependencies
-
-```shell
-go get github.com/author/dependency
-go mod tidy
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md) to build the provider, run its tests and change its documentation.
 
 ## Licence
 
 Copyright (c) 2026 CloudAfrica Hosting (Pty) Ltd. Licensed under the [Mozilla Public License 2.0](LICENSE).
-
-New source files carry this header:
-
-```go
-// Copyright (c) 2026 CloudAfrica Hosting (Pty) Ltd
-// SPDX-License-Identifier: MPL-2.0
-```
-
-Files derived from HashiCorp's `terraform-provider-scaffolding-framework` template keep their original `Copyright IBM Corp.` notice, as MPL-2.0 requires.
