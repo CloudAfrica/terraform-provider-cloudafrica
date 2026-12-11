@@ -13,7 +13,7 @@ This guide creates a VPC, a virtual machine (VM) with a public IP address, and t
 
 - Install the provider. See the [README](https://github.com/CloudAfrica/terraform-provider-cloudafrica#install) for OpenTofu and Terraform.
 - Add an SSH key to your account in the customer portal. The provider reads SSH keys but does not create them.
-- Create an API token in the customer portal with the scopes `read:compute`, `write:compute`, `read:network`, `write:network` and `read:ssh-keys`. Destroying the VM and the VPC also needs `protected:compute` and `protected:network`. A personal token must be paired for those two. See the Authenticate and Token scopes sections of the provider documentation.
+- Create a personal API token in the customer portal. A service-account token cannot create a VPC. Give it the scopes `read:compute`, `write:compute`, `read:network`, `write:network` and `read:ssh-keys`. Destroying the VM and the VPC also needs `protected:compute` and `protected:network`. A personal token must be paired for those two. See the Authenticate and Token scopes sections of the provider documentation.
 - Export the token:
 
   ```shell

@@ -51,7 +51,7 @@ func (d *osImagesDataSource) Schema(_ context.Context, _ datasource.SchemaReques
 		return schema.Int64Attribute{MarkdownDescription: description, Computed: true}
 	}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Lists the operating system images that a new virtual machine can be created from. " +
+		MarkdownDescription: "Lists the operating system images that a new virtual machine can be created from.\n\n" +
 			"The token needs the `read:compute` scope.",
 		Attributes: map[string]schema.Attribute{
 			"os_images": schema.ListNestedAttribute{

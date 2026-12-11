@@ -44,7 +44,7 @@ func (d *sshKeyDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 		Computed: true,
 	}
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Looks up a single SSH key by `id` or by `name`. " + sshKeyLimits,
+		MarkdownDescription: "Looks up a single SSH key by `id` or by `name`.\n\n" + sshKeyLimits,
 		Attributes:          attrs,
 	}
 }

@@ -3,12 +3,14 @@
 page_title: "cloudafrica_vpcs Data Source - cloudafrica"
 subcategory: ""
 description: |-
-  Lists the VPCs in your account. The token needs the read:network scope.
+  Lists the VPCs in your account.
 ---
 
 # cloudafrica_vpcs (Data Source)
 
-Lists the VPCs in your account. The token needs the `read:network` scope.
+Lists the VPCs in your account.
+
+The token needs the `read:network` scope.
 
 ## Example Usage
 

@@ -34,6 +34,10 @@ variable "cloudafrica_token" {
 - `endpoint` (String) Base URL of the CloudAfrica API, without `/v1`. It must use `https`, except for `localhost` or a loopback IP address. May also be set with the `CLOUDAFRICA_ENDPOINT` environment variable. Defaults to `https://api.cloudafrica.net`.
 - `token` (String, Sensitive) API token (`cak_…`), created in the customer portal. May also be set with the `CLOUDAFRICA_TOKEN` environment variable.
 
+## Examples
+
+The [examples directory](https://github.com/CloudAfrica/terraform-provider-cloudafrica/tree/main/examples) has a configuration for every resource and data source, and a complete one for the Get started guide.
+
 ## Authenticate
 
 Create an API token in the customer portal and give it to the provider with `token` or the `CLOUDAFRICA_TOKEN` environment variable.

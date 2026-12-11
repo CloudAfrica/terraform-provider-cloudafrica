@@ -3,12 +3,14 @@
 page_title: "cloudafrica_vpc Data Source - cloudafrica"
 subcategory: ""
 description: |-
-  Looks up a single VPC by id or by name. The token needs the read:network scope.
+  Looks up a single VPC by id or by name.
 ---
 
 # cloudafrica_vpc (Data Source)
 
-Looks up a single VPC by `id` or by `name`. The token needs the `read:network` scope.
+Looks up a single VPC by `id` or by `name`.
+
+The token needs the `read:network` scope.
 
 ## Example Usage
 

@@ -28,7 +28,7 @@ func (d *vpcsDataSource) Metadata(_ context.Context, req datasource.MetadataRequ
 
 func (d *vpcsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Lists the VPCs in your account. The token needs the `read:network` scope.",
+		MarkdownDescription: "Lists the VPCs in your account.\n\nThe token needs the `read:network` scope.",
 		Attributes: map[string]schema.Attribute{
 			"vpcs": schema.ListNestedAttribute{
 				MarkdownDescription: "The VPCs in your account.",

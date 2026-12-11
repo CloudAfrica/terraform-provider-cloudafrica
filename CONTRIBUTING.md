@@ -21,8 +21,6 @@ The pages in `docs/` are generated. Do not edit them by hand. Change the source,
 
 The first paragraph of a resource or data source description becomes the summary that the registry shows, so keep it to one sentence. See [examples/README.md](examples/README.md) for the example layout.
 
-To build and install the provider into `$GOPATH/bin`, run `go install`. To regenerate the documentation after a schema or example change, run `make generate`.
-
 ## Tests
 
 `make testacc` runs the acceptance tests against an in-memory fake API. If `CLOUDAFRICA_ENDPOINT` is set, they run against that endpoint with `CLOUDAFRICA_TOKEN`: they then create real resources, which may cost money, tests that need the fake are skipped, and the production endpoint is refused.

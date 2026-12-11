@@ -14,7 +14,7 @@ Manage CloudAfrica virtual machines, firewall rules and VPCs with Terraform, thr
 
 SSH keys are read-only: add them in the customer portal. The provider does not manage VM power state. It starts or stops a VM only to restart it after a CPU or memory change, and to delete it.
 
-Every resource supports `terraform import`. See the [provider documentation](docs/index.md) and [examples](examples).
+Every resource supports `terraform import`. See the [provider documentation](docs/index.md) and the [examples](https://github.com/CloudAfrica/terraform-provider-cloudafrica/tree/main/examples): one for every resource and data source, and a full configuration for the Get started guide.
 
 ## Requirements
 
@@ -61,7 +61,7 @@ terraform {
 }
 ```
 
-Each release has a `SHA256SUMS` file and its signature, `SHA256SUMS.sig`. Check the archive against them if you want to confirm it.
+Each release has a checksum file, `terraform-provider-cloudafrica_<version>_SHA256SUMS`. Check the archive against it before you unzip it.
 
 ## Guides
 

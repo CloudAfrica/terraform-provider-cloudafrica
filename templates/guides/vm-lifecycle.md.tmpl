@@ -44,6 +44,8 @@ If a create fails and leaves a VM behind, or the provider cannot confirm that it
 
 If the provider never learned the id of the VM, the error says so. Applying again may then create a second VM, so look for the VM in the customer portal first.
 
+If the error says CloudAfrica support has to finish the VM, do not apply again until support has replied.
+
 ## Import
 
 Import a VM with its id, for example `terraform import cloudafrica_vm.web vm_4ieopygwn6`. The first apply after an import records the `os_image_id`, `datacenter`, `ssh_key_ids` and `accept_terms` from your configuration in state. It does not check them against the VM and does not change the VM.
