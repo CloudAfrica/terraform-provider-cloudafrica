@@ -37,6 +37,10 @@ The attribute is fixed when the resource is created. Either set it back to the v
 
 The provider lost track of the create, for example because the timeout ran out. Read the rest of the message: it says whether the VM is recorded in state as tainted, or whether you must look for it in the customer portal first. See "A create that does not finish" in the same guide. To allow more time, set `timeouts` on the VM. The create timeout is 60 minutes by default.
 
+## ...: could not confirm the result
+
+The provider sent a change and got no answer, so it does not know whether the change took effect. Do not assume it failed. Run `terraform plan`: the plan reads what the platform reports and shows what is left to do.
+
 ## A data source or a VPC fails with a service-account token
 
 A service-account token cannot read SSH keys, so `cloudafrica_ssh_key` and `cloudafrica_ssh_keys` fail. Put the key ids in `ssh_key_ids` as literal values. It cannot create or delete a VPC either: read one with the `cloudafrica_vpc` data source. See "Unattended use (CI)" in the provider documentation.
