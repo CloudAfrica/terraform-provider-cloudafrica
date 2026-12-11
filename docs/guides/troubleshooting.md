@@ -39,11 +39,11 @@ The provider lost track of the create, for example because the timeout ran out. 
 
 ## Creating VM, Creating VPC or Adding firewall rule: could not confirm the result
 
-The provider sent a create and got no answer. The new resource is not in state, and the provider does not know its id. Applying again may create a second one, so do not apply again yet. Look for the VM or the VPC in the customer portal. For a firewall rule, look on the VM and, once the rule appears, import it with the id `<vm_id>/<rule_id>`.
+The provider could not confirm that the create took effect, for example because it got no answer or a server error. The new resource is not in state, and the provider does not know its id. Applying again may create a second one, so do not apply again yet. Look for the VM or the VPC in the customer portal. For a firewall rule, look on the VM and, once the rule appears, import it with the id `<vm_id>/<rule_id>`.
 
-## Other changes: could not confirm the result
+## Renaming VM, Deleting VPC and other changes: could not confirm the result
 
-The provider sent a change to an existing resource and got no answer, so it does not know whether the change took effect. Do not assume it failed. Run `terraform plan`: the plan reads what the platform reports and shows what is left to do.
+The provider could not confirm that a change to an existing resource took effect, for example because it got no answer. Do not assume it failed. Run `terraform plan`: the plan reads what the platform reports and shows what is left to do.
 
 ## A data source or a VPC fails with a service-account token
 

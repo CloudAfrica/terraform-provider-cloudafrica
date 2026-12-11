@@ -1,5 +1,7 @@
 # Contributing
 
+Report a provider bug, a documentation problem or a feature request as a [GitHub issue](https://github.com/CloudAfrica/terraform-provider-cloudafrica/issues/new/choose). For your account, a VM or a bill, write to support@cloudafrica.net. Report a security problem by email, as `SECURITY.md` says.
+
 Build the provider and install it into `$GOPATH/bin`:
 
 ```shell

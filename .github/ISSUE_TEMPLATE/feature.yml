@@ -1,0 +1,11 @@
+name: Feature request
+description: A resource, an attribute or a behaviour the provider does not have.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to do
+      description: Describe the task first, then the change you think would allow it.
+    validations:
+      required: true

@@ -78,6 +78,8 @@ Create an API token in the customer portal and set it with the `CLOUDAFRICA_TOKE
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to build the provider, run its tests and change its documentation.
 
+Report a provider bug, a documentation problem or a feature request as a [GitHub issue](https://github.com/CloudAfrica/terraform-provider-cloudafrica/issues/new/choose). For your account, a VM or a bill, write to support@cloudafrica.net. Report a security problem to the same address, as [SECURITY.md](SECURITY.md) says.
+
 ## Licence
 
 Copyright (c) 2026 CloudAfrica Hosting (Pty) Ltd. Licensed under the [Mozilla Public License 2.0](LICENSE).
