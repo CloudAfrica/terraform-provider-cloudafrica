@@ -15,6 +15,18 @@ description: |-
 
 {{ .SchemaMarkdown | trimspace }}
 
+## Authenticate
+
+Create an API token in the customer portal and give it to the provider with `token` or the `CLOUDAFRICA_TOKEN` environment variable.
+
+A personal token needs a paired secret for protected actions, such as deleting a VM or a VPC. Set `CLOUDAFRICA_TOKEN` to the provider's token (and `CLOUDAFRICA_ENDPOINT` if you changed `endpoint`), run this, and confirm in the portal:
+
+```shell
+CLOUDAFRICA_ELEVATION=$(ca auth elevate) && export CLOUDAFRICA_ELEVATION
+```
+
+The secret works for the elevation window, 1 hour by default. Set it in the provider as `elevation`, or leave it in `CLOUDAFRICA_ELEVATION`. A service-account token needs no pairing.
+
 ## Token scopes
 
 Give the token the scopes for what your configuration does.

@@ -4,6 +4,7 @@ page_title: "cloudafrica_vm_firewall_rule Resource - cloudafrica"
 subcategory: ""
 description: |-
   An inbound firewall rule of a virtual machine.
+  Creating, changing and deleting a rule needs a token with the write:network scope, and reading it needs read:network.
   A VM cannot have two rules with the same source, protocol and ports. A different description does not make a rule different.
   Import it with the id <vm_id>/<rule_id>. Rules that the platform manages cannot be imported.
 ---
@@ -11,6 +12,8 @@ description: |-
 # cloudafrica_vm_firewall_rule (Resource)
 
 An inbound firewall rule of a virtual machine.
+
+Creating, changing and deleting a rule needs a token with the `write:network` scope, and reading it needs `read:network`.
 
 A VM cannot have two rules with the same source, protocol and ports. A different `description` does not make a rule different.
 

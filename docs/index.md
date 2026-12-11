@@ -12,13 +12,9 @@ Manage CloudAfrica infrastructure through the CloudAfrica public API.
 ## Example Usage
 
 ```terraform
-# The token can also come from the CLOUDAFRICA_TOKEN environment variable.
-# endpoint (or CLOUDAFRICA_ENDPOINT) is only needed to use an API other than
+# Leave token out and set CLOUDAFRICA_TOKEN to keep it out of the configuration.
+# Set endpoint (or CLOUDAFRICA_ENDPOINT) only to use an API other than
 # https://api.cloudafrica.net.
-# With a personal token, protected actions such as deleting a VM or a VPC also
-# need a paired secret. With CLOUDAFRICA_TOKEN exported as that same token (and
-# CLOUDAFRICA_ENDPOINT if you set endpoint), run:
-#   CLOUDAFRICA_ELEVATION=$(ca auth elevate) && export CLOUDAFRICA_ELEVATION
 provider "cloudafrica" {
   token = var.cloudafrica_token
 }
@@ -37,6 +33,18 @@ variable "cloudafrica_token" {
 - `elevation` (String, Sensitive) Pairing secret (`cae_…`) printed by `ca auth elevate`. A personal API token needs it, paired and within the elevation window, for protected actions such as deleting a VM or a VPC. Run `ca auth elevate` with `CLOUDAFRICA_TOKEN` set to this provider's token, and `CLOUDAFRICA_ENDPOINT` set to `endpoint` if that is not the default. A service-account token needs no pairing, but cannot create or delete a VPC. May also be set with the `CLOUDAFRICA_ELEVATION` environment variable.
 - `endpoint` (String) Base URL of the CloudAfrica API, without `/v1`. It must use `https`, except for `localhost` or a loopback IP address. May also be set with the `CLOUDAFRICA_ENDPOINT` environment variable. Defaults to `https://api.cloudafrica.net`.
 - `token` (String, Sensitive) API token (`cak_…`), created in the customer portal. May also be set with the `CLOUDAFRICA_TOKEN` environment variable.
+
+## Authenticate
+
+Create an API token in the customer portal and give it to the provider with `token` or the `CLOUDAFRICA_TOKEN` environment variable.
+
+A personal token needs a paired secret for protected actions, such as deleting a VM or a VPC. Set `CLOUDAFRICA_TOKEN` to the provider's token (and `CLOUDAFRICA_ENDPOINT` if you changed `endpoint`), run this, and confirm in the portal:
+
+```shell
+CLOUDAFRICA_ELEVATION=$(ca auth elevate) && export CLOUDAFRICA_ELEVATION
+```
+
+The secret works for the elevation window, 1 hour by default. Set it in the provider as `elevation`, or leave it in `CLOUDAFRICA_ELEVATION`. A service-account token needs no pairing.
 
 ## Token scopes
 

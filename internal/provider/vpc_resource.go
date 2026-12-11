@@ -31,7 +31,9 @@ func (r *vpcResource) Metadata(_ context.Context, req resource.MetadataRequest, 
 
 func (r *vpcResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "A virtual private cloud (VPC): a private network that your servers attach to.",
+		MarkdownDescription: "A virtual private cloud (VPC): a private network that your servers attach to.\n\n" +
+			"Creating or renaming a VPC needs a token with the `write:network` scope, and reading it needs `read:network`. " +
+			"Deleting it needs `protected:network`, paired if it is a personal token.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				MarkdownDescription: "Unique identifier of the VPC.",

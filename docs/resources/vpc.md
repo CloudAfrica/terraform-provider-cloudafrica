@@ -4,11 +4,14 @@ page_title: "cloudafrica_vpc Resource - cloudafrica"
 subcategory: ""
 description: |-
   A virtual private cloud (VPC): a private network that your servers attach to.
+  Creating or renaming a VPC needs a token with the write:network scope, and reading it needs read:network. Deleting it needs protected:network, paired if it is a personal token.
 ---
 
 # cloudafrica_vpc (Resource)
 
 A virtual private cloud (VPC): a private network that your servers attach to.
+
+Creating or renaming a VPC needs a token with the `write:network` scope, and reading it needs `read:network`. Deleting it needs `protected:network`, paired if it is a personal token.
 
 ## Example Usage
 

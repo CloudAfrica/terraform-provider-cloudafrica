@@ -2,7 +2,7 @@
 
 Manage CloudAfrica virtual machines, firewall rules and VPCs with Terraform, through the CloudAfrica public API.
 
-> **Status:** `v0.x` releases are private. The provider is not in the Terraform Registry yet, and its schema may change between `v0.x` releases.
+> **Status:** `v0.x`. The schema may change between `v0.x` releases. The provider is in the OpenTofu registry. It is not in the Terraform Registry yet, so Terraform users install it by hand.
 
 ## What you can manage
 
@@ -23,26 +23,45 @@ Every resource supports `terraform import`. See the [provider documentation](doc
 
 ## Install
 
-Download the archive for your platform from this repository's releases. Unzip it into your local plugin directory, for example on 64-bit Linux:
+### OpenTofu
 
-```shell
-dir=~/.terraform.d/plugins/registry.terraform.io/cloudafrica/cloudafrica/0.1.0/linux_amd64
-mkdir -p "$dir"
-unzip terraform-provider-cloudafrica_0.1.0_linux_amd64.zip -d "$dir"
-```
-
-Then require it and run `terraform init`:
+Require the provider and run `tofu init`:
 
 ```terraform
 terraform {
   required_providers {
     cloudafrica = {
       source  = "cloudafrica/cloudafrica"
-      version = "0.1.0"
+      version = "~> 0.1"
     }
   }
 }
 ```
+
+### Terraform
+
+Terraform downloads providers from the Terraform Registry, which does not have this one. Download the archive for your platform from this repository's [releases](https://github.com/CloudAfrica/terraform-provider-cloudafrica/releases) and unzip it into your local plugin directory. For example, on 64-bit Linux:
+
+```shell
+dir=~/.terraform.d/plugins/registry.terraform.io/cloudafrica/cloudafrica/0.1.1/linux_amd64
+mkdir -p "$dir"
+unzip terraform-provider-cloudafrica_0.1.1_linux_amd64.zip -d "$dir"
+```
+
+Then require that version and run `terraform init`:
+
+```terraform
+terraform {
+  required_providers {
+    cloudafrica = {
+      source  = "cloudafrica/cloudafrica"
+      version = "0.1.1"
+    }
+  }
+}
+```
+
+Each release has a `SHA256SUMS` file and its signature, `SHA256SUMS.sig`. Check the archive against them if you want to confirm it.
 
 ## Authenticate
 

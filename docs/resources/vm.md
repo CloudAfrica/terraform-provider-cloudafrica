@@ -4,6 +4,7 @@ page_title: "cloudafrica_vm Resource - cloudafrica"
 subcategory: ""
 description: |-
   A virtual machine.
+  Creating, renaming and resizing a VM needs a token with the write:compute scope, and reading it needs read:compute.
   Destroying a VM needs a token with the protected:compute scope, paired if it is a personal token. A running VM is force-stopped before it is deleted, which also needs write:compute.
   Changing vcpu or ram_mib of a running VM restarts it.
   After an import, the first apply records the configured os_image_id, datacenter, ssh_key_ids and accept_terms in state without checking them against the VM or changing it.
@@ -12,6 +13,8 @@ description: |-
 # cloudafrica_vm (Resource)
 
 A virtual machine.
+
+Creating, renaming and resizing a VM needs a token with the `write:compute` scope, and reading it needs `read:compute`.
 
 Destroying a VM needs a token with the `protected:compute` scope, paired if it is a personal token. A running VM is force-stopped before it is deleted, which also needs `write:compute`.
 
