@@ -13,7 +13,7 @@ Terraform and OpenTofu keep a state file that records what they manage. You can 
 
 ## Set up the bucket
 
-1. Create a bucket for state only, with versioning on, so you can go back to an earlier state. This needs a token with the `write:s3` scope:
+1. Create a bucket for state only, with versioning on, so you can go back to an earlier state. This needs a token with the `write:s3` scope. The later `ca buckets` and `ca bucket-keys` commands also need `read:s3`:
 
    ```shell
    ca buckets create --display-name tfstate --versioning enabled

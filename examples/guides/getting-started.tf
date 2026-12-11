@@ -16,7 +16,7 @@ variable "os_image_id" {
 
 variable "admin_cidr" {
   type        = string
-  description = "The network that may reach SSH, for example 203.0.113.0/24."
+  description = "The network that may reach SSH, for example your public IPv4 address with /32."
 }
 
 data "cloudafrica_ssh_key" "admin" {

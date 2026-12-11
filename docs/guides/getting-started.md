@@ -47,7 +47,7 @@ variable "os_image_id" {
 
 variable "admin_cidr" {
   type        = string
-  description = "The network that may reach SSH, for example 203.0.113.0/24."
+  description = "The network that may reach SSH, for example your public IPv4 address with /32."
 }
 
 data "cloudafrica_ssh_key" "admin" {
@@ -96,8 +96,10 @@ output "public_ip" {
 
 ```shell
 terraform init
-terraform apply -var os_image_id=IMAGE_ID -var admin_cidr=203.0.113.0/24
+terraform apply -var os_image_id=IMAGE_ID -var admin_cidr=YOUR_PUBLIC_IP/32
 ```
+
+Replace `YOUR_PUBLIC_IP/32` with the public address you connect from, for example `198.51.100.7/32`. Only that address can reach SSH. Use the same value in the destroy command below.
 
 Use `tofu` in place of `terraform` with OpenTofu. Creating a VM can take several minutes. The provider waits up to 60 minutes by default. See `timeouts` on the `cloudafrica_vm` page.
 
@@ -116,7 +118,7 @@ Edit the configuration and apply again. Some changes happen in place, some resta
 ## Destroy
 
 ```shell
-terraform destroy -var os_image_id=IMAGE_ID -var admin_cidr=203.0.113.0/24
+terraform destroy -var os_image_id=IMAGE_ID -var admin_cidr=YOUR_PUBLIC_IP/32
 ```
 
 Deleting a VM and a VPC are protected actions. With a personal token, pair it first or the destroy fails with "this action needs a paired token". See the "Troubleshooting" guide.
