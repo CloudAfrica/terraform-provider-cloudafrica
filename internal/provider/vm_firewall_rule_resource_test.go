@@ -13,6 +13,7 @@ import (
 
 	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/CloudAfrica/terraform-provider-cloudafrica/internal/fakeapi"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-testing/compare"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
@@ -352,6 +353,28 @@ func TestCanonicalSource(t *testing.T) {
 		if got := canonicalSource(a); got != b {
 			t.Errorf("canonicalSource(%q) = %q, want %q", a, got, b)
 		}
+	}
+}
+
+func TestObserveKeepsConfiguredAnyWhenAPIReportsNoSource(t *testing.T) {
+	for name, tc := range map[string]struct {
+		configured types.String
+		reported   *string
+		want       types.String
+	}{
+		"any with no source":       {types.StringValue("any"), nil, types.StringValue("any")},
+		"any with empty source":    {types.StringValue(" any "), ptr(""), types.StringValue(" any ")},
+		"cidr with no source":      {types.StringValue("10.0.0.0/24"), nil, types.StringNull()},
+		"imported then no source":  {types.StringNull(), nil, types.StringNull()},
+		"any but a source is real": {types.StringValue("any"), ptr("10.0.0.1"), types.StringValue("10.0.0.1")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			m := firewallRuleModel{Source: tc.configured}
+			m.observe(&cloudafrica.PublicFirewallRuleDto{Source: tc.reported})
+			if !m.Source.Equal(tc.want) {
+				t.Errorf("source = %s, want %s", m.Source, tc.want)
+			}
+		})
 	}
 }
 

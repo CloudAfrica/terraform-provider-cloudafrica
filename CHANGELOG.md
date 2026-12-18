@@ -4,6 +4,10 @@ FEATURES:
 
 * `cloudafrica_vm`: new `tags` attribute, a map of labels on the VM. It can be set when the VM is created and changed afterwards without rebuilding it.
 
+BUG FIXES:
+
+* `cloudafrica_vm_firewall_rule`: a rule with `source = "any"` no longer plans an update on every run. Once the platform has synced the rule, the API reports it with no source, and the provider now keeps the configured `any`.
+
 NOTES:
 
 * Documentation: guides to get started, to how the provider treats a VM, and to troubleshooting; the pages name the token scopes they need; the README installs from the OpenTofu registry.
