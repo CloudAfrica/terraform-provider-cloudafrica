@@ -147,8 +147,11 @@ func canonicalSource(s string) string {
 // observe overwrites m with the rule the API reports. A configured source or
 // empty description that means the same is kept.
 func (m *firewallRuleModel) observe(rule *cloudafrica.PublicFirewallRuleDto) {
-	if source := optionalString(rule.Source); m.Source.IsNull() || source.IsNull() ||
-		canonicalSource(m.Source.ValueString()) != canonicalSource(source.ValueString()) {
+	source := optionalString(rule.Source)
+	// Once the platform has synced a rule open to every source, the API reports no source. A configured `any` means the same.
+	anyIsNull := source.IsNull() && !m.Source.IsNull() && canonicalSource(m.Source.ValueString()) == "any"
+	if !anyIsNull && (m.Source.IsNull() || source.IsNull() ||
+		canonicalSource(m.Source.ValueString()) != canonicalSource(source.ValueString())) {
 		m.Source = source
 	}
 	if deref(rule.Description) != "" || m.Description.ValueString() != "" {
