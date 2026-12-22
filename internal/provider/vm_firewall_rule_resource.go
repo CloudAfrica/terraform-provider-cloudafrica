@@ -55,9 +55,10 @@ type firewallRuleModel struct {
 	PublicIPID  types.String `tfsdk:"public_ip_id"`
 }
 
-// ruleVMID is the plan modifier of vm_id. A rule cannot move to another VM, so
-// a change to a known id is an error. An id not known until apply replaces the
-// rule: the VM is being rebuilt, or vm_id now names a VM not yet created.
+// ruleVMID is the plan modifier of an argument naming another resource: vm_id
+// here, and the VIP resources' references. A change to a known id is an error.
+// An id not known until apply replaces the resource: the other one is being
+// rebuilt, or the argument now names one not yet created.
 type ruleVMID struct{ createOnlyString }
 
 func (m ruleVMID) PlanModifyString(ctx context.Context, req planmodifier.StringRequest,

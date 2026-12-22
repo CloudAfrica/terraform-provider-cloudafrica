@@ -83,7 +83,8 @@ func (r *vipPublicIPResource) Create(ctx context.Context, req resource.CreateReq
 		return
 	}
 	if res.JSON200 == nil || deref(res.JSON200.PublicAddress) == "" {
-		resp.Diagnostics.AddError(action+": empty response", "The API answered without the public address.")
+		resp.Diagnostics.AddError(action+": empty response", "The API answered without the public address. "+
+			"Before applying again, check the VIP and import it with the id <vpc_id>/<vip_id>.")
 		return
 	}
 	plan.ID = types.StringValue(vpcID + "/" + vipID)

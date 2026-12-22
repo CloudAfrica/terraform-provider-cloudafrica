@@ -6,7 +6,6 @@ package provider
 import (
 	"context"
 	"errors"
-	"regexp"
 
 	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -50,27 +49,27 @@ func (r *placementGroupResource) Metadata(_ context.Context, req resource.Metada
 }
 
 func (r *placementGroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
-	fixed := func(description string, v validator.String) schema.StringAttribute {
+	fixed := func(description string, v ...validator.String) schema.StringAttribute {
 		return schema.StringAttribute{
 			MarkdownDescription: description,
 			Required:            true,
-			Validators:          []validator.String{v},
+			Validators:          v,
 			PlanModifiers:       []planmodifier.String{createOnly(groupType)},
 		}
 	}
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "A placement group, which constrains where its virtual machines are placed. A VM joins " +
 			"one with `placement_group_id`.\n\n" +
-			"Creating and deleting a group needs a token with the `write:compute` scope. Deleting a group leaves " +
-			"its VMs where they are.",
+			"Creating and deleting a group needs a token with the `write:compute` scope, and reading it needs " +
+			"`read:compute`. Deleting a group leaves its VMs where they are.",
 		Attributes: map[string]schema.Attribute{
 			"id": computedID("Unique identifier of the placement group."),
 			"name": fixed("Name of the group.",
-				stringvalidator.RegexMatches(regexp.MustCompile(`^\S(.*\S)?$`), "must not start or end with a space")),
+				untrimmed, stringvalidator.LengthAtLeast(1)),
 			"strategy": fixed("`spread` keeps the VMs on different hosts. `gather` keeps them on one host.",
 				stringvalidator.OneOf("spread", "gather")),
-			"datacenter_id": fixed("Datacenter the group is in: a slug the API accepts for placement groups.",
-				stringvalidator.LengthAtLeast(1)),
+			"datacenter_id": fixed("Datacenter the group is in: a slug from `GET /v1/placement-groups/datacenters`.",
+				untrimmed, stringvalidator.LengthAtLeast(1)),
 		},
 	}
 }
@@ -119,7 +118,8 @@ func (r *placementGroupResource) Create(ctx context.Context, req resource.Create
 		return
 	}
 	if res.JSON201 == nil {
-		resp.Diagnostics.AddError(action+": empty response", "The API created the group but returned no details for it.")
+		resp.Diagnostics.AddError(action+": empty response", "The API created the group but returned no details "+
+			"for it. Before applying again, find the group and import it.")
 		return
 	}
 	plan.observe(res.JSON201)

@@ -54,7 +54,7 @@ Give the token the scopes for what your configuration does.
 | Delete a VPC or a VIP; add or remove a VIP member; attach or detach the public IP of a VIP | `protected:network` |
 | Create and delete a placement group | `write:compute` |
 | Attach or release a public IP of an existing VM | `protected:network`, and `read:network` to release it |
-| Read VMs, disks, OS images and datacenters | `read:compute` |
+| Read VMs, disks, OS images, datacenters and placement groups | `read:compute` |
 | Create a VM (with or without a public IP), rename, resize, add a disk, change its placement group | `write:compute` |
 | Delete a VM (destroy, or a rebuild) | `protected:compute`, and `write:compute` to stop a running VM |
 | Read SSH keys (`cloudafrica_ssh_key`, `cloudafrica_ssh_keys`) | `read:ssh-keys` |
@@ -70,4 +70,4 @@ Give the token the scopes for what your configuration does.
 | Create or delete a VPC | yes (deleting is protected) | no |
 | SSH key data sources | yes | no (put the key ids in the configuration) |
 
-A fully unattended pipeline, destroy included, uses a service-account token. It manages VMs and firewall rules, reads the VPC through a data source and takes `ssh_key_ids` as literal ids. A configuration that creates a VPC needs a personal token, and a person to pair that token before the VPC is destroyed.
+A fully unattended pipeline, destroy included, uses a service-account token. It manages VMs and firewall rules, and can manage placement groups, VIPs and their members, public IPs and firewall rules. It reads the VPC through a data source and takes `ssh_key_ids` as literal ids. A configuration that creates a VPC needs a personal token, and a person to pair that token before the VPC is destroyed.

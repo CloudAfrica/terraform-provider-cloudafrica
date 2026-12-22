@@ -7,8 +7,11 @@ import (
 	"context"
 
 	cloudafrica "github.com/CloudAfrica/cloudafrica-go"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -45,8 +48,16 @@ func (r *vipResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 			"deleting it needs `protected:network`, paired if it is a personal token. A VIP with a public IP cannot " +
 			"be deleted.\n\nImport it with the id `<vpc_id>/<vip_id>`.",
 		Attributes: map[string]schema.Attribute{
-			"id":              computedID("Unique identifier of the VIP."),
-			"vpc_id":          refAttribute(vipType, "vpc", "VPC the VIP is in."),
+			"id": computedID("Unique identifier of the VIP."),
+			// Not refAttribute: replacing a VIP gives up its address.
+			"vpc_id": schema.StringAttribute{
+				MarkdownDescription: "VPC the VIP is in.",
+				Required:            true,
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(shortIDPattern("vpc"), shortIDHint("vpc")),
+				},
+				PlanModifiers: []planmodifier.String{createOnly(vipType)},
+			},
 			"name":            computedID("Display name of the VIP, if it has one."),
 			"private_address": computedID("Private address of the VIP."),
 		},

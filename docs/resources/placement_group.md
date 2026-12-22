@@ -10,7 +10,7 @@ description: |-
 
 A placement group, which constrains where its virtual machines are placed. A VM joins one with `placement_group_id`.
 
-Creating and deleting a group needs a token with the `write:compute` scope. Deleting a group leaves its VMs where they are.
+Creating and deleting a group needs a token with the `write:compute` scope, and reading it needs `read:compute`. Deleting a group leaves its VMs where they are.
 
 ## Example Usage
 
@@ -27,7 +27,7 @@ resource "cloudafrica_placement_group" "etcd" {
 
 ### Required
 
-- `datacenter_id` (String) Datacenter the group is in: a slug the API accepts for placement groups.
+- `datacenter_id` (String) Datacenter the group is in: a slug from `GET /v1/placement-groups/datacenters`.
 - `name` (String) Name of the group.
 - `strategy` (String) `spread` keeps the VMs on different hosts. `gather` keeps them on one host.
 

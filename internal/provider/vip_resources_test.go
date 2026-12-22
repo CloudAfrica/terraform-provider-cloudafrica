@@ -85,6 +85,8 @@ func TestAccVIP_lifecycle(t *testing.T) {
 		t.Skip("needs the fake API")
 	}
 	env.fake.SlowOperations(1)
+	// Every list is read to its end.
+	env.fake.SetMaxPageSize(1)
 	rules := vipRuleBlock("https", "443", "web") + vipRuleBlock("ssh", "22", "admin")
 	imported := func(address string, attributes ...string) resource.TestStep {
 		return resource.TestStep{

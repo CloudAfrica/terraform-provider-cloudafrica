@@ -104,17 +104,23 @@ func (r *vipRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"its `cloudafrica_vip_public_ip`.\n\nOnly `description` can be changed in place.\n\n" +
 			"Import it with the id `<vpc_id>/<vip_id>/<rule_id>`.",
 		Attributes: map[string]schema.Attribute{
-			"id":        computedID("Unique identifier of the rule."),
-			"vpc_id":    refAttribute(vipRuleType, "vpc", "VPC the VIP is in."),
-			"vip_id":    refAttribute(vipRuleType, "vip", "VIP the rule applies to."),
-			"source":    fixed("Where traffic may come from: an IPv4 address, a CIDR network, or `any`."),
+			"id":     computedID("Unique identifier of the rule."),
+			"vpc_id": refAttribute(vipRuleType, "vpc", "VPC the VIP is in."),
+			"vip_id": refAttribute(vipRuleType, "vip", "VIP the rule applies to."),
+			"source": schema.StringAttribute{
+				MarkdownDescription: "Where traffic may come from: an IPv4 address, a CIDR network, or `any`.",
+				Required:            true,
+				PlanModifiers:       []planmodifier.String{createOnlySource{createOnlyString{resourceType: vipRuleType}}},
+			},
 			"protocol":  fixed("`tcp`, `udp` or `icmp`.", stringvalidator.OneOf("tcp", "udp", "icmp")),
 			"from_port": port("First port of the range. Set it together with `to_port`.", "to_port"),
 			"to_port":   port("Last port of the range.", "from_port"),
 			"description": schema.StringAttribute{
 				MarkdownDescription: "Note about the rule.",
 				Optional:            true,
-				Validators:          []validator.String{stringvalidator.UTF8LengthAtMost(255)},
+				Validators: []validator.String{
+					stringvalidator.UTF8LengthAtMost(255), untrimmed,
+				},
 			},
 			"action":    computed("What the rule does with matching traffic, for example `accept`."),
 			"direction": computed("Direction of the traffic the rule matches, for example `in`."),
@@ -130,6 +136,44 @@ func (r *vipRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 
 func (r *vipRuleResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
 	r.client = dataFromProvider(req.ProviderData, &resp.Diagnostics)
+}
+
+// sameSource writes a VIP rule's source so that two spellings of one compare
+// equal. The platform reports no source for a rule open to every one.
+func sameSource(s string) string {
+	switch c := canonicalSource(s); c {
+	case "", "0.0.0.0/0":
+		return "any"
+	default:
+		return c
+	}
+}
+
+// createOnlySource is createOnlyString, allowing another spelling of the same source.
+type createOnlySource struct{ createOnlyString }
+
+func (m createOnlySource) PlanModifyString(ctx context.Context, req planmodifier.StringRequest,
+	resp *planmodifier.StringResponse) {
+	if !req.StateValue.IsNull() && !req.PlanValue.IsUnknown() &&
+		sameSource(req.StateValue.ValueString()) == sameSource(req.PlanValue.ValueString()) {
+		return
+	}
+	m.createOnlyString.PlanModifyString(ctx, req, resp)
+}
+
+// observe overwrites m with the rule the API reports, keeping a configured
+// source that means the same.
+func (m *vipRuleModel) observe(rule *cloudafrica.PublicFirewallRuleDto) {
+	source := m.Source
+	observed := m.rule()
+	observed.observe(rule)
+	m.set(observed)
+	switch {
+	case !source.IsNull() && sameSource(source.ValueString()) == sameSource(deref(rule.Source)):
+		m.Source = source
+	case deref(rule.Source) == "":
+		m.Source = types.StringValue("any")
+	}
 }
 
 // findVIPRule returns the rule, or nil when the VIP or the rule is gone.
@@ -158,7 +202,6 @@ func findVIPRule(ctx context.Context, c *cloudafrica.Client, vpcID, vipID, ruleI
 // readBack fills the computed values after a write. The write succeeded, so a
 // failure here only warns.
 func (r *vipRuleResource) readBack(ctx context.Context, plan *vipRuleModel, diags *diag.Diagnostics) {
-	merged := plan.rule()
 	var observed firewallRuleModel
 	rule, err := findVIPRule(ctx, r.client.Client, plan.VPCID.ValueString(), plan.VIPID.ValueString(), plan.ID.ValueString())
 	switch {
@@ -167,9 +210,11 @@ func (r *vipRuleResource) readBack(ctx context.Context, plan *vipRuleModel, diag
 	case rule == nil:
 		diags.AddWarning("Firewall rule written, but it is not listed yet", "The next plan reads it again.")
 	default:
-		observed = merged
-		observed.observe(rule)
+		seen := *plan
+		seen.observe(rule)
+		observed = seen.rule()
 	}
+	merged := plan.rule()
 	merged.fillUnknowns(observed)
 	plan.set(merged)
 }
@@ -232,9 +277,7 @@ func (r *vipRuleResource) Read(ctx context.Context, req resource.ReadRequest, re
 			"It cannot be changed or removed, so "+vipRuleType+" cannot manage it.")
 		return
 	}
-	observed := state.rule()
-	observed.observe(rule)
-	state.set(observed)
+	state.observe(rule)
 	resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
 }
 
@@ -299,6 +342,10 @@ func (r *vipRuleResource) Delete(ctx context.Context, req resource.DeleteRequest
 	for {
 		rule, err := findVIPRule(ctx, r.client.Client, vpcID, vipID, ruleID)
 		switch {
+		case err != nil && werr == nil:
+			r.client.addAPIError(&resp.Diagnostics, action+
+				": the removal was accepted but could not be confirmed, so apply again", err)
+			return
 		case err != nil:
 			r.client.addAPIError(&resp.Diagnostics, action, err)
 			return

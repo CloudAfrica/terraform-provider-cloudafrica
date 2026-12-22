@@ -23,6 +23,10 @@ import (
 
 const vipTimeout = 10 * time.Minute
 
+// untrimmed refuses outer space, which the platform strips.
+var untrimmed = stringvalidator.RegexMatches(regexp.MustCompile(`(?s)^(\S(.*\S)?)?$`),
+	"must not start or end with a space")
+
 // shortIDPattern matches a public short id with prefix.
 func shortIDPattern(prefix string) *regexp.Regexp {
 	return regexp.MustCompile("^" + prefix + "_[a-z0-9]+$")
@@ -97,8 +101,8 @@ func findVIP(ctx context.Context, c *cloudafrica.Client, vipID string) (*cloudaf
 	return nil, nil
 }
 
-// findVPCVIP is findVIP, refusing a VIP that is not in vpcID. Every VIP route
-// but the list names the VPC, so a wrong one would fail each later write.
+// findVPCVIP is findVIP, refusing a VIP that is not in vpcID. The VIP's own
+// write routes name the VPC, so a wrong one would fail each of them.
 func findVPCVIP(ctx context.Context, c *cloudafrica.Client, vpcID, vipID string) (*cloudafrica.PublicVipDto, error) {
 	vip, err := findVIP(ctx, c, vipID)
 	if err == nil && vip != nil && deref(vip.VpcId) != vpcID {

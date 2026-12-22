@@ -104,7 +104,8 @@ func (r *vipMemberResource) Create(ctx context.Context, req resource.CreateReque
 		_, werr = r.client.await(ctx, res.HTTPResponse, res.Body, res.JSON202)
 	}
 	if werr != nil {
-		r.client.addWriteError(&resp.Diagnostics, action, werr)
+		r.client.addUnconfirmed(&resp.Diagnostics, action, werr, "Before applying again, check whether the VM "+
+			"serves the VIP and, if it does, import it with the id <vm_id>/<vip_id>.")
 		return
 	}
 	plan.ID = types.StringValue(vmID + "/" + vipID)

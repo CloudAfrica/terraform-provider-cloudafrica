@@ -12,8 +12,8 @@ import (
 	"strings"
 )
 
-// removalReads is how many more reads list a rule whose removal was accepted:
-// the platform only queues it.
+// removalReads is how many reads list a rule, before the one that applies its
+// accepted removal and still lists it: the platform only queues a removal.
 const removalReads = 2
 
 type member struct {
@@ -172,6 +172,12 @@ func (s *Server) listVIPRules(w http.ResponseWriter, _ *http.Request, v *VIP) {
 	if v.PublicAddress != "" {
 		rules = append(rules, v.rules...)
 	}
+	// The platform reports no source for a rule open to every one.
+	for i := range rules {
+		if rules[i].Source == "any" || rules[i].Source == "0.0.0.0/0" {
+			rules[i].Source = ""
+		}
+	}
 	// An accepted removal is applied after a few more reads.
 	for id, left := range v.removing {
 		if left > 0 {
@@ -270,3 +276,57 @@ func (s *Server) RemoveVIP(id string) {
 	defer s.mu.Unlock()
 	delete(s.net.vips, id)
 }
+
+// VIPMembers returns the VMs serving a VIP, sorted.
+func (s *Server) VIPMembers(vipID string) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var ids []string
+	if v, ok := s.net.vips[vipID]; ok {
+		for _, m := range v.ServedBy {
+			ids = append(ids, m.ResourceID)
+		}
+	}
+	slices.Sort(ids)
+	return ids
+}
+
+// VIPWithPublicIP returns the id of the first VIP that has a public IP.
+func (s *Server) VIPWithPublicIP() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, id := range slices.Sorted(maps.Keys(s.net.vips)) {
+		if s.net.vips[id].PublicAddress != "" {
+			return id
+		}
+	}
+	return ""
+}
+
+// VIPRules returns the ids of a VIP's firewall rules.
+func (s *Server) VIPRules(vipID string) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var ids []string
+	if v, ok := s.net.vips[vipID]; ok {
+		for _, f := range v.rules {
+			ids = append(ids, f.ID)
+		}
+	}
+	return ids
+}
+
+// ChangeVIP edits a VIP out of band.
+func (s *Server) ChangeVIP(id string, change func(*VIP)) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if v, ok := s.net.vips[id]; ok {
+		change(v)
+	}
+}
+
+// RemoveMembers drops every member of a VIP out of band.
+func (v *VIP) RemoveMembers() { v.ServedBy = []member{} }
+
+// RemoveRules drops every firewall rule of a VIP out of band.
+func (v *VIP) RemoveRules() { v.rules = nil }
