@@ -362,10 +362,12 @@ func TestObserveKeepsConfiguredAnyWhenAPIReportsNoSource(t *testing.T) {
 		reported   *string
 		want       types.String
 	}{
-		"any with no source":       {types.StringValue("any"), nil, types.StringValue("any")},
+		"any with no source": {types.StringValue("any"), nil, types.StringValue("any")},
+		// An imported open rule, and one imported before this was read as `any`.
+		"nothing with no source":   {types.StringNull(), nil, types.StringValue("any")},
+		"0.0.0.0/0 with no source": {types.StringValue("0.0.0.0/0"), nil, types.StringValue("0.0.0.0/0")},
 		"any with empty source":    {types.StringValue(" any "), ptr(""), types.StringValue(" any ")},
-		"cidr with no source":      {types.StringValue("10.0.0.0/24"), nil, types.StringNull()},
-		"imported then no source":  {types.StringNull(), nil, types.StringNull()},
+		"cidr with no source":      {types.StringValue("10.0.0.0/24"), nil, types.StringValue("any")},
 		"any but a source is real": {types.StringValue("any"), ptr("10.0.0.1"), types.StringValue("10.0.0.1")},
 	} {
 		t.Run(name, func(t *testing.T) {

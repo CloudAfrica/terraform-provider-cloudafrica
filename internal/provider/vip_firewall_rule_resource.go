@@ -138,17 +138,6 @@ func (r *vipRuleResource) Configure(_ context.Context, req resource.ConfigureReq
 	r.client = dataFromProvider(req.ProviderData, &resp.Diagnostics)
 }
 
-// sameSource writes a VIP rule's source so that two spellings of one compare
-// equal. The platform reports no source for a rule open to every one.
-func sameSource(s string) string {
-	switch c := canonicalSource(s); c {
-	case "", "0.0.0.0/0":
-		return "any"
-	default:
-		return c
-	}
-}
-
 // createOnlySource is createOnlyString, allowing another spelling of the same source.
 type createOnlySource struct{ createOnlyString }
 
@@ -161,19 +150,10 @@ func (m createOnlySource) PlanModifyString(ctx context.Context, req planmodifier
 	m.createOnlyString.PlanModifyString(ctx, req, resp)
 }
 
-// observe overwrites m with the rule the API reports, keeping a configured
-// source that means the same.
 func (m *vipRuleModel) observe(rule *cloudafrica.PublicFirewallRuleDto) {
-	source := m.Source
 	observed := m.rule()
 	observed.observe(rule)
 	m.set(observed)
-	switch {
-	case !source.IsNull() && sameSource(source.ValueString()) == sameSource(deref(rule.Source)):
-		m.Source = source
-	case deref(rule.Source) == "":
-		m.Source = types.StringValue("any")
-	}
 }
 
 // findVIPRule returns the rule, or nil when the VIP or the rule is gone.

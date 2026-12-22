@@ -172,12 +172,7 @@ func (s *Server) listVIPRules(w http.ResponseWriter, _ *http.Request, v *VIP) {
 	if v.PublicAddress != "" {
 		rules = append(rules, v.rules...)
 	}
-	// The platform reports no source for a rule open to every one.
-	for i := range rules {
-		if rules[i].Source == "any" || rules[i].Source == "0.0.0.0/0" {
-			rules[i].Source = ""
-		}
-	}
+	hideOpenSources(rules)
 	// An accepted removal is applied after a few more reads.
 	for id, left := range v.removing {
 		if left > 0 {

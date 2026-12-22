@@ -60,7 +60,17 @@ func (s *Server) listFirewallRules(w http.ResponseWriter, r *http.Request) {
 	}
 	// The real route takes no cursor; a page limit shows how a short list is met.
 	data := append([]FirewallRule{}, s.rules[id]...)
+	hideOpenSources(data)
 	writePage(w, r, data, s.maxPageSize, func(f FirewallRule) string { return f.ID })
+}
+
+// hideOpenSources reports no source for a rule open to every one, as the platform does.
+func hideOpenSources(rules []FirewallRule) {
+	for i := range rules {
+		if rules[i].Source == "any" || rules[i].Source == "0.0.0.0/0" {
+			rules[i].Source = ""
+		}
+	}
 }
 
 func (s *Server) addFirewallRule(w http.ResponseWriter, r *http.Request, vm *VM) {
