@@ -145,15 +145,27 @@ func canonicalSource(s string) string {
 	return strings.TrimSuffix(strings.TrimSpace(s), "/32")
 }
 
+// sameSource writes a VIP rule's source so that two spellings of one compare
+// equal. The platform reports no source for a rule open to every one.
+func sameSource(s string) string {
+	switch c := canonicalSource(s); c {
+	case "", "0.0.0.0/0":
+		return "any"
+	default:
+		return c
+	}
+}
+
 // observe overwrites m with the rule the API reports. A configured source or
 // empty description that means the same is kept.
 func (m *firewallRuleModel) observe(rule *cloudafrica.PublicFirewallRuleDto) {
-	source := optionalString(rule.Source)
-	// Once the platform has synced a rule open to every source, the API reports no source. A configured `any` means the same.
-	anyIsNull := source.IsNull() && !m.Source.IsNull() && canonicalSource(m.Source.ValueString()) == "any"
-	if !anyIsNull && (m.Source.IsNull() || source.IsNull() ||
-		canonicalSource(m.Source.ValueString()) != canonicalSource(source.ValueString())) {
-		m.Source = source
+	// Once the platform has synced a rule open to every source, the API reports no source. That reads
+	// as `any`, also for a rule with no source in state, such as an imported one.
+	if source := deref(rule.Source); m.Source.IsNull() || sameSource(m.Source.ValueString()) != sameSource(source) {
+		if source == "" {
+			source = "any"
+		}
+		m.Source = types.StringValue(source)
 	}
 	if deref(rule.Description) != "" || m.Description.ValueString() != "" {
 		m.Description = optionalString(rule.Description)

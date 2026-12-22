@@ -1,3 +1,9 @@
+## 0.3.1 (Unreleased)
+
+BUG FIXES:
+
+* `cloudafrica_vm_firewall_rule`: an imported rule that is open to every source now reads as `source = "any"`. It no longer plans an update.
+
 ## 0.3.0 (December 22, 2026)
 
 FEATURES:
