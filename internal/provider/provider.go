@@ -160,7 +160,10 @@ func configOrEnv(v types.String, env string) string {
 }
 
 func (p *CloudAfricaProvider) Resources(ctx context.Context) []func() resource.Resource {
-	return []func() resource.Resource{NewVMResource, NewVMFirewallRuleResource, NewVPCResource}
+	return []func() resource.Resource{
+		NewVMResource, NewVMFirewallRuleResource, NewVPCResource, NewPlacementGroupResource,
+		NewVIPResource, NewVIPMemberResource, NewVIPPublicIPResource, NewVIPFirewallRuleResource,
+	}
 }
 
 func (p *CloudAfricaProvider) DataSources(ctx context.Context) []func() datasource.DataSource {

@@ -35,7 +35,7 @@ The [examples directory](https://github.com/CloudAfrica/terraform-provider-cloud
 
 Create an API token in the customer portal and give it to the provider with `token` or the `CLOUDAFRICA_TOKEN` environment variable.
 
-A personal token needs a paired secret for protected actions, such as deleting a VM or a VPC. Set `CLOUDAFRICA_TOKEN` to the provider's token (and `CLOUDAFRICA_ENDPOINT` if you changed `endpoint`), run this, and confirm in the portal:
+A personal token needs a paired secret for protected actions, such as deleting a VM, a VPC or a VIP, adding or removing a VIP member, and attaching or detaching the public IP of a VIP. Set `CLOUDAFRICA_TOKEN` to the provider's token (and `CLOUDAFRICA_ENDPOINT` if you changed `endpoint`), run this, and confirm in the portal:
 
 ```shell
 CLOUDAFRICA_ELEVATION=$(ca auth elevate) && export CLOUDAFRICA_ELEVATION
@@ -49,9 +49,10 @@ Give the token the scopes for what your configuration does.
 
 | What the provider does | Scope |
 |---|---|
-| Read VPCs, public IPs and firewall rules | `read:network` |
-| Create and rename a VPC; create, change and delete firewall rules | `write:network` |
-| Delete a VPC | `protected:network` |
+| Read VPCs, VIPs, public IPs and firewall rules | `read:network` |
+| Create and rename a VPC; create a VIP; create, change and delete firewall rules | `write:network` |
+| Delete a VPC or a VIP; add or remove a VIP member; attach or detach the public IP of a VIP | `protected:network` |
+| Create and delete a placement group | `write:compute` |
 | Attach or release a public IP of an existing VM | `protected:network`, and `read:network` to release it |
 | Read VMs, disks, OS images and datacenters | `read:compute` |
 | Create a VM (with or without a public IP), rename, resize, add a disk, change its placement group | `write:compute` |

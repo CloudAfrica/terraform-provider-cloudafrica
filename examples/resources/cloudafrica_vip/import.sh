@@ -1,0 +1,1 @@
+terraform import cloudafrica_vip.api vpc_4ieopygwn6/vip_7h2kd9mpqa

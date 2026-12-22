@@ -11,7 +11,7 @@ When you contact CloudAfrica support about an error, include its `Request ID` li
 
 ## this action needs a paired token
 
-A personal token needs a paired secret for protected actions, such as deleting a VM or a VPC. Pair it as described in the Authenticate section of the provider documentation, then run Terraform again. If you set `elevation` and the error says the window may have ended, pair the token again with the same secret. A service-account token needs no pairing, but it cannot create or delete a VPC.
+A personal token needs a paired secret for protected actions, such as deleting a VM, a VPC or a VIP, or changing the members or public IP of a VIP. Pair it as described in the Authenticate section of the provider documentation, then run Terraform again. If you set `elevation` and the error says the window may have ended, pair the token again with the same secret. A service-account token needs no pairing, but it cannot create or delete a VPC.
 
 ## token lacks a required scope
 

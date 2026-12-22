@@ -1,0 +1,1 @@
+terraform import cloudafrica_placement_group.etcd pg_7h2kd9mpqa
