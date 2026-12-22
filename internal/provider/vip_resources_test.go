@@ -56,7 +56,7 @@ resource "cloudafrica_vip_firewall_rule" %q {
 
   depends_on = [cloudafrica_vip_public_ip.a]
   lifecycle {
-    replace_triggered_by = [cloudafrica_vip_public_ip.a]
+    replace_triggered_by = [cloudafrica_vip_public_ip.a.public_address]
   }
 }
 `, name, port, port, description)

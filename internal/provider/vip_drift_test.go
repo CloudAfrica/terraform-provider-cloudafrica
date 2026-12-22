@@ -221,9 +221,22 @@ func TestAccVIP_unknownVPCKeepsThePublicIP(t *testing.T) {
 resource "cloudafrica_vip" "a" {
   vpc_id = terraform_data.vpc.output
 }
-` + onePublicIP)
+` + onePublicIP + `
+resource "cloudafrica_vip_firewall_rule" "a" {
+  vpc_id   = cloudafrica_vip.a.vpc_id
+  vip_id   = cloudafrica_vip.a.id
+  source   = "any"
+  protocol = "icmp"
+
+  lifecycle {
+    replace_triggered_by = [cloudafrica_vip_public_ip.a.public_address]
+  }
+  depends_on = [cloudafrica_vip_public_ip.a]
+}
+`)
 	}
 	var before string
+	var rules []string
 	address := func() string {
 		var got string
 		env.fake.ChangeVIP(onlyVIP(env.fake), func(v *fakeapi.VIP) { got = v.PublicAddress })
@@ -234,7 +247,10 @@ resource "cloudafrica_vip" "a" {
 		Steps: []resource.TestStep{
 			{Config: config("vpc_fake000001")},
 			{
-				PreConfig:   func() { before = address() },
+				PreConfig: func() {
+					before = address()
+					rules = env.fake.VIPRules(onlyVIP(env.fake))
+				},
 				Config:      config("vpc_fake000002"),
 				ExpectError: regexp.MustCompile(`Cannot change vpc_id`),
 			},
@@ -242,6 +258,9 @@ resource "cloudafrica_vip" "a" {
 				PreConfig: func() {
 					if got := address(); got == "" || got != before {
 						t.Errorf("public address = %q, want %q", got, before)
+					}
+					if got := env.fake.VIPRules(onlyVIP(env.fake)); len(rules) != 1 || !slices.Equal(got, rules) {
+						t.Errorf("rules = %v, want %v", got, rules)
 					}
 				},
 				Config: config("vpc_fake000001"),

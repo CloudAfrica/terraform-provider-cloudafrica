@@ -292,7 +292,9 @@ func (r *vipRuleResource) Update(ctx context.Context, req resource.UpdateRequest
 	}
 	// Another spelling of the source changes nothing on the platform.
 	if plan.Description.Equal(state.Description) {
-		r.readBack(ctx, &plan, &resp.Diagnostics)
+		merged := plan.rule()
+		merged.fillUnknowns(state.rule())
+		plan.set(merged)
 		resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 		return
 	}

@@ -31,7 +31,7 @@ resource "cloudafrica_vip_firewall_rule" "https" {
   # The rule needs the public IP, and has to come off before the IP does.
   depends_on = [cloudafrica_vip_public_ip.api]
   lifecycle {
-    replace_triggered_by = [cloudafrica_vip_public_ip.api]
+    replace_triggered_by = [cloudafrica_vip_public_ip.api.public_address]
   }
 }
 ```
