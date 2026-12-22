@@ -16,6 +16,11 @@ type providerData struct {
 	elevated bool
 	// vmLocks serialises writes per VM: the API runs one at a time on each.
 	vmLocks keyedLock
+	// vipLocks serialises writes per VIP, which the platform leases. A caller
+	// needing both takes the VM's lock first.
+	vipLocks keyedLock
+	// vpcLocks serialises VIP reserves: the platform runs one per VPC.
+	vpcLocks keyedLock
 }
 
 // dataFromProvider extracts the configured provider data, or reports why it is

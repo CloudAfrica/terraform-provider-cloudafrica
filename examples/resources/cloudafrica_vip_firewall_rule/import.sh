@@ -1,0 +1,1 @@
+terraform import cloudafrica_vip_firewall_rule.https vpc_4ieopygwn6/vip_7h2kd9mpqa/fw_7h2kd9mpqa

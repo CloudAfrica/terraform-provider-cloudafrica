@@ -1,6 +1,6 @@
 # Terraform Provider for CloudAfrica
 
-Manage CloudAfrica virtual machines, firewall rules and VPCs with Terraform, through the CloudAfrica public API.
+Manage CloudAfrica virtual machines, firewall rules, VPCs, VIPs and placement groups with Terraform, through the CloudAfrica public API.
 
 > **Status:** `v0.x`. The schema may change between `v0.x` releases. The provider is in the OpenTofu registry. It is not in the Terraform Registry yet, so Terraform users install it by hand.
 
@@ -11,6 +11,9 @@ Manage CloudAfrica virtual machines, firewall rules and VPCs with Terraform, thr
 | `cloudafrica_vm` | `cloudafrica_datacenters`, `cloudafrica_os_images` |
 | `cloudafrica_vm_firewall_rule` | `cloudafrica_ssh_key`, `cloudafrica_ssh_keys` |
 | `cloudafrica_vpc` | `cloudafrica_vpc`, `cloudafrica_vpcs` |
+| `cloudafrica_placement_group` | |
+| `cloudafrica_vip`, `cloudafrica_vip_member` | |
+| `cloudafrica_vip_public_ip`, `cloudafrica_vip_firewall_rule` | |
 
 SSH keys are read-only: add them in the customer portal. The provider does not manage VM power state. It starts or stops a VM only to restart it after a CPU or memory change, and to delete it.
 

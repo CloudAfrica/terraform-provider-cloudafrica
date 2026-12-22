@@ -23,6 +23,7 @@ type Server struct {
 	sshKeys sshKeyStore
 	vms     vmStore
 	ops     operationStore
+	net     netStore
 	// rules holds each VM's firewall rules, by VM id.
 	rules      map[string][]FirewallRule
 	ghostRules map[string]bool
@@ -42,6 +43,7 @@ func New() *Server {
 		vpcs:       newVPCStore(),
 		vms:        newVMStore(),
 		ops:        newOperationStore(),
+		net:        newNetStore(),
 		rules:      map[string][]FirewallRule{},
 		ghostRules: map[string]bool{},
 	}
@@ -52,6 +54,8 @@ func New() *Server {
 	s.registerFirewallRoutes()
 	s.registerOperationRoutes()
 	s.registerOSImageRoutes()
+	s.registerVIPRoutes()
+	s.registerPlacementGroupRoutes()
 	return s
 }
 

@@ -13,7 +13,7 @@ import (
 // FirewallRule is one rule of a fake VM.
 type FirewallRule struct {
 	ID          string `json:"id"`
-	Source      string `json:"source"`
+	Source      string `json:"source,omitempty"`
 	FromPort    *int   `json:"fromPort,omitempty"`
 	ToPort      *int   `json:"toPort,omitempty"`
 	Protocol    string `json:"protocol"`

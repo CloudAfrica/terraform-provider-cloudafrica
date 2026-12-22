@@ -1,3 +1,9 @@
+## 0.3.0 (Unreleased)
+
+FEATURES:
+
+* **New resources:** `cloudafrica_placement_group`, `cloudafrica_vip`, `cloudafrica_vip_member`, `cloudafrica_vip_public_ip`, `cloudafrica_vip_firewall_rule`
+
 ## 0.2.0 (December 19, 2026)
 
 FEATURES:

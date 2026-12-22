@@ -11,7 +11,7 @@ When you contact CloudAfrica support about an error, include its `Request ID` li
 
 ## this action needs a paired token
 
-A personal token needs a paired secret for protected actions, such as deleting a VM or a VPC. Pair it as described in the Authenticate section of the provider documentation, then run Terraform again. If you set `elevation` and the error says the window may have ended, pair the token again with the same secret. A service-account token needs no pairing, but it cannot create or delete a VPC.
+A personal token needs a paired secret for protected actions, such as deleting a VM, a VPC or a VIP, or changing the members or public IP of a VIP. Pair it as described in the Authenticate section of the provider documentation, then run Terraform again. If you set `elevation` and the error says the window may have ended, pair the token again with the same secret. A service-account token needs no pairing, but it cannot create or delete a VPC.
 
 ## token lacks a required scope
 
@@ -37,9 +37,9 @@ The attribute is fixed when the resource is created. Either set it back to the v
 
 The provider lost track of the create, for example because the timeout ran out. Read the rest of the message: it says whether the VM is recorded in state as tainted, or whether you must look for it in the customer portal first. See "A create that does not finish" in the same guide. To allow more time, set `timeouts` on the VM. The create timeout is 60 minutes by default.
 
-## Creating VM, Creating VPC or Adding firewall rule: could not confirm the result
+## Creating, attaching or adding: could not confirm the result
 
-The provider could not confirm that the create took effect, for example because it got no answer or a server error. The new resource is not in state, and the provider does not know its id. Applying again may create a second one, so do not apply again yet. Look for the VM or the VPC in the customer portal. For a firewall rule, look on the VM and, once the rule appears, import it with the id `<vm_id>/<rule_id>`.
+The provider could not confirm that the create took effect, for example because it got no answer or a server error. The new resource is not in state, and the provider does not know its id. Applying again may create a second one, so do not apply again yet. Look for the VM or the VPC in the customer portal. For the other resources, the message says what to look for. Once it appears, import it: a firewall rule with `<vm_id>/<rule_id>`, a placement group with its id, a VIP or its public IP with `<vpc_id>/<vip_id>`, a VIP member with `<vm_id>/<vip_id>`, and a VIP firewall rule with `<vpc_id>/<vip_id>/<rule_id>`.
 
 ## Renaming VM, Deleting VPC and other changes: could not confirm the result
 

@@ -54,3 +54,24 @@ func createOnlyError(diags *diag.Diagnostics, p path.Path, resourceType string, 
 			"`terraform taint %s.<name>`, then apply again (this destroys and recreates it).",
 			p, revert, resourceType))
 }
+
+// createOnlyInt64 is createOnlyString for a number.
+type createOnlyInt64 struct {
+	resourceType string
+}
+
+func (m createOnlyInt64) Description(context.Context) string {
+	return "Cannot be changed after the resource is created."
+}
+
+func (m createOnlyInt64) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (m createOnlyInt64) PlanModifyInt64(_ context.Context, req planmodifier.Int64Request,
+	resp *planmodifier.Int64Response) {
+	if req.State.Raw.IsNull() || req.PlanValue.IsUnknown() || req.PlanValue.Equal(req.StateValue) {
+		return
+	}
+	createOnlyError(&resp.Diagnostics, req.Path, m.resourceType, req.StateValue)
+}
