@@ -145,7 +145,7 @@ func canonicalSource(s string) string {
 	return strings.TrimSuffix(strings.TrimSpace(s), "/32")
 }
 
-// sameSource writes a VIP rule's source so that two spellings of one compare
+// sameSource writes a firewall rule's source so that two spellings of one compare
 // equal. The platform reports no source for a rule open to every one.
 func sameSource(s string) string {
 	switch c := canonicalSource(s); c {
