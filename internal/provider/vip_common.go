@@ -37,6 +37,20 @@ func shortIDHint(prefix string) string {
 		"its long id, remove it from state and import it by the short id"
 }
 
+// vpcAttribute is the VPC of a VIP, or of something on one. It is create-only
+// without the replace on an unknown id that refAttribute has: a VIP refuses the
+// change only at apply, by which time its public IP would be gone.
+func vpcAttribute(resourceType string) schema.StringAttribute {
+	return schema.StringAttribute{
+		MarkdownDescription: "VPC the VIP is in.",
+		Required:            true,
+		Validators: []validator.String{
+			stringvalidator.RegexMatches(shortIDPattern("vpc"), shortIDHint("vpc")),
+		},
+		PlanModifiers: []planmodifier.String{createOnly(resourceType)},
+	}
+}
+
 // refAttribute is a create-only argument holding the short id of another
 // resource. An id unknown until apply replaces this one.
 func refAttribute(resourceType, prefix, description string) schema.StringAttribute {

@@ -46,7 +46,7 @@ func (r *vipPublicIPResource) Schema(_ context.Context, _ resource.SchemaRequest
 			"Import it with the id `<vpc_id>/<vip_id>`.",
 		Attributes: map[string]schema.Attribute{
 			"id":             computedID("The id `<vpc_id>/<vip_id>`."),
-			"vpc_id":         refAttribute(vipPublicIPType, "vpc", "VPC the VIP is in."),
+			"vpc_id":         vpcAttribute(vipPublicIPType),
 			"vip_id":         refAttribute(vipPublicIPType, "vip", "VIP the public IP is attached to."),
 			"public_address": computedID("The public address."),
 		},

@@ -105,7 +105,7 @@ func (r *vipRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 			"Import it with the id `<vpc_id>/<vip_id>/<rule_id>`.",
 		Attributes: map[string]schema.Attribute{
 			"id":     computedID("Unique identifier of the rule."),
-			"vpc_id": refAttribute(vipRuleType, "vpc", "VPC the VIP is in."),
+			"vpc_id": vpcAttribute(vipRuleType),
 			"vip_id": refAttribute(vipRuleType, "vip", "VIP the rule applies to."),
 			"source": schema.StringAttribute{
 				MarkdownDescription: "Where traffic may come from: an IPv4 address, a CIDR network, or `any`.",
@@ -284,9 +284,16 @@ func (r *vipRuleResource) Read(ctx context.Context, req resource.ReadRequest, re
 // Update changes the description, the only argument the API can change.
 func (r *vipRuleResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	const action = "Updating VIP firewall rule"
-	var plan vipRuleModel
+	var plan, state vipRuleModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
 	if resp.Diagnostics.HasError() {
+		return
+	}
+	// Another spelling of the source changes nothing on the platform.
+	if plan.Description.Equal(state.Description) {
+		r.readBack(ctx, &plan, &resp.Diagnostics)
+		resp.Diagnostics.Append(resp.State.Set(ctx, plan)...)
 		return
 	}
 	vipID := plan.VIPID.ValueString()

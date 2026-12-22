@@ -90,6 +90,8 @@ func TestAccVIP_driftIsRecreated(t *testing.T) {
 			}),
 			{
 				// Another spelling of the same source is not a change of rule.
+				// Nothing is written for it, so a refusing API does not matter.
+				PreConfig:        func() { env.fake.LoseNextAnswer("POST", "/actions/set-description", 409, false) },
 				Config:           env.config(oneVIP + oneMember + onePublicIP + oneRule("any", "ping")),
 				ConfigPlanChecks: expect("cloudafrica_vip_firewall_rule.a", plancheck.ResourceActionUpdate),
 			},
@@ -206,4 +208,44 @@ func TestVIPMemberTakesTheVMLock(t *testing.T) {
 			t.Fatal("began while another write held the VM")
 		}
 	}
+}
+
+// An unknown vpc_id must not take the public address before the VIP refuses it.
+func TestAccVIP_unknownVPCKeepsThePublicIP(t *testing.T) {
+	env := fakeEnv(t)
+	config := func(vpc string) string {
+		return env.config(`resource "terraform_data" "vpc" {
+  input = "` + vpc + `"
+}
+
+resource "cloudafrica_vip" "a" {
+  vpc_id = terraform_data.vpc.output
+}
+` + onePublicIP)
+	}
+	var before string
+	address := func() string {
+		var got string
+		env.fake.ChangeVIP(onlyVIP(env.fake), func(v *fakeapi.VIP) { got = v.PublicAddress })
+		return got
+	}
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: config("vpc_fake000001")},
+			{
+				PreConfig:   func() { before = address() },
+				Config:      config("vpc_fake000002"),
+				ExpectError: regexp.MustCompile(`Cannot change vpc_id`),
+			},
+			{
+				PreConfig: func() {
+					if got := address(); got == "" || got != before {
+						t.Errorf("public address = %q, want %q", got, before)
+					}
+				},
+				Config: config("vpc_fake000001"),
+			},
+		},
+	})
 }
