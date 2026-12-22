@@ -100,7 +100,7 @@ func (r *vipRuleResource) Schema(_ context.Context, _ resource.SchemaRequest, re
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "An inbound firewall rule on a VIP's public IP.\n\n" +
 			"Creating, changing and deleting a rule needs a token with the `write:network` scope, and reading it needs " +
-			"`read:network`. The VIP needs a public IP first: give the rule `depends_on` and `replace_triggered_by` on " +
+			"`read:network`. The VIP needs a public IP first: give the rule `depends_on` and `replace_triggered_by` on the `public_address` of " +
 			"its `cloudafrica_vip_public_ip`.\n\nOnly `description` can be changed in place.\n\n" +
 			"Import it with the id `<vpc_id>/<vip_id>/<rule_id>`.",
 		Attributes: map[string]schema.Attribute{

@@ -10,7 +10,7 @@ description: |-
 
 The public IP of a VIP. The platform picks the address.
 
-Attaching and detaching need a token with the `protected:network` scope, paired if it is a personal token, and reading it needs `read:network`. The IP cannot be detached while the VIP has firewall rules: give each rule `depends_on` and `replace_triggered_by` on this resource.
+Attaching and detaching need a token with the `protected:network` scope, paired if it is a personal token, and reading it needs `read:network`. The IP cannot be detached while the VIP has firewall rules: give each rule `depends_on` on this resource and `replace_triggered_by` on its `public_address`.
 
 Import it with the id `<vpc_id>/<vip_id>`.
 
